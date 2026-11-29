@@ -10,3 +10,8 @@ Tabulky (karta „Tabulky“, vlastní JSON): `fvt` (zlomky FP), `accdec` (accel
 `crit` (oblasti a účinky kritických zásahů, hody D10 s modifikátory). Šablony formátů jsou ve vstupních polích.
 
 Změna výšky MC/OC: tabulka `alt` (zlomky podle letové polohy LVL/MILD/STEEP/VERT) + `fvt`; MC se použije jednou za kolo, OC s kontrolou limitu.
+
+## Karty letadel (ADC)
+Formát karty v programu odpovídá originálním kartám (výkony po pásmech, power vs. speed, banking/side slip, zbraně, útočné faktory).
+`tools/adc2json.py` převede karty z PDF na JSON: `python3 tools/adc2json.py letadla.json karta1.pdf karta2.pdf` (potřebuje `pdftotext`).
+V kartě „Letadla“ pak tlačítkem „Import“ nahrajete celý soubor naráz. Soubor s kartami (`letadla-osobni.json`) a PDF jsou z git vyloučené – jsou to cizí autorská data.
