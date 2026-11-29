@@ -8,3 +8,5 @@ zatáčky podle vaší tabulky „turn“, iniciativa, poškození, munice, pilo
 
 Tabulky (karta „Tabulky“, vlastní JSON): `fvt` (zlomky FP), `accdec` (accel/decel na 100 ft; stoupání přičítá decel, klesání accel),
 `crit` (oblasti a účinky kritických zásahů, hody D10 s modifikátory). Šablony formátů jsou ve vstupních polích.
+
+Změna výšky MC/OC: tabulka `alt` (zlomky podle letové polohy LVL/MILD/STEEP/VERT) + `fvt`; MC se použije jednou za kolo, OC s kontrolou limitu.
