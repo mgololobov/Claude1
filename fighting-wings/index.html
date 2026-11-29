@@ -629,14 +629,23 @@ function tiffAct(){const u=cur();if(!u)return;const i=tiffInfo(u);if(!i.ok){log(
 const PITCH={LVL:1,SHC:2,STC:3,VC:4,ISTC:5,ISHC:6,INV:7,ILVL:7,ISHD:8,ISTD:9,VD:10,STD:11,SHD:12,IVC:4,IVD:10};
 function hexToLat(id){id=+id;const r=Math.floor(id/100),c=id%100,q=c-(r-(r&1))/2;return[2*q,2*r];}
 function facingIdx(f,fromHex){if(typeof f=='number')return((f%12)+12)%12;const k=HN.indexOf(String(f).toUpperCase());if(k<0)return 0;return fromHex?(k-3+12)%12:k;}
-function parseScenario(txt){txt=String(txt||'').trim();const out={units:[],warn:[]};
+function parseScenario(txt){txt=String(txt||'').trim();const out={units:[],ships:[],aaa:[],ground:[],warn:[]};
  let isJ=false;if(txt[0]=='{'||txt[0]=='['){try{JSON.parse(txt);isJ=true;}catch(e){isJ=false;}}
- if(isJ){const j=JSON.parse(txt),L=Array.isArray(j)?j:(j.units||[]);if(!Array.isArray(j)){out.turn=j.turn;out.night=j.night;out.name=j.name;}
+ if(isJ){const j=JSON.parse(txt),L=Array.isArray(j)?j:(j.units||[]);if(!Array.isArray(j)){out.turn=j.turn;out.night=j.night;out.name=j.name;const P=x=>x.hex!=null?hexToLat(x.hex):(x.pos||[10,14]),H=x=>x.facing!=null?facingIdx(x.facing,x.hex!=null):(x.hdg||0);
+  (j.ships||[]).forEach(x=>out.ships.push(Object.assign({},x,{pos:P(x),hdg:H(x)})));(j.aaa||[]).forEach(x=>out.aaa.push(Object.assign({},x,{pos:P(x),hdg:H(x)})));(j.ground||[]).forEach(x=>out.ground.push(Object.assign({},x,{pos:P(x),hdg:H(x)})));}
   L.forEach(x=>{const hexed=x.hex!=null;out.units.push({name:x.name||'Letoun',adc:x.adc||x.name,side:x.side||'A',pos:hexed?hexToLat(x.hex):(x.pos||[10,14]),hdg:x.facing!=null?facingIdx(x.facing,hexed):(x.hdg||0),alt:x.altK!=null?x.altK*1000:(x.alt||0),speed:+x.speed||0,bank:x.bank||'LV',carry:+x.carry||0,ap:PITCH[String(x.pitch||'LVL').toUpperCase()]||1,pilot:x.pilot||'average',init:+x.init||0});});return out;}
  let side='A';txt.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line||line[0]=='#')return;let m;
   if((m=line.match(/^(?:strana|side)\s*[:=]?\s*([A-Za-z0-9]+)\s*:?$/i))||(m=line.match(/^\[(.+)\]$/))){side=m[1];return;}
   if((m=line.match(/^(?:kolo|turn)\s*[:=]\s*(\d+)/i))){out.turn=+m[1];return;}
   if((m=line.match(/^(?:noc|night)\s*[:=]\s*(\S+)/i))){out.night={on:!/^(ne|off|0|den)$/i.test(m[1]),light:/úpl|full/i.test(m[1])?'full':/částeč|partial/i.test(m[1])?'partial':/bez|none/i.test(m[1])?'none':'full'};return;}
+  const pm=line.match(/^(lod|loď|ship|aaa|cil|cíl|ground)\s+(.*)$/i);
+  if(pm){const kind=/^(lod|loď|ship)$/i.test(pm[1])?'ship':/^aaa$/i.test(pm[1])?'aaa':'ground',body=pm[2],q=body.indexOf('=');if(q<0){out.warn.push('Nerozumím řádku: '+line);return;}
+   const nm=body.slice(0,q).trim();let rs=body.slice(q+1),ex={};const k2=rs.indexOf(';');if(k2>=0){rs.slice(k2+1).split(';').forEach(kv=>{const z=kv.indexOf('=');if(z>0)ex[kv.slice(0,z).trim().toLowerCase()]=kv.slice(z+1).trim();});rs=rs.slice(0,k2);}
+   const t=rs.split(',').map(x=>x.trim()),hf=(t[0]||'').split(/\s+/);let pos=null,hdg=0;
+   if(/^\d{3,4}$/.test(hf[0])){pos=hexToLat(hf[0]);hdg=facingIdx(hf[1]||'N',true);}else if(hf[0]&&hf[0].includes('/')){pos=hf[0].split('/').map(Number);hdg=facingIdx(hf[1]||'N',false);}
+   if(kind=='ship')out.ships.push({name:nm,pos,hdg,code:t[1]||'DD',len:+t[2]||2,cap:+t[3]||100,side:ex.side||side,speed:ex.speed,tpp:+ex.tpp||0,L:+ex.l||undefined,W:+ex.w||undefined,cv:ex.cv,sub:ex.sub});
+   else if(kind=='aaa')out.aaa.push({name:nm,pos,hdg,kind:/heavy|těž/i.test(t[1]||'')?'heavy':'light',rMax:+t[2]||12,fp:ex.fp?ex.fp.replace(/\|/g,','):undefined,ship:ex.ship,place:ex.place,cal:+ex.cal||undefined,crit:+ex.crit||undefined,rMin:+ex.rmin||0,arc:+ex.arc||undefined,guns:+ex.guns||undefined,def:+ex.def||undefined,from:+ex.from||undefined,to:+ex.to||undefined,dir:ex.dir});
+   else out.ground.push({name:nm,pos,hdg:ex.hdg!=null?facingIdx(ex.hdg,!!(pos&&/^\d{3,4}$/.test(hf[0]))):hdg,type:t[1]||'inf',def:+t[2]||5,cap:+t[3]||10,hard:ex.hard=='1',armored:ex.armored=='1',point:ex.point=='1',cover:ex.cover||'none',tmod:+ex.tmod||0});return;}
   const eq=line.indexOf('=');if(eq<0){out.warn.push('Nerozumím řádku: '+line);return;}
   const name=line.slice(0,eq).trim();let rest=line.slice(eq+1),extra={};const sc=rest.indexOf(';');if(sc>=0){rest.slice(sc+1).split(';').forEach(kv=>{const q=kv.split('=');if(q.length==2)extra[q[0].trim().toLowerCase()]=q[1].trim();});rest=rest.slice(0,sc);}
   const t=rest.split(',').map(x=>x.trim());const hf=(t[0]||'').split(/\s+/);let pos,hdg;
@@ -646,19 +655,31 @@ function parseScenario(txt){txt=String(txt||'').trim();const out={units:[],warn:
  return out;}
 function findAdc(n){const l=String(n).toLowerCase();return G.adcs.find(a=>a.name.toLowerCase()==l)||G.adcs.find(a=>a.name.toLowerCase().includes(l)||l.includes(a.name.toLowerCase()));}
 function loadScenario(replace){let sc;try{sc=parseScenario($('scn').value);}catch(e){log('⚠ Scénář nelze přečíst: '+e.message);return;}
- if(!sc.units.length){log('⚠ Scénář neobsahuje žádné letouny.');return;}if(replace){G.units=[];G.torps=[];G.bombs=[];}
+ if(!sc.units.length&&!sc.ships.length&&!sc.aaa.length&&!sc.ground.length){log('⚠ Scénář je prázdný.');return;}if(replace){G.units=[];G.torps=[];G.bombs=[];G.ships=[];G.aaa=[];G.fo=[];G.ground=[];}
  sc.units.forEach(x=>{let a=findAdc(x.adc);if(!a){a=newAdc();a.name=x.adc;G.adcs.push(a);sc.warn.push(`Letadlo „${x.adc}“ není v knihovně – vytvořena prázdná karta.`);}
   const u=mkUnit(a);u.name=x.name;u.side=x.side;u.pos=x.pos.slice();u.hdg=x.hdg;u.alt=x.alt;u.speed=x.speed;u.bank=BANKS.includes(x.bank)?x.bank:'LV';u.carry=x.carry;u.pilot=x.pilot;u.init=x.init;setAp(u,x.ap);u.trail=[u.pos];startRec(u);G.units.push(u);});
+ const byName=n=>G.ships.find(s_=>s_.name.toLowerCase()==String(n||'').toLowerCase());
+ sc.ships.forEach(x=>{const sh=newShip();Object.keys(x).forEach(k=>{if(x[k]!==undefined&&!['pos','hdg','cv','sub'].includes(k))sh[k]=x[k];});sh.pos=(x.pos||sh.pos).slice();sh.hdg=x.hdg||0;sh.name=x.name||sh.name;if(x.cv&&x.cv!='0'&&x.cv!==false)cvInit(sh);if(x.sub&&x.sub!='0'&&x.sub!==false)subInit(sh);G.ships.push(sh);});
+ sc.aaa.forEach(x=>{const a=newAaa(x.kind||'light');Object.keys(x).forEach(k=>{if(x[k]!==undefined&&!['pos','hdg','ship','kind'].includes(k))a[k]=x[k];});a.name=x.name||a.name;a.facing=x.hdg||0;
+  if(x.ship){const sh=byName(x.ship);if(sh){a.ship=sh.id;a.pos=sh.pos.slice();a.arc=360;a.place=x.place||'mid';a.side=x.side||'';a.cal=x.cal||20;a.from=x.from||1;a.to=x.to||12;a.dir=x.dir||'man';}else sc.warn.push(`AAA „${a.name}“: loď „${x.ship}“ nenalezena.`);}if(!a.ship&&x.pos)a.pos=x.pos.slice();G.aaa.push(a);});
+ sc.ground.forEach(x=>{const g=newGround();Object.keys(x).forEach(k=>{if(x[k]!==undefined&&k!='pos'&&k!='hdg')g[k]=x[k];});g.name=x.name||g.name;g.hdg=x.hdg||0;if(x.pos)g.pos=x.pos.slice();G.ground.push(g);});
  if(sc.turn)G.turn=sc.turn;if(sc.night){G.night.on=!!sc.night.on;if(sc.night.light)G.night.light=sc.night.light;}
- G.sel=G.units[0]&&G.units[0].id;sc.warn.forEach(w=>log('⚠ '+w));log(`Scénář načten: ${sc.units.length} letounů.`);G.tab='letoun';render();}
-function exportScenario(){const L=G.units.map(u=>({name:u.name,adc:u.adc,side:u.side,pos:u.pos,hdg:u.hdg,alt:u.alt,speed:u.speed,bank:u.bank||'LV',carry:u.carry,pitch:Object.keys(PITCH).find(k=>PITCH[k]==u.ap&&k!='INV'&&k!='IVC'&&k!='IVD')||'LVL',pilot:u.pilot,init:u.init||0}));$('scn').value=JSON.stringify({name:'Export',turn:G.turn,night:G.night.on?{on:true,light:G.night.light}:undefined,units:L},null,1);}
+ G.sel=G.units[0]?G.units[0].id:null;sc.warn.forEach(w=>log('⚠ '+w));log(`Scénář načten: ${sc.units.length} letounů, ${sc.ships.length} lodí, ${sc.aaa.length} AAA, ${sc.ground.length} pozemních cílů.`);G.tab='letoun';render();}
+function exportScenario(){const L=G.units.map(u=>({name:u.name,adc:u.adc,side:u.side,pos:u.pos,hdg:u.hdg,alt:u.alt,speed:u.speed,bank:u.bank||'LV',carry:u.carry,pitch:Object.keys(PITCH).find(k=>PITCH[k]==u.ap&&k!='INV'&&k!='IVC'&&k!='IVD')||'LVL',pilot:u.pilot,init:u.init||0}));const shn=id=>(G.ships.find(x=>x.id==id)||{}).name;
+ $('scn').value=JSON.stringify({name:'Export',turn:G.turn,night:G.night.on?{on:true,light:G.night.light}:undefined,units:L,
+  ships:G.ships.map(x=>({name:x.name,pos:x.pos,hdg:x.hdg,code:x.code,len:x.len,cap:x.cap,L:x.L,W:x.W,tpp:x.tpp,speed:x.speed,side:x.side,cv:x.cv?1:0,sub:x.sub?1:0})),
+  aaa:G.aaa.map(a=>({name:a.name,pos:a.pos,hdg:a.facing,kind:a.kind,rMax:a.rMax,rMin:a.rMin,fp:a.fp,crit:a.crit,arc:a.arc,guns:a.guns,def:a.def,ship:a.ship!=null?shn(a.ship):undefined,place:a.place,cal:a.cal,from:a.from,to:a.to,dir:a.dir,side:a.side})),
+  ground:G.ground.map(g=>({name:g.name,pos:g.pos,hdg:g.hdg,type:g.type,def:g.def,cap:g.cap,hard:g.hard,armored:g.armored,point:g.point,cover:g.cover,tmod:g.tmod}))},null,1);}
 const SCN_EX=`# Příklad (formát: Jméno = hex SMĚR, výška (tisíce ft), rychlost, náklon, přenos, poloha; ; volby)
 [A]
 Yak = 2831 NE, 3.0, 7.0, IL, +0, ISHD ; adc=Yak ; pilot=veteran
 [B]
 Bf 109 = 3230 W, 1.5, 5.5, LV, +0, LVL ; pilot=veteran
-kolo = 1`;
-function panelScenario(){return`<div class="card"><b>Scénář</b><textarea id="scn" style="min-height:220px" placeholder="Vložte scénář (text nebo JSON)…">${esc(G.scnText||'')}</textarea><div class="row"><button onclick="G.scnText=$('scn').value;loadScenario(true)">Načíst (nahradí letouny)</button><button onclick="G.scnText=$('scn').value;loadScenario(false)">Přidat k existujícím</button></div><div class="row"><button onclick="$('scn').value=SCN_EX">Příklad</button><button onclick="exportScenario()">Exportovat stůl</button><button onclick="$('scf').click()">Ze souboru…</button><input id="scf" type="file" accept=".txt,.json" hidden onchange="this.files[0].text().then(t=>{$('scn').value=t})"></div><small>Řádek: <b>Jméno = hex SMĚR, výška, rychlost, náklon, přenos, poloha</b>. Výška v tisících stop (nebo ve stopách). Číslo hexu = řádek+sloupec (např. 3230), převede se na mřížku programu s otočením směrů o 90° (aby šlo o sousední hexy); místo hexu lze zadat „a/b“ souřadnice mřížky. Poloha: LVL, SHC, STC, VC, ISTC, ISHC, INV, ISHD, ISTD, VD, STD, SHD. Za středníkem volby adc=, side=, pilot=, init=. Hlavičky [A] / [B] nastaví stranu, řádky „kolo = 3“ a „noc = úplněk“ nastaví kolo a noc. JSON: {"turn":1,"units":[{"name":"…","adc":"…","hex":3230,"facing":"W","altK":1.5,"speed":5.5,"bank":"LV","pitch":"LVL"}]}.</small></div>`;}
+kolo = 1
+loď Hood = 2528 E, BB, 3, 300 ; side=B ; speed=1/3 ; tpp=5
+aaa Hood lehká = 0000, light, 8 ; ship=Hood ; place=bow ; cal=20 ; fp=0:12|1:10|2:8|3:6
+cíl Most = 2828, bldg, 6, 20 ; hard=1`;
+function panelScenario(){return`<div class="card"><b>Scénář</b><textarea id="scn" style="min-height:220px" placeholder="Vložte scénář (text nebo JSON)…">${esc(G.scnText||'')}</textarea><div class="row"><button onclick="G.scnText=$('scn').value;loadScenario(true)">Načíst (nahradí letouny)</button><button onclick="G.scnText=$('scn').value;loadScenario(false)">Přidat k existujícím</button></div><div class="row"><button onclick="$('scn').value=SCN_EX">Příklad</button><button onclick="exportScenario()">Exportovat stůl</button><button onclick="$('scf').click()">Ze souboru…</button><input id="scf" type="file" accept=".txt,.json" hidden onchange="this.files[0].text().then(t=>{$('scn').value=t})"></div><small>Řádek: <b>Jméno = hex SMĚR, výška, rychlost, náklon, přenos, poloha</b>. Výška v tisících stop (nebo ve stopách). Číslo hexu = řádek+sloupec (např. 3230), převede se na mřížku programu s otočením směrů o 90° (aby šlo o sousední hexy); místo hexu lze zadat „a/b“ souřadnice mřížky. Poloha: LVL, SHC, STC, VC, ISTC, ISHC, INV, ISHD, ISTD, VD, STD, SHD. Za středníkem volby adc=, side=, pilot=, init=. Další řádky: <b>loď Název = hex SMĚR, typ, délka(hexy), kapacita ; side= speed= tpp= l= w= cv=1 sub=1</b>, <b>aaa Název = hex, light|heavy, dostřel ; fp=0:12|1:10|2:8 ship=Název_lodi place=bow cal=20 crit=2 arc= def= from= to= dir=man|dir|radar</b>, <b>cíl Název = hex, typ, obrana, kapacita ; hard=1 armored=1 point=1 cover=trench|bunker hdg=N</b>. Hlavičky [A] / [B] nastaví stranu, řádky „kolo = 3“ a „noc = úplněk“ nastaví kolo a noc. JSON: {"turn":1,"units":[{"name":"…","adc":"…","hex":3230,"facing":"W","altK":1.5,"speed":5.5,"bank":"LV","pitch":"LVL"}]}.</small></div>`;}
 // ---------- panely ----------
 function panelUnit(){const u=cur();if(!u)return'<div class="card">Vyberte letoun na mapě nebo přidejte nový.</div>';
  const a=G.adcs.find(x=>x.name==u.adc),p=perfOf(a,band(u.alt)),f=fpOf(u.speed,u.half),ac=accelFor(a,band(u.alt),u.speed),acv=u.thr=='emer'?ac.emer:u.thr=='idle'?0:ac.mil,df=defaults(u);
