@@ -1,0 +1,54 @@
+# Fighting Wings – stůl: jak program získat a používat
+
+Program je **jeden soubor `index.html`** (asi 170 kB). Nepotřebuje instalaci, internet ani účet. Funguje v běžném prohlížeči (Chrome, Edge, Firefox, Safari).
+
+## 1. Stažení
+
+**Varianta A – celý balíček jako ZIP (nejjednodušší):**
+1. Otevřete https://github.com/mgololobov/Claude1/archive/refs/heads/claude/blissful-wright-yg70l9.zip
+2. Rozbalte ZIP. Program je ve složce `Claude1-…/fighting-wings/index.html`.
+3. Soubor `index.html` zkopírujte do vlastní složky, třeba `Dokumenty/FightingWings/`.
+
+**Varianta B – jen jeden soubor:**
+1. Otevřete https://github.com/mgololobov/Claude1/blob/claude/blissful-wright-yg70l9/fighting-wings/index.html
+2. Vpravo nahoře klikněte na ikonu **Download raw file** (šipka dolů). Uloží se `index.html`.
+
+Po sloučení pull requestu #3 se větev změní. Pak hledejte soubor `fighting-wings/index.html` ve výchozí větvi repozitáře.
+
+## 2. Spuštění na počítači
+1. Dvakrát klikněte na `index.html`, otevře se v prohlížeči.
+2. Hra se **sama ukládá v prohlížeči** (po každých 3 sekundách a při zavření stránky).
+3. Data patří dvojici *prohlížeč + umístění souboru*. Když soubor přesunete do jiné složky nebo ho otevřete v jiném prohlížeči, uvidíte prázdný program. Používejte pořád stejnou složku a stejný prohlížeč a nemažte v něm data stránek.
+
+## 3. První použití
+1. **Letadla** (Data → Letadla): tlačítko *Import* a vyberte soubor s kartami (`letadla-osobni.json`, který jsem vám poslal). Karty a PDF v repozitáři nejsou.
+2. **Tabulky** (Data → Tabulky): vložte tabulky z knihy jako JSON. Stav kontroly je pod každým polem. Doporučuji nejdřív `baseLH` a `odds` (kalkulačky boje), potom `turn`, `fvt`, `accdec`, `alt` a ostatní.
+3. **Scénář** (Data → Scénář): vyberte „příklad“, nebo vložte vlastní a klikněte na *Načíst*.
+4. Hrajte: karta *Letoun* (pohyb), *Souboj*, *Zem*, *Bomby*, *Lodě* a další. Přehled je v záložce *Nápověda*.
+5. Pravidla (PDF) nahrajete tlačítkem *Nahrát* v horní liště a otevřete *Otevřít*. PDF zůstává jen ve vašem prohlížeči.
+
+## 4. Zálohování (důležité)
+Prohlížeč může data smazat (vyčištění historie, nový počítač). Proto po každé hře:
+- **Uložit** (horní lišta): stáhne celou hru (letadla, tabulky, scénáře v knihovně, stav stolu).
+- **Karty letadel**: Data → Letadla → *Export JSON*.
+- **Tabulky**: Data → Tabulky → *Export tabulek*.
+Soubory si uložte na jiné místo než složku s programem (cloud, USB disk). Obnovení: *Načíst* (hra), *Import* (karty), *Import tabulek*.
+
+## 5. Přenos na jiné zařízení nebo aktualizace programu
+- Nový počítač: zkopírujte `index.html`, otevřete ho, pak *Načíst* uloženou hru.
+- Aktualizace programu: **nejdřív stiskněte Uložit**, pak nahraďte `index.html` novou verzí a načtěte uloženou hru.
+
+## 6. iPad
+Nezkoušel jsem to, jen počítám s tím, jak se iPad obecně chová:
+- Soubor z aplikace Soubory se na iPadu často otevře jen jako náhled bez skriptů. Použijte aplikaci, která umí spustit HTML (např. Documents od Readdle se svým prohlížečem, nebo editor Koder či Textastic s náhledem).
+- Spolehlivější je zveřejnit program jako stránku (GitHub Pages) a otevřít ji v Safari. Pozor: repozitář je veřejný, takže by byl program na adrese dostupný komukoli. Karty letadel ani PDF v repozitáři nejsou, takže by zveřejněn byl jen program.
+- Na iPadu jsem netestoval tažení žetonů prstem. Mapa se posouvá tažením, přibližuje se kolečkem myši (na tabletu zatím ne).
+
+## 7. Když něco nefunguje
+| Problém | Řešení |
+|---|---|
+| Po otevření je prázdná stránka | Otevřete v jiném prohlížeči, zkontrolujte, že jde o soubor `index.html`, ne o stažený text. |
+| Zmizela letadla a tabulky | Otevřeli jste jiný soubor nebo prohlížeč. Načtěte zálohu (*Načíst*, *Import*). |
+| Kalkulačka píše „chybí tabulka“ | Vložte `baseLH` a `odds`; zkontrolujte, že pod polem je „JSON je v pořádku“. |
+| Červená hláška dole | Program pravidlo nepovolil (např. Snap Roll nad limit). Text hlášky říká proč. |
+| Nejde tisk žetonů | Použijte tlačítko *Tisk žetonů* a v prohlížeči zapněte „Tisknout pozadí“. |
