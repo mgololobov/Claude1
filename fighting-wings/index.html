@@ -670,7 +670,7 @@ function exportScenario(){const L=G.units.map(u=>({name:u.name,adc:u.adc,side:u.
   ships:G.ships.map(x=>({name:x.name,pos:x.pos,hdg:x.hdg,code:x.code,len:x.len,cap:x.cap,L:x.L,W:x.W,tpp:x.tpp,speed:x.speed,side:x.side,cv:x.cv?1:0,sub:x.sub?1:0})),
   aaa:G.aaa.map(a=>({name:a.name,pos:a.pos,hdg:a.facing,kind:a.kind,rMax:a.rMax,rMin:a.rMin,fp:a.fp,crit:a.crit,arc:a.arc,guns:a.guns,def:a.def,ship:a.ship!=null?shn(a.ship):undefined,place:a.place,cal:a.cal,from:a.from,to:a.to,dir:a.dir,side:a.side})),
   ground:G.ground.map(g=>({name:g.name,pos:g.pos,hdg:g.hdg,type:g.type,def:g.def,cap:g.cap,hard:g.hard,armored:g.armored,point:g.point,cover:g.cover,tmod:g.tmod}))},null,1);}
-const SCN_EX=`# Příklad (formát: Jméno = hex SMĚR, výška (tisíce ft), rychlost, náklon, přenos, poloha; ; volby)
+const SCN_EX0=`# Příklad (formát: Jméno = hex SMĚR, výška (tisíce ft), rychlost, náklon, přenos, poloha; ; volby)
 [A]
 Yak = 2831 NE, 3.0, 7.0, IL, +0, ISHD ; adc=Yak ; pilot=veteran
 [B]
@@ -679,7 +679,35 @@ kolo = 1
 loď Hood = 2528 E, BB, 3, 300 ; side=B ; speed=1/3 ; tpp=5
 aaa Hood lehká = 0000, light, 8 ; ship=Hood ; place=bow ; cal=20 ; fp=0:12|1:10|2:8|3:6
 cíl Most = 2828, bldg, 6, 20 ; hard=1`;
-function panelScenario(){return`<div class="card"><b>Scénář</b><textarea id="scn" style="min-height:220px" placeholder="Vložte scénář (text nebo JSON)…">${esc(G.scnText||'')}</textarea><div class="row"><button onclick="G.scnText=$('scn').value;loadScenario(true)">Načíst (nahradí letouny)</button><button onclick="G.scnText=$('scn').value;loadScenario(false)">Přidat k existujícím</button></div><div class="row"><button onclick="$('scn').value=SCN_EX">Příklad</button><button onclick="exportScenario()">Exportovat stůl</button><button onclick="$('scf').click()">Ze souboru…</button><input id="scf" type="file" accept=".txt,.json" hidden onchange="this.files[0].text().then(t=>{$('scn').value=t})"></div><small>Řádek: <b>Jméno = hex SMĚR, výška, rychlost, náklon, přenos, poloha</b>. Výška v tisících stop (nebo ve stopách). Číslo hexu = řádek+sloupec (např. 3230), převede se na mřížku programu s otočením směrů o 90° (aby šlo o sousední hexy); místo hexu lze zadat „a/b“ souřadnice mřížky. Poloha: LVL, SHC, STC, VC, ISTC, ISHC, INV, ISHD, ISTD, VD, STD, SHD. Za středníkem volby adc=, side=, pilot=, init=. Další řádky: <b>loď Název = hex SMĚR, typ, délka(hexy), kapacita ; side= speed= tpp= l= w= cv=1 sub=1</b>, <b>aaa Název = hex, light|heavy, dostřel ; fp=0:12|1:10|2:8 ship=Název_lodi place=bow cal=20 crit=2 arc= def= from= to= dir=man|dir|radar</b>, <b>cíl Název = hex, typ, obrana, kapacita ; hard=1 armored=1 point=1 cover=trench|bunker hdg=N</b>. Hlavičky [A] / [B] nastaví stranu, řádky „kolo = 3“ a „noc = úplněk“ nastaví kolo a noc. JSON: {"turn":1,"units":[{"name":"…","adc":"…","hex":3230,"facing":"W","altK":1.5,"speed":5.5,"bank":"LV","pitch":"LVL"}]}.</small></div>`;}
+const SCN_EX=SCN_EX0;
+const SCN_LIST={
+'souboj':{n:'Souboj dvou stíhačů',t:`# Vymyšlený cvičný scénář: čelní přiblížení dvou stíhačů
+# Hexy: řádek+sloupec (např. 3230). Výška v tisících stop.
+[A]
+La-5F = 3226 E, 3.0, 6.0, LV, +0, LVL ; pilot=veteran
+[B]
+Bf 109E-7 = 3236 W, 3.5, 6.5, LV, +0, LVL ; pilot=average
+kolo = 1`},
+'lod':{n:'Útok na loď s AAA',t:`# Vymyšlený scénář: dva bombardující stíhače proti lodi, baterii AAA a skladu
+[A]
+Bf 109E-7/U1 = 3218 E, 1.5, 5.0, LV, +0, LVL ; side=A ; pilot=average
+Bf 109E-7/U1 (2) = 3319 E, 1.5, 5.0, LV, +0, LVL ; adc=Bf 109E-7/U1 ; pilot=green
+[B]
+loď Konvojový parník = 3226 E, AK, 2, 40 ; side=B ; speed=1/6 ; l=380 ; w=52
+aaa Lehká na přídi = 0000, light, 8 ; ship=Konvojový parník ; place=bow ; cal=20 ; crit=2 ; fp=0:12|1:10|2:8|3:6|4:4|5:3 ; dir=dir
+aaa Střední na zádi = 0000, light, 10 ; ship=Konvojový parník ; place=stern ; cal=37 ; crit=3 ; fp=0:14|1:12|2:9|3:7|4:5|5:3 ; dir=dir
+aaa Pobřežní baterie = 3328, light, 9 ; fp=0:12|1:10|2:8|3:6|4:4|5:3 ; def=5
+cíl Sklad pohonných hmot = 3329, pol, 6, 12 ; hard=0
+kolo = 1`},
+'noc':{n:'Noční setkání',t:`# Vymyšlený noční scénář: dva letouny za částečného měsíce
+noc = částečný
+[A]
+La-5F = 3226 E, 5.0, 5.5, LV, +0, LVL ; pilot=average
+[B]
+Bf 109E-7 = 3233 W, 5.5, 5.5, LV, +0, LVL ; pilot=veteran
+kolo = 1`}};
+function scnPick(k){$('scn').value=SCN_LIST[k].t;}
+function panelScenario(){return`<div class="card"><b>Scénář</b><textarea id="scn" style="min-height:220px" placeholder="Vložte scénář (text nebo JSON)…">${esc(G.scnText||'')}</textarea><div class="row"><button onclick="G.scnText=$('scn').value;loadScenario(true)">Načíst (nahradí letouny)</button><button onclick="G.scnText=$('scn').value;loadScenario(false)">Přidat k existujícím</button></div><div class="row"><button onclick="$('scn').value=SCN_EX">Formát</button><select onchange="if(this.value)scnPick(this.value)"><option value="">– příklad –</option>${Object.keys(SCN_LIST).map(k=>`<option value="${k}">${SCN_LIST[k].n}</option>`).join('')}</select><button onclick="exportScenario()">Exportovat stůl</button><button onclick="$('scf').click()">Ze souboru…</button><input id="scf" type="file" accept=".txt,.json" hidden onchange="this.files[0].text().then(t=>{$('scn').value=t})"></div><small>Řádek: <b>Jméno = hex SMĚR, výška, rychlost, náklon, přenos, poloha</b>. Výška v tisících stop (nebo ve stopách). Číslo hexu = řádek+sloupec (např. 3230), převede se na mřížku programu s otočením směrů o 90° (aby šlo o sousední hexy); místo hexu lze zadat „a/b“ souřadnice mřížky. Poloha: LVL, SHC, STC, VC, ISTC, ISHC, INV, ISHD, ISTD, VD, STD, SHD. Za středníkem volby adc=, side=, pilot=, init=. Další řádky: <b>loď Název = hex SMĚR, typ, délka(hexy), kapacita ; side= speed= tpp= l= w= cv=1 sub=1</b>, <b>aaa Název = hex, light|heavy, dostřel ; fp=0:12|1:10|2:8 ship=Název_lodi place=bow cal=20 crit=2 arc= def= from= to= dir=man|dir|radar</b>, <b>cíl Název = hex, typ, obrana, kapacita ; hard=1 armored=1 point=1 cover=trench|bunker hdg=N</b>. Hlavičky [A] / [B] nastaví stranu, řádky „kolo = 3“ a „noc = úplněk“ nastaví kolo a noc. JSON: {"turn":1,"units":[{"name":"…","adc":"…","hex":3230,"facing":"W","altK":1.5,"speed":5.5,"bank":"LV","pitch":"LVL"}]}.</small></div>`;}
 // ---------- panely ----------
 function panelUnit(){const u=cur();if(!u)return'<div class="card">Vyberte letoun na mapě nebo přidejte nový.</div>';
  const a=G.adcs.find(x=>x.name==u.adc),p=perfOf(a,band(u.alt)),f=fpOf(u.speed,u.half),ac=accelFor(a,band(u.alt),u.speed),acv=u.thr=='emer'?ac.emer:u.thr=='idle'?0:ac.mil,df=defaults(u);

@@ -18,3 +18,6 @@ V kartě „Letadla“ pak tlačítkem „Import“ nahrajete celý soubor nará
 
 Další moduly: AAA (kap. 24), noc (kap. 32), lodě (kap. 26–31). Vlastní hodové tabulky (`rolls`) pro požár, únik a kritické zásahy lodí
 (`shipSurface`, `shipInternal`, `shipFloat`). Akce v tabulkách: dead, kia, fireL+1, hits+5, flood+1, sink atd.
+
+Příklady scénářů (vymyšlené) jsou ve složce `priklady/` a také v kartě Scénář (výběr „příklad“). Obsahují letadla z karet, které jsou mimo repozitář;
+chybějící karty program při načtení nahradí prázdnými a upozorní.

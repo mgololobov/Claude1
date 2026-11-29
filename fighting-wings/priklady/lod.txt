@@ -1,0 +1,11 @@
+# Vymyšlený scénář: dva bombardující stíhače proti lodi, baterii AAA a skladu
+[A]
+Bf 109E-7/U1 = 3218 E, 1.5, 5.0, LV, +0, LVL ; side=A ; pilot=average
+Bf 109E-7/U1 (2) = 3319 E, 1.5, 5.0, LV, +0, LVL ; adc=Bf 109E-7/U1 ; pilot=green
+[B]
+loď Konvojový parník = 3226 E, AK, 2, 40 ; side=B ; speed=1/6 ; l=380 ; w=52
+aaa Lehká na přídi = 0000, light, 8 ; ship=Konvojový parník ; place=bow ; cal=20 ; crit=2 ; fp=0:12|1:10|2:8|3:6|4:4|5:3 ; dir=dir
+aaa Střední na zádi = 0000, light, 10 ; ship=Konvojový parník ; place=stern ; cal=37 ; crit=3 ; fp=0:14|1:12|2:9|3:7|4:5|5:3 ; dir=dir
+aaa Pobřežní baterie = 3328, light, 9 ; fp=0:12|1:10|2:8|3:6|4:4|5:3 ; def=5
+cíl Sklad pohonných hmot = 3329, pol, 6, 12 ; hard=0
+kolo = 1
