@@ -62,7 +62,7 @@ function speedChange(speed,accel,decel,carry){const net=accel-decel+carry,st=Mat
 function fpOf(speed,half){const w=Math.floor(speed),h=speed-w>=.5;
  if(h&&half)return{fp:w+1,half:0};if(h)return{fp:w,half:.5};return{fp:w,half:half};}
 // ---------- stav ----------
-let G={units:[],adcs:[],tables:{baseLH:'',odds:'',turn:'',fvt:'',crit:''},log:[],turn:1,sel:null,tab:'letoun',next:1};
+let G={units:[],adcs:[],tables:{baseLH:'',odds:'',turn:'',fvt:'',accdec:'',crit:''},log:[],turn:1,sel:null,tab:'letoun',next:1};
 const $=id=>document.getElementById(id);
 const NAT={DE:'#7d8a6a',SU:'#5f7f4a',US:'#6f7f5a',GB:'#6a7f5a',JP:'#8a9a6a',IT:'#9a9a6a',XX:'#8895a8'};
 function log(t){G.log.unshift('K'+G.turn+': '+t);G.log=G.log.slice(0,200);$('log').innerHTML=G.log.map(x=>'<div>'+esc(x)+'</div>').join('');}
@@ -102,19 +102,21 @@ window.addEventListener('pointerup',e=>{if(drag==='u'){const u=cur();if(u&&e.tar
 $('map').addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY>0?1.1:.9;view.x+=view.w*(1-f)/2;view.y+=view.h*(1-f)/2;view.w*=f;view.h*=f;drawMap();},{passive:false});
 // ---------- jednotky ----------
 const cur=()=>G.units.find(u=>u.id==G.sel);
-function push(u){(u.hist=u.hist||[]).push(JSON.stringify({pos:u.pos,hdg:u.hdg,alt:u.alt,speed:u.speed,half:u.half,carry:u.carry,fpUsed:u.fpUsed,dec:u.dec,cyc:u.cyc,trail:u.trail}));if(u.hist.length>80)u.hist.shift();}
+function push(u){(u.hist=u.hist||[]).push(JSON.stringify({pos:u.pos,hdg:u.hdg,alt:u.alt,speed:u.speed,half:u.half,carry:u.carry,fpUsed:u.fpUsed,dec:u.dec,acc:u.acc,cyc:u.cyc,trail:u.trail}));if(u.hist.length>80)u.hist.shift();}
 function startPos(){const c=8+3*G.units.length,r=8,i=r-Math.floor(c/2);return[2*i,2*c];}
-function mkUnit(a,extra){const id=G.next++;return Object.assign({id,num:id,name:a.name,nat:a.nat,type:a.type,adc:a.name,pos:startPos(),hdg:0,alt:10000,speed:5,half:0,carry:0,fpUsed:0,dec:0,cyc:0,att:'LVL',bank:'LV',thr:'mil',side:'A',dmg:'ok',fuel:'',trail:[],ammo:{},pilot:'average',init:0},extra||{});}
+function mkUnit(a,extra){const id=G.next++;return Object.assign({id,num:id,name:a.name,nat:a.nat,type:a.type,adc:a.name,pos:startPos(),hdg:0,alt:10000,speed:5,half:0,carry:0,fpUsed:0,dec:0,acc:0,cyc:0,att:'LVL',bank:'LV',thr:'mil',side:'A',dmg:'ok',fuel:'',trail:[],ammo:{},pilot:'average',init:0},extra||{});}
 function addUnit(){const a=G.adcs[0]||{name:'Letoun',nat:'XX',type:'fighter'};const u=mkUnit(a);G.units.push(u);G.sel=u.id;log('Nový letoun '+a.name+' #'+u.id);render();}
 function mv(u,dh){push(u);const v=HV[(u.hdg+dh+12)%12];u.pos=[u.pos[0]+v[0],u.pos[1]+v[1]];(u.trail=u.trail||[]).push(u.pos);}
 function act(k){const u=cur();if(!u)return;
  if(k=='fwd'){mv(u,0);u.fpUsed++;}
  else if(k=='tl'){push(u);u.hdg=(u.hdg+11)%12;}
  else if(k=='tr'){push(u);u.hdg=(u.hdg+1)%12;}
- else if(k=='up'){push(u);u.alt+=300;u.fpUsed++;}
- else if(k=='dn'){push(u);u.alt=Math.max(0,u.alt-300);u.fpUsed++;}
+ else if(k=='up'){push(u);u.alt+=300;u.fpUsed++;u.dec=+(u.dec+3*rate(u.speed)).toFixed(2);}
+ else if(k=='dn'){push(u);u.alt=Math.max(0,u.alt-300);u.fpUsed++;u.acc=+(u.acc+3*rate(u.speed)).toFixed(2);}
  else if(k=='undo'){const h=u.hist&&u.hist.pop();if(h)Object.assign(u,JSON.parse(h));}
  render();}
+function fvt(fp,col){const t=jparse('fvt');if(!t)return null;const r=t[Number(fp).toFixed(1)];return r?r[col]:null;}
+function rate(sp){const t=jparse('accdec');if(!t)return 0;const r=t.filter(x=>sp>=x.min).sort((a,b)=>b.min-a.min)[0]||t.sort((a,b)=>a.min-b.min)[0];return r?+r.val:0;}
 function turnVal(sp,lvl){const t=jparse('turn');if(!t)return null;const r=t[String(Math.floor(sp))]||t[Math.floor(sp)+'.0'];return r?r[lvl]:null;}
 function turnAct(dir,lvl){const u=cur();if(!u)return;const v=turnVal(u.speed,lvl);if(v==null||v==='NA'){log('Zatáčka '+lvl+' není při rychlosti '+u.speed+' dostupná (nebo chybí tabulka).');return;}
  push(u);const str=String(v).replace('–','-');let steps=1,fp=1;
@@ -122,7 +124,7 @@ function turnAct(dir,lvl){const u=cur();if(!u)return;const v=turnVal(u.speed,lvl
  u.hdg=(u.hdg+dir*steps+120)%12;u.fpUsed+=fp;const a=G.adcs.find(x=>x.name==u.adc);u.dec+=(+((a&&a.dec||{})[lvl.toLowerCase()])||0)*steps;
  log(`${u.name}: zatáčka ${lvl} ${dir>0?'vpravo':'vlevo'} (${steps*30}°, ${fp} FP)`);render();}
 function endMove(){const u=cur();if(!u)return;const a=+$('acc').value||0,d=+$('dec').value||0;
- const r=speedChange(u.speed,a,d,u.carry);const f=fpOf(u.speed,u.half);u.half=f.half;u.speed=r.speed;u.carry=r.carry;u.fpUsed=0;u.dec=0;u.cyc=0;
+ const r=speedChange(u.speed,a,d,u.carry);const f=fpOf(u.speed,u.half);u.half=f.half;u.speed=r.speed;u.carry=r.carry;u.fpUsed=0;u.dec=0;u.acc=0;u.cyc=0;
  log(`${u.name}: accel ${a}, decel ${d} → rychlost ${u.speed}, přenos ${u.carry}`);render();}
 function nextTurn(){G.turn++;G.units.forEach(u=>{u.fpUsed=0;u.prev=u.trail;u.trail=[u.pos];});log('Začíná kolo '+G.turn);render();}
 function setf(k,v){const u=cur();if(!u)return;if(['alt','speed','hdg','num','carry','half'].includes(k))v=+v;u[k]=v;if(k=='hdg')u.hdg=((v%12)+12)%12;render();}
@@ -156,7 +158,8 @@ function panelUnit(){const u=cur();if(!u)return'<div class="card">Vyberte letoun
  <div class="row"><button onclick="act('up')">↑ +300 ft (VFP)</button><button onclick="act('dn')">↓ −300 ft (VFP)</button><button onclick="act('undo')">Zpět</button></div>
  <div class="row"><label>Zatáčka (30°+)</label>${['EZ','TT','HT','BT','ET'].map(l=>`<span>${l} <button onclick="turnAct(-1,'${l}')">⟲</button><button onclick="turnAct(1,'${l}')">⟳</button>${jparse('turn')?`<small>${turnVal(u.speed,l)??'–'}</small>`:''}</span>`).join('')}</div>
  <small>Zatáčky čtou vaši tabulku „turn“ (viz Tabulky).</small><br><small>Klikem/tažením na mapě přesunete žeton na střed hexu nebo hranu.</small></div>`;
- h+=`<div class="card"><b>Konec pohybu: změna rychlosti</b><div class="row"><label>Accel</label><input id="acc" type="number" value="${p&&+p.acc||0}"><label>Decel</label><input id="dec" type="number" value="${u.dec}"></div><button onclick="endMove()">Použít (5 bodů = ±0,5)</button> <small>přenos teď: ${u.carry}</small></div>`;
+ h+=`<div class="card"><b>Konec pohybu: změna rychlosti</b><div class="row"><label>Accel</label><input id="acc" type="number" value="${(p&&+p.acc||0)+(u.acc||0)}"><label>Decel</label><input id="dec" type="number" value="${u.dec}"></div><button onclick="endMove()">Použít (5 bodů = ±0,5)</button> <small>přenos teď: ${u.carry}</small></div>`;
+ const fq=['1/4','1/3','1/2','2/3'];if(jparse('fvt'))h+=`<div class="card"><b>Zlomky ${f.fp} FP (HFP/VFP, MC/OC)</b><div class="row">${fq.map((q,i)=>`<span>${q}: <b>${fvt(f.fp,i)??'–'}</b></span>`).join(' ')}</div></div>`;
  if(p)h+=`<div class="card"><b>Karta – pásmo ${p.band}</b><small>min ${p.min} · max ${p.maxH} · střemhlav ${p.dive} · ROC ${p.roc}${u.speed<+p.min?' <b style="color:#f66">POD min. rychlostí!</b>':''}${u.speed>+p.maxH&&p.maxH?` <b style="color:#fc6">nadměrná rychlost → decel ${(2*(u.speed-p.maxH)).toFixed(1)}</b>`:''}</small></div>`;
  return h+`<button onclick="delUnit()">Odstranit žeton</button>`;}
 function ammoRows(u){const a=G.adcs.find(x=>x.name==u.adc);if(!a)return'';return a.guns.map((g,i)=>{const k=g.code+i;if(u.ammo[k]==null)u.ammo[k]=g.ammo||'';return`<div class="row"><label>Munice ${esc(g.code)}</label><input value="${esc(u.ammo[k])}" onchange="cur().ammo['${k}']=this.value"></div>`;}).join('');}
@@ -168,10 +171,15 @@ function panelMeasure(){const me=cur();let extra='';if(me){extra='<div class="ca
  G.units.forEach(u=>{h+=`<tr><th>${u.num}</th>`+G.units.map(v=>u==v?'<td>–</td>':`<td title="vodor ${hdist(u.pos,v.pos)}, svisle ${vdist(u.alt-v.alt)}">${totdist(u,v)}</td>`).join('')+'</tr>';});
  return extra+h+'</table><small>Celková = větší z vodorovné/svislé + polovina menší (dolů). Najetím myši vidíte složky.</small></div>';}
 function panelDice(){return`<div class="card"><b>Kostky</b><div class="row"><button onclick="roll('D10',D(10))">D10</button><button onclick="roll('%',pct())">% kostky</button><button onclick="roll('D5',D(5))">D5</button><button onclick="roll('D6',D(6))">D6</button></div><div class="big" id="rv">–</div></div>
- <div class="card"><b>Iniciativa</b><div class="row"><button onclick="initiative()">Hodit D10 všem</button></div><small>Pořadí tahu se zapíše do deníku.</small></div><div class="card"><b>Kalkulačka boje</b><small>Vyžaduje tabulky z karty „Tabulky“ (vaše data).</small>
+ <div class="card"><b>Iniciativa</b><div class="row"><button onclick="initiative()">Hodit D10 všem</button></div><small>Pořadí tahu se zapíše do deníku.</small></div><div class="card"><b>Kritický zásah</b><div class="row"><label>Mod. oblast</label><input id="cm1" type="number" value="0"><label>Mod. účinek</label><input id="cm2" type="number" value="0"></div><button onclick="crit()">Hodit</button><div id="cr2" class="mut" style="margin-top:6px"></div></div><div class="card"><b>Kalkulačka boje</b><small>Vyžaduje tabulky z karty „Tabulky“ (vaše data).</small>
  <div class="row"><label>Palebná síla</label><input id="fp" type="number" value="4"><label>Obranná</label><input id="df" type="number" value="4"></div>
  <div class="row"><label>Modifikátory LH</label><input id="mod" type="number" value="0"></div><button onclick="combat()">Hodit a vyhodnotit</button><div id="cr" class="mut" style="margin-top:6px"></div></div>`;}
 function initiative(){const r=G.units.map(u=>({u,r:D(10),m:+(prompt('Modifikátor iniciativy pro #'+u.num+' '+u.name+' (0 = žádný)','0')||0)}));r.forEach(x=>x.u.init=x.r+x.m);r.sort((a,b)=>a.u.init-b.u.init);log('Iniciativa (od nejnižší): '+r.map(x=>'#'+x.u.num+'='+x.u.init+' (hod '+x.r+')').join(', '));render();}
+function crit(){const c=jparse('crit');if(!c||!c.area){$('cr2').textContent='Chybí tabulka „crit“.';return;}
+ const look=(arr,r)=>{const x=arr.slice().sort((a,b)=>a.max-b.max).find(y=>r<=y.max);return x||arr[arr.length-1];};
+ const ra=D(10)+(+$('cm1').value||0),ar=look(c.area,ra),t=c.tables&&c.tables[ar.area];let out='Oblast (hod '+ra+'): '+ar.area;
+ if(t&&t.length){const re=D(10)+(+$('cm2').value||0);out+=' → účinek (hod '+re+'): '+look(t,re).text;}
+ $('cr2').textContent=out;log('Kritický zásah: '+out);}
 function roll(n,v){$('rv').textContent=v;log(n+': '+v);}
 function jparse(k){try{return JSON.parse(G.tables[k]);}catch(e){return null;}}
 function combat(){const base=jparse('baseLH'),odds=jparse('odds');const r=pct();let out='Hod '+r+'. ';
@@ -181,7 +189,7 @@ function combat(){const base=jparse('baseLH'),odds=jparse('odds');const r=pct();
  const row=odds.find(x=>lh>=x.min&&lh<=x.max);const hit=row?row.vals[key]:'?';
  out+=`Zákl. LH ${base[String(r).padStart(2,'0')]??base[r]}, konečná ${lh}, odds ${key} → zásahy: ${hit}`;$('cr').textContent=out;log(out);}
 const TPL0={baseLH:'{"00":0,"01":0,"02":0}  // doplňte klíče 00..99 -> základní LH',odds:'[{"min":-999,"max":-91,"vals":{"1-1":0,"2-1":0}},{"min":-90,"max":-71,"vals":{"1-1":0}}]',turn:'[]',fvt:'[]',crit:'{}'};
-const TPL={baseLH:TPL0.baseLH,odds:TPL0.odds,turn:'{"1":{"EZ":"1","TT":"60","HT":"90","BT":"NA","ET":"NA"},"2":{"EZ":"2"}}  // klíč = celá rychlost; hodnoty: počet FP, "3-2" (cyklus) nebo 60/90 (stupňů na FP)',fvt:TPL0.fvt,crit:TPL0.crit};
+const TPL={accdec:'[{"min":9,"val":0.5},{"min":5,"val":1}]  // rychlost od → accel/decel na 100 ft',crit:'{"area":[{"max":2,"area":"Motor"},{"max":10,"area":"Kabina"}],"tables":{"Motor":[{"max":5,"text":"…"},{"max":10,"text":"…"}]}}  // max = horní mez hodu D10',fvt:'{"3.0":[0.5,1.0,1.5,2.0],"3.5":[1.0,1.0,1.5,2.5]}  // FP → [1/4,1/3,1/2,2/3]',baseLH:TPL0.baseLH,odds:TPL0.odds,turn:'{"1":{"EZ":"1","TT":"60","HT":"90","BT":"NA","ET":"NA"},"2":{"EZ":"2"}}  // klíč = celá rychlost; hodnoty: počet FP, "3-2" (cyklus) nebo 60/90 (stupňů na FP)',};
 function panelTables(){return'<div class="card"><b>Vaše tabulky (JSON, ukládají se jen u vás)</b><small>Přepište z knihy pravidel. Kalkulačka boje čte „baseLH“ a „odds“.</small>'+Object.keys(G.tables).map(k=>`<div style="margin-top:6px"><small>${k}</small><textarea oninput="G.tables['${k}']=this.value" placeholder='${esc(TPL[k])}'>${esc(G.tables[k])}</textarea></div>`).join('')+'</div>';}
 const TABS={letoun:['Letoun',panelUnit],vzd:['Vzdálenosti',panelMeasure],boj:['Kostky / boj',panelDice],adc:['Letadla',adcEditor],tab:['Tabulky',panelTables]};
 function render(){$('turn').textContent='Kolo '+G.turn;$('tabs').innerHTML=Object.keys(TABS).map(k=>`<button class="${G.tab==k?'on':''}" onclick="G.tab='${k}';render()">${TABS[k][0]}</button>`).join('');

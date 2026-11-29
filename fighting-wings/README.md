@@ -5,3 +5,6 @@ Tabulky z knihy pravidel v programu nejsou – vložíte je v kartě „Tabulky�
 
 Další funkce: dráha letu za kolo, hodinové linie a výseče kolem vybraného letounu, směr a úhel k cílům, upozornění na srážku,
 zatáčky podle vaší tabulky „turn“, iniciativa, poškození, munice, pilot, strana, klávesy W/A/D (pohyb), Q/E (výška), Z (zpět).
+
+Tabulky (karta „Tabulky“, vlastní JSON): `fvt` (zlomky FP), `accdec` (accel/decel na 100 ft; stoupání přičítá decel, klesání accel),
+`crit` (oblasti a účinky kritických zásahů, hody D10 s modifikátory). Šablony formátů jsou ve vstupních polích.
