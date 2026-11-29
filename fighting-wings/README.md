@@ -15,3 +15,6 @@ Změna výšky MC/OC: tabulka `alt` (zlomky podle letové polohy LVL/MILD/STEEP/
 Formát karty v programu odpovídá originálním kartám (výkony po pásmech, power vs. speed, banking/side slip, zbraně, útočné faktory).
 `tools/adc2json.py` převede karty z PDF na JSON: `python3 tools/adc2json.py letadla.json karta1.pdf karta2.pdf` (potřebuje `pdftotext`).
 V kartě „Letadla“ pak tlačítkem „Import“ nahrajete celý soubor naráz. Soubor s kartami (`letadla-osobni.json`) a PDF jsou z git vyloučené – jsou to cizí autorská data.
+
+Další moduly: AAA (kap. 24), noc (kap. 32), lodě (kap. 26–31). Vlastní hodové tabulky (`rolls`) pro požár, únik a kritické zásahy lodí
+(`shipSurface`, `shipInternal`, `shipFloat`). Akce v tabulkách: dead, kia, fireL+1, hits+5, flood+1, sink atd.
