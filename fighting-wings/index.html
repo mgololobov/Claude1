@@ -141,7 +141,7 @@ function addUnit(){const a=G.adcs[0]||{name:'Letoun',nat:'XX',type:'fighter'};co
 function mv(u,dh){push(u);const v=HV[(u.hdg+dh+12)%12];u.pos=[u.pos[0]+v[0],u.pos[1]+v[1]];(u.trail=u.trail||[]).push(u.pos);}
 const AP=[null,['Vodorovný',0,'LVL','up'],['Mírné stoupání',0,'MILD','up'],['Strmé stoupání',0,'STEEP','up'],['Svislé stoupání',0,'VERT','up'],['Převr. strmé stoupání',1,'STEEP','up'],['Převr. mírné stoupání',1,'MILD','up'],['Převr. vodorovný',1,'LVL','up'],['Převr. mírný sestup',1,'MILD','dn'],['Převr. strmý sestup',1,'STEEP','dn'],['Svislý sestup',0,'VERT','dn'],['Strmý sestup',0,'STEEP','dn'],['Mírný sestup',0,'MILD','dn']];
 function setAp(u,n){u.ap=((n-1+12)%12)+1;const x=AP[u.ap];u.inv=x[1];u.att=x[2];u.dir=x[3];}
-function transAct(dir){const u=cur();if(!u)return;const lvl=$('trl').value,n=+$('trn').value||1,a=adcOf(u);if(!lvlOk(u,lvl))return;const _x=0,P=perfOf(a,band(u.alt));
+function transAct(dir){const u=cur();if(!u)return;const lvl=$('trl').value,n=+$('trn').value||1,a=adcOf(u);if(!lvlOk(u,lvl))return;const P=perfOf(a,band(u.alt));
  const ft=jparse('fatt'),mx=ft&&ft[u.ap]&&ft[u.ap][dir>0?'pull':'push']?ft[u.ap][dir>0?'pull':'push'][lvl]:null;
  if(mx!=null&&n>+mx){log(`⚠ Přechod ${dir>0?'pull':'push'} ${lvl} z polohy ${u.ap}: nejvýše ${mx} kroků.`);return;}
  const mn=P?parseFloat(lvl=='EZ'?0:P[lvl.toLowerCase()]):0;
@@ -157,7 +157,7 @@ function snapOk(u){const a=adcOf(u),c=a&&a.cls;
  if((c=='H'||c=='SH')&&u.pilot!='gifted')return'Třída H nesmí provádět Snap Roll.';
  if(c=='M'&&u.pilot!='gifted')return'Třída M smí provádět Snap Roll jen s „nadaným“ pilotem.';
  if(c=='MF'&&u.pilot!='gifted')return'Třída MF smí provádět Snap Roll jen s „nadaným“ pilotem.';
- if(['EZ'].includes(u.lastLvl)&&false)return'';return'';}
+ return'';}
 function snapAct(){const u=cur();if(!u)return;const why=snapOk(u);if(why){log('⚠ '+why);alert(why);return;}push(u);addDec(u,'dSnap',3);rc(u,'snap',1);log(u.name+': Snap Roll (+3 decel)');render();}
 function slipAct(dir){const u=cur(),a=adcOf(u);if(!u)return;if(u.rudder||cr(u,'ctrl')){log('⚠ Skluz/smyk není dovolen (směrovka / řízení vyřazeno).');return;}const fp=(+((a&&a.slip||[])[rngIdx(a,u.speed)])||0)+(cr(u,'ail')?1:0);push(u);const v=HV[(u.hdg+3*dir+12)%12];u.pos=[u.pos[0]+v[0],u.pos[1]+v[1]];(u.trail=u.trail||[]).push(u.pos);u.fpUsed+=fp;rc(u,'slip',1);rc(u,'fp',fp);addDec(u,'dSlip',+((a&&a.dec||{}).ht||0));log(`${u.name}: skluz/smyk ${dir>0?'vpravo':'vlevo'} (${fp} FP)`);render();}
 function rc(u,k,v){if(!u.rec)startRec(u);u.rec[k]+=v;}
@@ -194,7 +194,7 @@ function closeMove(u,a,d,auto){if(!u.t0)startRec(u);const r=speedChange(u.speed,
  log(`${u.name}${auto?' (automaticky)':''}: accel ${a}, decel ${d} → rychlost ${u.speed}, přenos ${u.carry}`);}
 function endMove(){const u=cur();if(!u)return;closeMove(u,+$('acc').value||0,+$('dec').value||0);render();}
 function fireRolls(){G.units.forEach(u=>{if(u.dmg=='dead')return;if(cr(u,'fireL'))rollTable('fireL',0,u);else if(cr(u,'fireS'))rollTable('fireS',0,u);if(cr(u,'leak'))rollTable('leak',0,u);});}
-function nextTurn(){fireRolls();G.torps.forEach(torpMove);if(G.night.on&&(G.turn+1)%5==1&&G.turn+1>1){G.night.d5=D(5);log('Noční dohled (5. kolo): D5 = '+G.night.d5);}G.units.forEach(u=>{if(!(u.log||[]).some(x=>x.k==G.turn)){const d=defaults(u);closeMove(u,d.acc,d.dec,true);}});G.turn++;G.units.forEach(u=>{u.fpUsed=0;u.mcDone=0;startRec(u);u.prev=u.trail;u.trail=[u.pos];});log('Začíná kolo '+G.turn);render();}
+function nextTurn(){fireRolls();G.torps.forEach(torpMove);if(G.night.on&&(G.turn+1)%5==1&&G.turn+1>1){G.night.d5=D(5);log('Noční dohled (5. kolo): D5 = '+G.night.d5);}G.units.forEach(u=>{if(!u.onShip&&u.dmg!='dead'&&!(u.log||[]).some(x=>x.k==G.turn)){const d=defaults(u);closeMove(u,d.acc,d.dec,true);}});G.turn++;G.units.forEach(u=>{u.fpUsed=0;u.mcDone=0;startRec(u);u.prev=u.trail;u.trail=[u.pos];});log('Začíná kolo '+G.turn);render();}
 function setf(k,v){const u=cur();if(!u)return;if(['alt','speed','hdg','num','carry','half','hits'].includes(k))v=+v;u[k]=v;if(k=='hdg')u.hdg=((v%12)+12)%12;const q=u.rec;if(['alt','speed','hdg','half','carry'].includes(k)&&q&&!q.hfp&&!q.vfp&&!q.turns&&!q.mc&&!q.oc)startRec(u);render();}
 function delUnit(){G.units=G.units.filter(u=>u.id!=G.sel);G.sel=null;render();}
 // ---------- letadla (ADC) ----------
@@ -260,12 +260,11 @@ function aaaFireLight(){const t=G.units.find(u=>u.id==+$('aat').value);if(!t){lo
   const sec=G.units.filter(v=>v!=t&&v.dmg!='dead'&&(totdist({pos:t.pos,alt:t.alt},v)<=0||(r.fp>=50&&hdist(t.pos,v.pos)<=1)||(r.fp>=100&&hdist(t.pos,v.pos)<=2)));
   sec.forEach(v=>{const dd=hdist(t.pos,v.pos),sc=dd==0?1:Math.pow(.5,dd);const q=lightAttack(g,v,ex+10,sc);if(q){log(`  vedlejší cíl #${v.num}: ${q.txt}`);addHits(v,q.hits);}});});
  addHits(t,tot);render();}
-function aaaMove(id){}
 // těžké AAA: palebné rozkazy
 function newFo(){const t=cur();const id=G.fo.length?Math.max(...G.fo.map(x=>x.id))+1:1;return{id,name:'FO-'+id,pos:t?t.pos.slice():startPos(),alt:10500,mode:'normal',shifts:0,guns:[]};}
 function bzSize(n,mode){const r=n<=2?[0,1,2]:n<=6?[1,2,3]:n<=12?[2,3,4]:[3,4,5];return r[mode=='conc'?0:mode=='long'?2:1];}
 function foFire(i){const f=G.fo[i],ids=f.guns,gs=G.aaa.filter(a=>a.kind=='heavy'&&ids.includes(a.id)&&a.status=='ok');if(!gs.length){log(f.name+': žádné způsobilé dělo.');return;}
- const n=gs.reduce((t,a)=>t+(a.guns||1),0),size=bzSize(n,f.mode);const own=G.ships.find(sh=>gs.some(a=>a.ship==sh.id)||false);const zoneOwn=G.ships.find(sh=>gs.some(a=>{const q=shipOf(a);return q&&q.side==sh.side;})&&hdist(f.pos,sh.pos)<=size);if(zoneOwn&&f.alt<1500){log(`${f.name}: ZASTAVENÍ PALBY – vlastní loď ${zoneOwn.name} je v zóně přehrady a výška < 1 500 ft (25.2).`);return;}const b=lhBase();if(!b){log('Chybí tabulky baseLH / odds.');return;}
+ const n=gs.reduce((t,a)=>t+(a.guns||1),0),size=bzSize(n,f.mode);const zoneOwn=G.ships.find(sh=>gs.some(a=>{const q=shipOf(a);return q&&q.side==sh.side;})&&hdist(f.pos,sh.pos)<=size);if(zoneOwn&&f.alt<1500){log(`${f.name}: ZASTAVENÍ PALBY – vlastní loď ${zoneOwn.name} je v zóně přehrady a výška < 1 500 ft (25.2).`);return;}const b=lhBase();if(!b){log('Chybí tabulky baseLH / odds.');return;}
  const lh=b.v+(+$('fom').value||0)+5*(f.shifts||0),k=lh<=-20?Math.floor(-lh/20):0;
  const tg=G.units.filter(u=>u.dmg!='dead'&&hdist(f.pos,u.pos)<=size&&Math.abs(u.alt-f.alt)<=500);
  log(`${f.name}: ${n} děl, zóna ${size} hex, výška ${f.alt}±500; hod ${b.r} (zákl. ${b.v}) + mod. = LH ${lh} → ${k}× hod na poškození; v zóně ${tg.length} letadel.`);
@@ -317,13 +316,13 @@ function shipDamage(sh,dmg,type,pen,dirA){if(type=='torp')dmg=Math.max(0,dmg-(+s
  if(sh.hits>sh.cap&&!sh.sunk){shipLog(sh,'kapacita zásahů překročena – loď se začíná potápět');}
  if(type!='gun'){G.aaa.filter(a=>a.ship==sh.id).forEach(a=>{if(a.status=='ok'&&dmg>0){a.status='sup';a.sup=1;}});const n=Math.floor(dmg/20);const mine=G.aaa.filter(a=>a.ship==sh.id&&a.status!='dead'&&aaaVuln(a,dirA,sh));for(let k=0;k<n&&mine.length;k++){const a=mine.splice(Math.floor(Math.random()*mine.length),1)[0];a.status='dead';shipLog(sh,'vyřazeno AAA '+a.name);}}
  render();}
-function aaaVuln(a,d,sh){if(!d||d=='any'||d=='top')return true;if(a.place=='bridge'||a.place=='island'||a.place=='mid'&&false)return true;
+function aaaVuln(a,d,sh){if(!d||d=='any'||d=='top')return true;if(a.place=='bridge'||a.place=='island')return true;
  if(d=='L'||d=='R')return a.side!=(d=='L'?'R':'L')||a.place=='bridge'||a.place=='island';
  if(d=='bow')return a.place=='bow'||a.place=='bridge'&&sh.len==1;if(d=='stern')return a.place=='stern';return true;}
-function shipAttack(i){const sh=G.ships[i],t=$('sat').value;if(sh.sub&&sh.sub.depth=='sub'&&t!='depth'){log(`⚠ ${sh.name} je pod vodou – lze útočit jen hlubinnými pumami.`);return;}if(t=='depth'&&!(sh.sub&&sh.sub.depth=='sub')&&!(sh.sub)){log('Hlubinné pumy se používají proti ponorkám.');}const _tt=t,st=+$('sas').value||0,pen=$('sap').checked,man=$('sam').value;let dmg=0;
+function shipAttack(i){const sh=G.ships[i],t=$('sat').value;if(sh.sub&&sh.sub.depth=='sub'&&t!='depth'){log(`⚠ ${sh.name} je pod vodou – lze útočit jen hlubinnými pumami.`);return;}if(t=='depth'&&!sh.sub)log('Hlubinné pumy se používají proti ponorkám.');const st=+$('sas').value||0,pen=$('sap').checked,man=$('sam').value;let dmg=0;
  if(t=='gun'||man!==''){dmg=man!==''?+man:st;}else{const r=D(10),hn=t=='depth'?Math.min(10,2*hitNo(sh)):hitNo(sh);if(r>hn){log(`${sh.name}: hod ${r} > číslo přímého zásahu ${hn}${t=='depth'?' (zdvojené u hlubinných pum)':''} – těsné minutí${t=='depth'?' (použijte vyšší z měkké a tvrdé útočné síly)':''} – vyhodnoťte ručně v poli „Poškození“.`);return;}
   const half=Math.floor(st/2),rem=st-half,per=t=='torp'?10:50,n=Math.ceil(rem/per);let sum=0;for(let k=0;k<n;k++)sum+=D(10);dmg=half+sum;log(`${sh.name}: PŘÍMÝ ZÁSAH (hod ${r} ≤ ${hn}): ${half} + ${n}×D10 = ${dmg}`);}
- shipDamage(sh,dmg,t=='depth'?'depth':t,pen,$('sad')?$('sad').value:'any');}
+ shipDamage(sh,dmg,t,pen,$('sad')?$('sad').value:'any');}
 function shipCollide(i,j){const a=G.ships[i],b=G.ships[j];const da=Math.round(a.cap/10),db=Math.round(b.cap/20);a.hits+=db;b.hits+=da;a.flood+=0;log(`Kolize ${a.name} × ${b.name}: ${a.name} dostává ${db}, ${b.name} dostává ${da}.`);render();}
 function panelShips(){let h='<div class="card"><b>Lodě</b><div class="row"><button onclick="G.ships.push(newShip());render()">+ loď</button></div><small>Tažením na mapě loď přesunete (poloha = střed lodi, příď ve směru kurzu).</small></div>';
  h+=G.ships.map((s_,i)=>{const f=(k,l,t)=>`<div class="row"><label>${l}</label><input ${t||''} value="${esc(s_[k])}" onchange="G.ships[${i}].${k}=${t?'+':''}this.value;render()"></div>`;
@@ -452,7 +451,15 @@ function panelLog(){const u=cur();if(!u)return'<div class="card">Vyberte letoun.
  return`<div class="card"><b>Záznam letu – ${esc(u.name)} #${u.num}</b><div style="overflow:auto"><table><tr>${LC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${L.map(r=>'<tr>'+LC.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')+'</tr>').join('')||'<tr><td colspan=34>Zatím žádné kolo – použijte „Konec pohybu“.</td></tr>'}</table></div><div class="row"><button onclick="logCsv()">Export CSV</button><button onclick="logPrint()">Tisk</button><button onclick="cur().log=[];render()">Vymazat</button></div><small>Zapisuje se při „Použít“ v konci pohybu. Hex = souřadnice mřížky (a/b).</small></div>`;}
 function logCsv(){const u=cur();const t=LC.map(c=>c[1]).join(';')+'\n'+(u.log||[]).map(r=>LC.map(c=>r[c[0]]).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='zaznam-'+u.name+'.csv';a.click();}
 function logPrint(){const u=cur();$('print').innerHTML='<h3>Záznam letu – '+esc(u.name)+' #'+u.num+'</h3><table border=1 cellpadding=3 style="border-collapse:collapse;font-size:11px"><tr>'+LC.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr>'+(u.log||[]).map(r=>'<tr>'+LC.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table>';window.removeEventListener('beforeprint',buildPrint);window.print();setTimeout(()=>window.addEventListener('beforeprint',buildPrint),500);}
-const TABS={letoun:['Letoun',panelUnit],vzd:['Vzdálenosti',panelMeasure],zaz:['Záznam letu',panelLog],aaa:['AAA',panelAaa],noc:['Noc',panelNight],lode:['Lodě',panelShips],torp:['Torpéda',panelTorp],boj:['Kostky / boj',panelDice],adc:['Letadla',adcEditor],tab:['Tabulky',panelTables]};
+function panelHelp(){return`<div class="card"><b>Nápověda</b><small>
+<p><b>Začátek:</b> Letadla → Import (soubor s kartami) → Položit na stůl. Tabulky z knihy vložíte do karty Tabulky jako JSON (šablony jsou v polích).</p>
+<p><b>Tah letadla:</b> Letoun → pohyb (tlačítka nebo klávesy W/A/D, Q/E, Z) → změna výšky MC/OC → „Použít“ v konci pohybu (zapíše se řádek do záznamu). „Další kolo“ neuzavřené pohyby uzavře samo.</p>
+<p><b>Boj:</b> Kostky / boj (kalkulačka LH, kritické zásahy, hodové tabulky). Zásahy a účinky přenášíte na letadlo v kartě Letoun.</p>
+<p><b>AAA, Lodě, Torpéda, Noc:</b> samostatné karty; lodě a AAA se na mapě přetahují.</p>
+<p><b>Tabulky (JSON):</b> baseLH, odds, turn, fvt, accdec, alt, fatt, rolls (včetně fireS, fireL, leak, landing, shipSurface, shipInternal, shipFloat, subDetect), crit.</p>
+<p><b>Ukládání:</b> samo v prohlížeči; tlačítko Uložit stáhne soubor s celou hrou, Načíst ho vrátí. Karty letadel jsou součástí uložení.</p>
+<p><b>Pozor:</b> program hlídá a počítá, ale rozhodnutí o pravidlech zůstává na hráči; neznámé tabulky nejsou v programu, vkládáte je sami.</p></small></div>`;}
+const TABS={letoun:['Letoun',panelUnit],vzd:['Vzdálenosti',panelMeasure],zaz:['Záznam letu',panelLog],aaa:['AAA',panelAaa],noc:['Noc',panelNight],lode:['Lodě',panelShips],torp:['Torpéda',panelTorp],boj:['Kostky / boj',panelDice],adc:['Letadla',adcEditor],tab:['Tabulky',panelTables],help:['Nápověda',panelHelp]};
 function render(){$('turn').textContent='Kolo '+G.turn;$('tabs').innerHTML=Object.keys(TABS).map(k=>`<button class="${G.tab==k?'on':''}" onclick="G.tab='${k}';render()">${TABS[k][0]}</button>`).join('');
  if(G.tab=='adc'&&eAdc<0)eAdc=G.adcs.length-1;$('panel').innerHTML=TABS[G.tab][1]();drawMap();}
 window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();const m={w:'fwd',a:'tl',d:'tr',q:'up',e:'dn',z:'undo'}[k];if(m){act(m);e.preventDefault();}});
@@ -470,6 +477,7 @@ window.addEventListener('beforeprint',buildPrint);
 try{const s=localStorage.getItem('fw');if(s)G=Object.assign(G,JSON.parse(s));}catch(e){}
 if(!G.adcs.length)G.adcs.push(sample());
 if(G.adcs.length>1&&G.adcs[0].name.startsWith('Prázdné'))G.adcs.shift();
-setInterval(()=>{try{localStorage.setItem('fw',JSON.stringify(G));}catch(e){}},3000);
+let _saveWarn=false;function autosave(){try{localStorage.setItem('fw',JSON.stringify(G));}catch(e){if(!_saveWarn){_saveWarn=true;log('⚠ Automatické ukládání v prohlížeči selhalo – použijte tlačítko Uložit.');}}}
+setInterval(autosave,3000);window.addEventListener('beforeunload',autosave);
 render();
 </script></body></html>
