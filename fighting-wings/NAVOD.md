@@ -38,11 +38,15 @@ Soubory si uložte na jiné místo než složku s programem (cloud, USB disk). O
 - Nový počítač: zkopírujte `index.html`, otevřete ho, pak *Načíst* uloženou hru.
 - Aktualizace programu: **nejdřív stiskněte Uložit**, pak nahraďte `index.html` novou verzí a načtěte uloženou hru.
 
-## 6. iPad
-Nezkoušel jsem to, jen počítám s tím, jak se iPad obecně chová:
-- Soubor z aplikace Soubory se na iPadu často otevře jen jako náhled bez skriptů. Použijte aplikaci, která umí spustit HTML (např. Documents od Readdle se svým prohlížečem, nebo editor Koder či Textastic s náhledem).
-- Spolehlivější je zveřejnit program jako stránku (GitHub Pages) a otevřít ji v Safari. Pozor: repozitář je veřejný, takže by byl program na adrese dostupný komukoli. Karty letadel ani PDF v repozitáři nejsou, takže by zveřejněn byl jen program.
-- Na iPadu jsem netestoval tažení žetonů prstem. Mapa se posouvá tažením, přibližuje se kolečkem myši (na tabletu zatím ne).
+## 6. iPad a dotykové ovládání
+Program má ovládání pro dotyk: mapu posouváte jedním prstem na prázdném místě, **přibližujete a oddalujete dvěma prsty** (nebo tlačítky ＋ − ⌂ vpravo nahoře) a žeton **přetáhnete prstem**. Pouhé klepnutí na žeton ho jen vybere a nepřesune. Při tažení vidíte přerušovaný kroužek v cílovém bodě. Pod mapou jsou **rychlá tlačítka** (zatočit vlevo/vpravo, vpřed, výš, níž, zpět), takže nepotřebujete klávesnici. Tlačítka a pole jsou na dotykových zařízeních větší.
+
+Co jsem ověřil: dotyk v prohlížeči Chrome s emulovaným iPadem (klepání, tažení žetonu, klepnutí bez posunu, přibližování dvěma prsty, posun, tlačítka). **Na skutečném iPadu v Safari to zkoušené není.** Počítejte s drobnostmi (např. Safari může po tažení krátce ignorovat další klepnutí).
+
+Jak program na iPadu spustit:
+- Soubor z aplikace Soubory se často otevře jen jako náhled bez skriptů. Použijte aplikaci, která HTML spustí (např. Documents od Readdle se svým prohlížečem, nebo editor Koder či Textastic s náhledem).
+- Spolehlivější je zveřejnit program jako stránku (GitHub Pages) a otevřít ji v Safari, pak „Sdílet → Přidat na plochu“. Pozor: repozitář je veřejný, takže by byl program na adrese dostupný komukoli. Karty letadel ani PDF v repozitáři nejsou, takže by zveřejněn byl jen program.
+- Hra se ukládá v prohlížeči daného zařízení. Zálohu (tlačítko Uložit) si ukládejte mimo něj.
 
 ## 7. Když něco nefunguje
 | Problém | Řešení |
