@@ -313,7 +313,6 @@ function transAct(dir){const u=cur();if(!u)return;const lvl=$('trl').value,n=+$(
  if(!isNaN(mn)&&u.speed<mn){log(`⚠ Rychlost ${u.speed} je pod minimem ${mn} pro ${lvl} v pásmu ${band(u.alt)} – hrozí pád do vývrtky (4.6).`);}
  push(u);const old=u.ap;if(!u.rec)startRec(u);for(let k=0;k<n;k++){const a0=((old+dir*k-1+120)%12)+1,a1=((old+dir*(k+1)-1+120)%12)+1;if(STEEP.includes(a0)||STEEP.includes(a1))u.rec.steep=(u.rec.steep||0)+1;}u.rec.lastDir=dir;setAp(u,u.ap+dir*n);nightNote(u,lvl,u.att);const d=(+((a&&a.dec||{})[lvl=='EZ'?'tt':lvl.toLowerCase()])||0)*(lvl=='EZ'?.5:1)*n;addDec(u,'dTrans',d);
  rc(u,'trans',n);log(`${u.name}: přechod ${dir>0?'pull':'push'} ${lvl} ${n}× (${old} → ${u.ap} ${AP[u.ap][0]}), decel +${d}`);render();}
-function bankAct(){bankStep(1);}
 function snapOk(u){const a=adcOf(u),c=a&&a.cls;
  if(u.pilot=='novice')return'Nováček nesmí provádět Snap Roll (13.1).';
  if(u.rudder)return'Směrovka je vyřazena – Snap Roll není dovolen.';
@@ -1221,7 +1220,7 @@ function render(){$('turn').textContent='Kolo '+G.turn;if(!TABS[G.tab])G.tab='le
   if(e.id in keep){if(e.type=='checkbox')e.checked=keep[e.id];else if(e.tagName=='SELECT'){if([...e.options].some(o=>o.value==keep[e.id]))e.value=keep[e.id];}else e.value=keep[e.id];}
   else if(UNIT_SELECTS.includes(e.id)&&G.sel!=null&&[...e.options].some(o=>o.value==G.sel))e.value=G.sel;});
  _lastTab=G.tab;if(as)as.scrollTop=same?sc:0;drawMap();}
-function newGame(){if(!confirm('Začít novou hru? Letadla (karty) zůstanou, vše ostatní se smaže.'))return;const adcs=G.adcs,tables=G.tables;G={scnLib:G.scnLib||[],view:'tac',op:opNew(),chutes:[],balloons:[],clouds:[],marks:[],units:[],adcs,tables,log:[],aaa:[],fo:[],ships:[],torps:[],forms:[],bombs:[],ground:[],selA:null,selS:null,night:{on:false,light:'none',d5:3,rolled:0},turn:1,sel:null,tab:'letoun',next:1};_lastTab=null;render();log('Nová hra.');}
+function newGame(){if(!confirm('Začít novou hru? Letadla (karty) zůstanou, vše ostatní se smaže.'))return;const adcs=G.adcs,tables=G.tables;G={scnLib:G.scnLib||[],view:'tac',op:opNew(),chutes:[],balloons:[],clouds:[],marks:[],units:[],adcs,tables,log:[],aaa:[],fo:[],ships:[],torps:[],forms:[],bombs:[],ground:[],selA:null,selS:null,night:{on:false,light:'none',d5:3,rolled:0},turn:1,sel:null,tab:'letoun',next:1};_lastTab=null;opSetView('tac');log('Nová hra.');}
 function migrate(){if(!G.op)G.op=opNew();if(!G.op.tmg)G.op.tmg=opNew().tmg;if(!G.view)G.view='tac';const D={chutes:[],balloons:[],clouds:[],marks:[],scnLib:[],units:[],adcs:[],aaa:[],fo:[],ships:[],torps:[],forms:[],bombs:[],ground:[],log:[]};Object.keys(D).forEach(k=>{if(!Array.isArray(G[k]))G[k]=D[k];});if(!G.night)G.night={on:false,light:'none',d5:3,rolled:0};if(!G.tables)G.tables={};['scatter','baseLH','odds','turn','fvt','accdec','alt','fatt','rolls','crit'].forEach(k=>{if(G.tables[k]==null)G.tables[k]='';});
  const U={flaps:'up',gear:'up',fixedGear:0,ground:0,glider:0,sfr:0,tangled:0,cutters:'none',bank:'LV',stall:'none',ps:'ok',kills:0,missions:0,exits:1,crewN:1,jam:0,slots:0,load:'ok',motors:1,nx:'full',ap:1,inv:0,dmg:'ok',pilot:'average',side:'A',thr:'mil',att:'LVL',dir:'up',carry:0,half:0,fpUsed:0,dec:0,acc:0,cyc:0,ts:0,hits:0};
  G.units.forEach(u=>{Object.keys(U).forEach(k=>{if(u[k]==null)u[k]=U[k];});if(!u.parts)u.parts={};if(!u.ammo)u.ammo={};if(!u.log)u.log=[];if(!u.trail)u.trail=[];if(!u.crit)u.crit={};if(!u.rec)startRec(u);});
@@ -1230,7 +1229,7 @@ window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.t
 // ---------- ukládání, PDF, tisk ----------
 function dl(t,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=n;a.click();}
 function save(){dl(JSON.stringify(G),'fighting-wings-hra.json');}
-function loadFile(i){i.files[0].text().then(t=>{try{G=Object.assign(G,JSON.parse(t));migrate();_lastTab=null;render();log('Hra načtena ze souboru.');}catch(e){toast('⚠ Soubor nelze načíst: '+e.message);}});}
+function loadFile(i){i.files[0].text().then(t=>{try{G=Object.assign(G,JSON.parse(t));migrate();_lastTab=null;opSetView(G.view||'tac');log('Hra načtena ze souboru.');}catch(e){toast('⚠ Soubor nelze načíst: '+e.message);}});}
 let pdfURL=null;function setPdf(i){const f=i.files[0];if(f){pdfURL=URL.createObjectURL(f);log('PDF načteno');}}
 function openPdf(){if(pdfURL)window.open(pdfURL+'#page=5');else toast('Nejdřív nahrajte PDF s pravidly.');}
 function buildPrint(){let h='<h3>Žetony – líc</h3>';const L=G.adcs.length?G.adcs:[sample()];
@@ -1244,5 +1243,5 @@ if(!G.adcs.length)G.adcs.push(sample());
 if(G.adcs.length>1&&G.adcs[0].name.startsWith('Prázdné'))G.adcs.shift();
 let _saveWarn=false;function autosave(){try{localStorage.setItem('fw',JSON.stringify(G));}catch(e){if(!_saveWarn){_saveWarn=true;log('⚠ Automatické ukládání v prohlížeči selhalo – použijte tlačítko Uložit.');}}}
 setInterval(autosave,3000);window.addEventListener('beforeunload',autosave);
-fitView();render();
+fitView();if(G.view&&G.view!='tac')opSetView(G.view);else render();
 </script></body></html>
