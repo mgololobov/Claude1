@@ -38,6 +38,9 @@ Soubory si uložte na jiné místo než složku s programem (cloud, USB disk). O
 - Nový počítač: zkopírujte `index.html`, otevřete ho, pak *Načíst* uloženou hru.
 - Aktualizace programu: **nejdřív stiskněte Uložit**, pak nahraďte `index.html` novou verzí a načtěte uloženou hru.
 
+## Žetony a stohy na mapě
+Objekty na mapě jsou žetony: letadla čtvercové s kurzem, pozemní cíle a AAA čtvercové s obrannou silou a kapacitou, lodě podlouhlé. Když je víc žetonů ve stejném bodě, vytvoří **stoh** s počitadlem. Klepnutím (kliknutím) na stoh se **rozbalí nabídka** všech žetonů s tlačítky *Vybrat* a *Karta ▸*. Vybraný žeton můžete ze stohu odtáhnout. Samostatný žeton klepnutím vyberete a tažením přesunete.
+
 ## 6. iPad a dotykové ovládání
 Program má ovládání pro dotyk: mapu posouváte jedním prstem na prázdném místě, **přibližujete a oddalujete dvěma prsty** (nebo tlačítky ＋ − ⌂ vpravo nahoře) a žeton **přetáhnete prstem**. Pouhé klepnutí na žeton ho jen vybere a nepřesune. Při tažení vidíte přerušovaný kroužek v cílovém bodě. Pod mapou jsou **rychlá tlačítka** (zatočit vlevo/vpravo, vpřed, výš, níž, zpět), takže nepotřebujete klávesnici. Tlačítka a pole jsou na dotykových zařízeních větší.
 
