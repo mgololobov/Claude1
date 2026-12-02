@@ -34,8 +34,8 @@ textarea{width:100%;min-height:110px;font-family:monospace;font-size:12px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:2px 4px;font-size:12px}
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:50vh 1fr}header .brand span{display:none}#qa button{min-width:44px}.stabs button{padding:5px 12px}}
 #print{display:none}
-html,body{height:100%}body{touch-action:manipulation;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}#mapw{position:relative;overflow:hidden;min-height:0;min-width:0}#mapw svg{display:block;user-select:none;-webkit-user-select:none}
-#qa{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:4px;max-width:calc(100% - 16px);background:#111823d9;border:1px solid var(--line);border-radius:14px;padding:5px;backdrop-filter:blur(6px);box-shadow:0 4px 18px #0007}
+html,body{height:100%}body{touch-action:manipulation;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}#mapw{background:#6f9bc0;position:relative;overflow:hidden;min-height:0;min-width:0}#mapw svg{display:block;user-select:none;-webkit-user-select:none}
+#mapw.hasqa #map{height:calc(100% - 68px)}#qa{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:4px;max-width:calc(100% - 16px);background:#111823d9;border:1px solid var(--line);border-radius:14px;padding:5px;backdrop-filter:blur(6px);box-shadow:0 4px 18px #0007}
 #qa button{display:flex;flex-direction:column;align-items:center;gap:0;background:transparent;border:0;min-width:52px;min-height:48px;padding:3px 6px;font-size:19px;line-height:1.1}#qa button small{font-size:10px;color:var(--mut)}#qa button:hover{background:#2f4468}#qa i{width:1px;background:var(--line);margin:4px 2px}
 #zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;background:#111823d9;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 18px #0007}#zb button{background:transparent;border:0;border-radius:0;min-width:44px;min-height:44px;font-size:18px;padding:4px 10px}#zb button+button{border-top:1px solid var(--line)}
 #uhud{position:absolute;left:10px;top:10px;max-width:calc(100% - 90px);background:#111823d9;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12.5px;line-height:1.4;box-shadow:0 4px 18px #0007;pointer-events:none}#uhud b{color:var(--acc);font-size:14px}#uhud .mut{color:var(--mut)}
@@ -1012,7 +1012,7 @@ const BANDN=['UH','EH','VH','HI','MH','ML','LO','VL'],CW=100,BHT=56,WXL=['Jasno'
 function opNew(){return{tmg:{turn:1,defId:null,att:[],selT:null,ringHex:{X:0,A:3,B:6,C:9,D:12},thr:{A:'',B:'',C:'',D:''},budget:0,kind:''},cols:12,turn:1,season:'summer',forms:[],sel:null,zones:[0,1,2,3].map(()=>({state:0,bands:[]})),contrail:null,fb:2,eb:9,adv:{}};}
 const bandIdx=alt=>BANDN.indexOf(band(alt));
 const opX=(col,dot)=>(col-1)*CW+(dot-.5)*(CW/5),opY=bi=>bi*BHT+BHT/2;
-function opSetView(v){G.view=v;if(v=='tmg'){const m=$('map'),w=460,h=460,a=Math.min(m.clientWidth/w,m.clientHeight/h);view.w=m.clientWidth/a;view.h=m.clientHeight/a;view.x=-view.w/2;view.y=-view.h/2;}else if(v=='omt'){const m=$('map'),w=G.op.cols*CW+120,h=8*BHT+90,a=Math.min(m.clientWidth/w,m.clientHeight/h);view.w=m.clientWidth/a;view.h=m.clientHeight/a;view.x=-70;view.y=-50;}else fitView();render();}
+function opSetView(v){G.view=v;qaSync();if(v=='tmg'){const m=$('map'),w=460,h=460,a=Math.min(m.clientWidth/w,m.clientHeight/h);view.w=m.clientWidth/a;view.h=m.clientHeight/a;view.x=-view.w/2;view.y=-view.h/2;}else if(v=='omt'){const m=$('map'),w=G.op.cols*CW+120,h=8*BHT+90,a=Math.min(m.clientWidth/w,m.clientHeight/h);view.w=m.clientWidth/a;view.h=m.clientHeight/a;view.x=-70;view.y=-50;}else fitView();render();}
 function drawOmt(){const m=$('map'),O=G.op;m.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);let s='';const W=O.cols*CW,H=8*BHT;
  s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#9cc4e4"/>`;
  BANDN.forEach((b,i)=>{s+=`<rect x="0" y="${i*BHT}" width="${W}" height="${BHT}" fill="${i%2?'#a9cde9':'#93bde0'}" opacity=".7"/><text x="-8" y="${i*BHT+BHT/2+4}" font-size="13" text-anchor="end" fill="#fff" font-weight="700">${b}</text>`;});
@@ -1240,6 +1240,7 @@ function panelHelp(){return`<div class="card"><b>Nápověda</b><small><p><b>Kami
 const TABS={letoun:['Letoun',panelUnit],vzd:['Vzdálenosti',panelMeasure],zaz:['Záznam letu',panelLog],aaa:['AAA',panelAaa],noc:['Noc',panelNight],land:['Vzlet / přistání',panelLand],mark:['Značky',panelMarks],ball:['Balony',balloonCard],wx:['Oblačnost',panelWx],op:['Operační měřítko',panelOp],lode:['Lodě',panelShips],torp:['Torpéda',panelTorp],boj:['Kostky / boj',panelDice],duel:['Souboj',panelDuel],crew:['Posádka a spatření',panelCrew],form:['Formace',panelForms],bomb:['Bomby',panelBombs],zem:['Zem',panelGround],kami:['Kamikaze / taran',panelKami],adc:['Letadla',adcEditor],tab:['Tabulky',panelTables],scn:['Scénář',panelScenario],help:['Nápověda',panelHelp]};
 const TABGRP=[['Mise',['op']],['Stůl',['letoun','land','vzd','zaz','form','crew']],['Boj',['duel','boj','zem','bomb','kami','aaa']],['Moře',['lode','torp']],['Prostředí',['noc','wx','ball','mark']],['Data',['adc','tab','scn','help']]];
 const UNIT_SELECTS=['fas','bbu','tdu','tku','szu','rku','tta'],NO_KEEP=['acc','dec'];
+function qaSync(){const t=!G.view||G.view=='tac',q=$('qa'),w=$('mapw');if(q)q.style.display=t?'':'none';if(w)w.classList.toggle('hasqa',t);}
 let _lastTab=null;const LASTTAB={};
 function uhud(){const h=$('uhud');if(!h)return;const u=cur();if(!u||(G.view&&G.view!='tac')){h.hidden=true;return;}const a=G.adcs.find(x=>x.name==u.adc);h.hidden=false;h.innerHTML=`<b>${esc(u.name)} #${esc(u.num)}</b><br><span class="mut">výška</span> ${esc(u.alt)} ft · <span class="mut">rychl.</span> ${esc(u.speed)} · <span class="mut">kurz</span> ${HN[u.hdg]}<br><span class="mut">FP</span> ${u.fpUsed} použito`;}
 function render(){$('turn').textContent='Kolo '+G.turn;if(!TABS[G.tab])G.tab='letoun';
@@ -1247,7 +1248,7 @@ function render(){$('turn').textContent='Kolo '+G.turn;if(!TABS[G.tab])G.tab='le
  $('tabs').innerHTML=`<div class="gtabs">`+TABGRP.map(g=>`<button class="${g==ag?'on':''}" onclick="G.tab='${g[1].includes(LASTTAB[g[0]])?LASTTAB[g[0]]:g[1][0]}';render()">${g[0]}</button>`).join('')+`</div>`+(ag[1].length>1?`<div class="stabs">`+ag[1].map(k=>`<button class="${G.tab==k?'on':''}" onclick="G.tab='${k}';render()">${TABS[k][0]}</button>`).join('')+'</div>':`<div class="stabs"><button class="on">${TABS[ag[1][0]][0]}</button></div>`);
  LASTTAB[ag[0]]=G.tab;
  const vt=$('vtac'),vo=$('vomt');if(vt){vt.className=(G.view||'tac')=='tac'?'on':'';vo.className=(G.view||'tac')=='tac'?'':'on';}
- uhud();const qa=$('qa');if(qa)qa.style.display=(G.view&&G.view!='tac')?'none':'';
+ uhud();qaSync();
  if(G.tab=='adc'&&eAdc<0)eAdc=G.adcs.length-1;
  const pn=$('panel'),as=document.querySelector('aside'),keep={},sc=as?as.scrollTop:0,same=_lastTab===G.tab;
  if(same)pn.querySelectorAll('[id]').forEach(e=>{if(NO_KEEP.includes(e.id))return;keep[e.id]=e.type=='checkbox'?e.checked:e.value;});
