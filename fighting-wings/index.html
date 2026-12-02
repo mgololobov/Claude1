@@ -1399,10 +1399,21 @@ function formFollow(f){const L=leaderOf(f);if(!L||!L.t0)return 0;const dp=[L.pos
 function formFollowAll(L){G.forms.forEach(f=>{if(f.follow&&leaderOf(f)==L)formFollow(f);});}
 // ---------- protivník řízený programem ----------
 function nearestEnemy(u){let b=null,d=1e9;G.units.forEach(o=>{if(o.side==u.side||!alive(o)||o.onShip)return;const x=totdist(u,o);if(x<d){d=x;b=o;}});return b;}
-function aiMove(u){const a=adcOf(u),t=nearestEnemy(u),f=fpOf(u.speed,u.half),bomber=/^(M|H|SH|LD|L)/.test((a&&a.cls)||'')&&u.type!='fighter';let fp=f.fp,turned=0;push(u);
- for(let k=0;k<fp;k++){if(!bomber&&t&&k%2==1&&turned<Math.max(1,Math.floor(fp/2))){const c=relClock(u,u.pos,t.pos);if(c>=1&&c<=5){u.hdg=(u.hdg+1)%12;u.bank='RB';turned++;}else if(c>=7&&c<=11){u.hdg=(u.hdg+11)%12;u.bank='LB';turned++;}}mv(u,0);}
- if(!bomber&&t){const da=Math.max(-600,Math.min(300,t.alt-u.alt));u.alt=Math.max(100,u.alt+Math.round(da/100)*100);}
- const df=defaults(u);closeMove(u,turned?df.acc:df.acc,turned?df.dec+turned*(+((a&&a.dec)||{}).tt||0):df.dec,true);log(`${u.name} (počítač): ${bomber?'drží kurz a výšku':'útočí na #'+(t?t.num:'–')}${turned?', '+turned+'× zatáčka':''}.`);}
+function aiTarget(u){const mine=G.units.filter(o=>o!=u&&alive(o)&&G.ai&&G.ai[o.side]&&o.side==u.side&&o.aiT);let b=null,d=1e9;G.units.forEach(o=>{if(o.side==u.side||!alive(o)||o.onShip||o.exited)return;const n=mine.filter(m=>m.aiT==o.id).length;const x=totdist(u,o)+(n>=2?8:0);if(x<d){d=x;b=o;}});u.aiT=b?b.id:null;return b;}
+function aiLvl(u,a,off){const P=perfOf(a,band(u.alt));const L=off>=3?['BT','HT','TT']:off>=2?['HT','TT']:['TT'];for(const l of L){const mn=P&&parseFloat(P[l.toLowerCase()]);const v=turnVal(turnSp(u),l);if(!isNaN(mn)&&u.speed>=mn&&v!=null&&v!=='NA')return l;}return'TT';}
+function turnNeed(u,lvl){const v=turnVal(turnSp(u),lvl||'TT');if(v==null||v==='NA')return null;const t=String(v).replace('–','-');if(t=='60'||t=='90')return{fp:1,steps:+t/30};const c=t.split('-').map(Number);return{fp:c[(u.cyc||0)%c.length]||1,steps:1};}
+function aiMove(u){const a=adcOf(u),f=fpOf(u.speed,u.half),bomber=u.type!='fighter'&&/^(M|H|SH|LD|L)/.test((a&&a.cls)||'');push(u);if(!u.t0)startRec(u);
+ const t=bomber?null:aiTarget(u),threat=nearestEnemy(u),evade=!bomber&&(u.dmg=='heavy'||(threat&&totdist(u,threat)<=4&&[5,6,7].includes(relClock(u,u.pos,threat.pos))&&[11,12,1].includes(relClock(threat,threat.pos,u.pos))));
+ const bankFP=+((a&&a.banking)||[])[rngIdx(a,u.speed)]||2;let fp=f.fp,roll=0,cnt=0,turns=0,rolls=0,lv='TT',dsum=0;
+ for(let k=0;k<fp;k++){let want=0;if(evade&&threat){const c=relClock(u,u.pos,threat.pos);want=c<=6?-1:1;}else if(t){const c=relClock(u,u.pos,t.pos);want=(c>=1&&c<=5)?1:(c>=7&&c<=11)?-1:c==6?1:0;}
+  const side=bSide(u.bank||'LV');
+  if(want&&side!=want){roll++;if(roll>=bankFP){u.bank=side==0?(want>0?'RB':'LB'):'LV';roll=0;rolls++;cnt=0;}continue;}
+  if(!want&&side!=0){roll++;if(roll>=bankFP){u.bank='LV';roll=0;rolls++;}continue;}
+  mv(u,0);cnt++;if(want&&side==want){const ref=evade&&threat?threat:t,c=ref?relClock(u,u.pos,ref.pos):12,off=Math.min(Math.abs(c%12),12-Math.abs(c%12));lv=aiLvl(u,a,evade?3:off);const n=turnNeed(u,lv);if(n&&cnt>=n.fp){u.hdg=(u.hdg+want*n.steps+12)%12;u.cyc=(u.cyc||0)+1;turns+=n.steps;dsum+=n.steps*turnDec(a,lv,u.speed);cnt=0;u.rec&&(u.rec.maxLvl=Math.max(u.rec.maxLvl||0,LVLS.indexOf(lv)));}}}
+ if(!bomber){const tgtAlt=evade?u.alt-600:(t?t.alt:u.alt);const da=Math.max(-600,Math.min(300,tgtAlt-u.alt));u.alt=Math.max(100,u.alt+Math.round(da/100)*100);}
+ if(!u.rec)startRec(u);u.rec.turns=(u.rec.turns||0)+turns;
+ const df=defaults(u),dec=df.dec+dsum;closeMove(u,df.acc,dec,true);
+ log(`${u.name} (počítač): ${bomber?'drží kurz a výšku':evade?'UHÝBÁ před #'+(threat?threat.num:'–'):'útočí na #'+(t?t.num:'–')}${turns?`, ${turns}× 30° (nejvýš ${LVLS[(u.rec&&u.rec.maxLvl)||1]})`:''}${rolls?`, ${rolls}× náklon`:''}.`);}
 function aiCombat(){if(!G.ai)return;G.units.filter(u=>alive(u)&&G.ai[u.side]).forEach(u=>{const a=adcOf(u);const t=nearestEnemy(u);if(!t||!a)return;const r=totdist(u,t),c=relClock(u,u.pos,t.pos);
   const fwd=a.guns.map((g,i)=>/^\(?[NW]\d/i.test(g.code)&&!/^\(/.test(g.code)?i:-1).filter(i=>i>=0);
   if(fwd.length&&(c==12||c==11||c==1)&&r<Math.min(a.atk.length,4)){const big=fwd.filter(i=>isBig(a.guns[i])),use=big.length&&big.length<fwd.length?fwd.filter(i=>!isBig(a.guns[i])):fwd;FO={fas:{value:u.id},fat:{value:t.id},far:{value:r},fab:{value:'normal'},fabm:{checked:false},fat2:{checked:false},fadf:{selectedIndex:dflIdx(u,t),value:DFLF[dflIdx(u,t)]},facc:{checked:use.length>=4},faau:{checked:true},fad:{value:5},fam:{value:0},far2:{}};a.guns.forEach((g,i)=>FO['fag'+i]={checked:use.includes(i)});try{fireAA();}finally{FO=null;}}});
