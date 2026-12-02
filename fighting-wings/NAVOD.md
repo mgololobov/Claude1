@@ -64,3 +64,9 @@ Jak program na iPadu spustit:
 - **Horní lišta:** číslo kola, přepínač *Taktická / OMT*, hlavní akce (+ Letoun, Další kolo, Zpět) a menu **☰ Soubor**.
 - **Pravý panel:** nahoře šest skupin (Mise, Stůl, Boj, Moře, Prostředí, Data), pod nimi záložky vybrané skupiny. Panel si pamatuje poslední záložku v každé skupině.
 - **Mapa:** vlevo nahoře stav vybraného letounu, vpravo zoom, dole popsaná tlačítka pohybu (Vlevo, Vpřed, Vpravo, Výš, Níž, Zpět; klávesy A, W, D, Q, E, Z).
+
+## Pomůcky a kontroly
+- Záložka **Data → Pomůcky a kontroly** zobrazí karty z vašich tabulek (klíč `aids` v souboru `tabulky-osobni.json`, nahrajete přes *Import tabulek*). Karty jdou hledat a filtrovat podle skupin.
+- Karty s modifikátory mají zaškrtávací pole a součet. Tlačítko *Hodit* provede kontrolu (srážka, vývrtka, nebezpečný střemhlav, kompresibilita, přetížení, GLOC, spatření, seskok, útěk…) a zapíše výsledek do deníku.
+- Karta *Čelní útok* spočítá CRR, odhodlání a modifikátor srážky.
+- Tlačítka 📖 v kartách Letoun / Vzdálenosti / Lodě / TMG otevřou příslušnou pomůcku.
