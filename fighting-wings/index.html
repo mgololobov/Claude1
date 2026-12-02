@@ -1222,7 +1222,7 @@ function initiative(){const r=G.units.map(u=>({u,r:D(10),m:+(prompt('Modifikáto
 function crit(){const c=jparse('crit');if(!c||!c.area){$('cr2').textContent='Chybí tabulka „crit“.';return;}
  const look=(arr,r)=>{const x=arr.slice().sort((a,b)=>a.max-b.max).find(y=>r<=y.max);return x||arr[arr.length-1];};
  const ra=D(10)+(+$('cm1').value||0),ar=look(c.area,ra),t=c.tables&&c.tables[ar.area];let out='Oblast (hod '+ra+'): '+ar.area;
- if(t&&t.length){const re=D(10)+(+$('cm2').value||0);out+=' → účinek (hod '+re+'): '+look(t,re).text;}
+ if(t&&t.length){const re=D(10)+(+$('cm2').value||0),ef=look(t,re);out+=' → účinek (hod '+re+'): '+ef.text;const u=cur();if(u&&ef.act){applyAct(u,ef.act);out+=' [aplikováno na #'+u.num+']';}}
  $('cr2').textContent=out;log('Kritický zásah: '+out);}
 function roll(n,v){$('rv').textContent=v;log(n+': '+v);}
 function jparse(k){try{return JSON.parse(G.tables[k]);}catch(e){return null;}}
