@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Vytvoří index-osobni.html: kopie index.html s předvloženými vlastními daty
+(letadla-osobni.json + tabulky-osobni.json). Při startu doplní chybějící letadla
+(podle názvu) a prázdné tabulky; stávající uložená hra se nepřepisuje."""
+import json,os
+d=os.path.join(os.path.dirname(__file__),'..')
+s=open(os.path.join(d,'index.html'),encoding='utf-8').read()
+adcs=json.load(open(os.path.join(d,'letadla-osobni.json'),encoding='utf-8'))
+tb=json.load(open(os.path.join(d,'tabulky-osobni.json'),encoding='utf-8'))['tables']
+tb={k:(v if isinstance(v,str) else json.dumps(v,ensure_ascii=False)) for k,v in tb.items()}
+pre="const PRE="+json.dumps({"adcs":adcs,"tables":tb},ensure_ascii=False).replace('</','<\\/')+";\ntry{PRE.adcs.forEach(a=>{if(!G.adcs.some(x=>x.name==a.name))G.adcs.push(a);});if(G.adcs.length>1&&G.adcs[0].name.startsWith('Prázdné'))G.adcs.shift();Object.keys(PRE.tables).forEach(k=>{if(!G.tables[k])G.tables[k]=PRE.tables[k];});}catch(e){}\n"
+m="let _saveWarn=false;"
+assert m in s
+s=s.replace(m,pre+m,1)
+open(os.path.join(d,'index-osobni.html'),'w',encoding='utf-8').write(s)
+print('index-osobni.html',len(s)//1024,'kB')
