@@ -159,10 +159,11 @@ function aaaTk(a,x,y,top,sel,gs){const hv=a.kind=='heavy',dead=a.status=='dead',
  b+=`<text x="13" y="-7" font-size="9" font-weight="700" text-anchor="end" fill="#111">${a.rMax}</text><text x="-13" y="14" font-size="9" font-weight="700" fill="#111">${a.def||5}</text><text x="13" y="14" font-size="9" font-weight="700" text-anchor="end" fill="#111">${a.guns||1}</text>`;
  if(a.status=='sup')b+=`<text y="3" font-size="12" font-weight="700" text-anchor="middle" fill="#c22">S${a.sup?a.sup:''}</text>`;if(dead)b+=`<path d="M-14,-14 L14,14 M14,-14 L-14,14" stroke="#d33" stroke-width="4"/>`;
  if(top&&(sel||scl()>=.8))b+=`<text y="30" font-size="9" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="2" paint-order="stroke">${esc(a.name)}</text>`;return b+'</g>';}
-function shipTk(sh,x,y,top,sel,gs){const L=Math.max(36,sh.len*S*.92),Wd=30,sub=sh.sub&&sh.sub.depth=='sub';
+function shipTk(sh,x,y,top,sel,gs){const L=Math.max(40,sh.len*S*.92),Wd=40,sub=sh.sub&&sh.sub.depth=='sub';
  let b=`<g class="tk s" data-k="s" data-id="${sh.id}" data-p="${pkey(sh.pos)}" transform="translate(${x},${y})" opacity="${sh.sunk?.4:sub?.45:1}"><g transform="rotate(${sh.hdg*30})">`;
  if(sel)b+=`<rect x="${-Wd/2-5}" y="${-L/2-5}" width="${Wd+10}" height="${L+10}" rx="7" fill="#ffd34a44" stroke="#ffd34a" stroke-width="3"/>`;
  b+=frame(Wd,L,'#a7c3e6',sideC(sh.side),sub)+`<path d="M${-Wd/2+5},${L/2-5} L${-Wd/2+5},${-L/4} L0,${-L/2+4} L${Wd/2-5},${-L/4} L${Wd/2-5},${L/2-5}Z" fill="#6f7f90" stroke="#1d2a38" stroke-width="1.2"/><rect x="-3" y="${-L/6}" width="6" height="${L/4}" fill="#aab4c0" stroke="#1d2a38" stroke-width=".8"/>`;
+ b+=`<rect x="${-Wd/2+3}" y="${L/2-13}" width="${Wd-6}" height="10" fill="#a7c3e6"/><text y="${L/2-5}" font-size="7.5" font-weight="700" text-anchor="middle" fill="#111" pointer-events="none">${esc(String(sh.name||'').slice(0,9))}</text>`;
  if(sh.sunk)b+=`<path d="M${-Wd/2},${-L/2} L${Wd/2},${L/2} M${Wd/2},${-L/2} L${-Wd/2},${L/2}" stroke="#d33" stroke-width="3"/>`;
  b+='</g>';b+=flag(sh.nat,0,-13,16,10)+plate(sh.code||'?',0,3,sideC(sh.side));if(sh.fire)b+=flame(14,-12);
  if(top&&(sel||scl()>=.55))b+=`<text y="${Math.max(L/2,22)+11}" font-size="9" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="2" paint-order="stroke">${esc(sh.name)} ${sh.hits}/${sh.cap}${sh.flood?' 💧':''}</text>`;return b+'</g>';}
