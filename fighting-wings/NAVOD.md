@@ -29,14 +29,14 @@ Po sloučení pull requestu #3 se větev změní. Pak hledejte soubor `fighting-
 
 ## 4. Zálohování (důležité)
 Prohlížeč může data smazat (vyčištění historie, nový počítač). Proto po každé hře:
-- **Uložit** (horní lišta): stáhne celou hru (letadla, tabulky, scénáře v knihovně, stav stolu).
+- **☰ Soubor → Uložit hru** (horní lišta; v menu je i Načíst, Tisk žetonů, PDF pravidel a Nová hra): stáhne celou hru (letadla, tabulky, scénáře v knihovně, stav stolu).
 - **Karty letadel**: Data → Letadla → *Export JSON*.
 - **Tabulky**: Data → Tabulky → *Export tabulek*.
 Soubory si uložte na jiné místo než složku s programem (cloud, USB disk). Obnovení: *Načíst* (hra), *Import* (karty), *Import tabulek*.
 
 ## 5. Přenos na jiné zařízení nebo aktualizace programu
 - Nový počítač: zkopírujte `index.html`, otevřete ho, pak *Načíst* uloženou hru.
-- Aktualizace programu: **nejdřív stiskněte Uložit**, pak nahraďte `index.html` novou verzí a načtěte uloženou hru.
+- Aktualizace programu: **nejdřív ☰ Soubor → Uložit hru**, pak nahraďte `index.html` novou verzí a načtěte uloženou hru.
 
 ## Žetony a stohy na mapě
 Objekty na mapě jsou žetony: letadla čtvercové s kurzem, pozemní cíle a AAA čtvercové s obrannou silou a kapacitou, lodě podlouhlé. Když je víc žetonů ve stejném bodě, vytvoří **stoh** s počitadlem. Klepnutím (kliknutím) na stoh se **rozbalí nabídka** všech žetonů s tlačítky *Vybrat* a *Karta ▸*. Vybraný žeton můžete ze stohu odtáhnout. Úchytem **⠿** vlevo v řádku nabídky můžete žeton přetáhnout na mapu přímo z nabídky (pustíte-li ho mimo mapu, nic se nestane). Samostatný žeton klepnutím vyberete a tažením přesunete. Další žetony jsou **značky** (kouř, požár, formace, loďstvo, letiště, hranice, počasí) v záložce *Prostředí → Značky*; dají se napsat i do scénáře řádkem `značka Název = hex, typ, poznámka`.
@@ -49,7 +49,7 @@ Co jsem ověřil: dotyk v prohlížeči Chrome s emulovaným iPadem (klepání, 
 Jak program na iPadu spustit:
 - Soubor z aplikace Soubory se často otevře jen jako náhled bez skriptů. Použijte aplikaci, která HTML spustí (např. Documents od Readdle se svým prohlížečem, nebo editor Koder či Textastic s náhledem).
 - Spolehlivější je zveřejnit program jako stránku (GitHub Pages) a otevřít ji v Safari, pak „Sdílet → Přidat na plochu“. Pozor: repozitář je veřejný, takže by byl program na adrese dostupný komukoli. Karty letadel ani PDF v repozitáři nejsou, takže by zveřejněn byl jen program.
-- Hra se ukládá v prohlížeči daného zařízení. Zálohu (tlačítko Uložit) si ukládejte mimo něj.
+- Hra se ukládá v prohlížeči daného zařízení. Zálohu (☰ Soubor → Uložit hru) si ukládejte mimo něj.
 
 ## 7. Když něco nefunguje
 | Problém | Řešení |
@@ -58,4 +58,9 @@ Jak program na iPadu spustit:
 | Zmizela letadla a tabulky | Otevřeli jste jiný soubor nebo prohlížeč. Načtěte zálohu (*Načíst*, *Import*). |
 | Kalkulačka píše „chybí tabulka“ | Vložte `baseLH` a `odds`; zkontrolujte, že pod polem je „JSON je v pořádku“. |
 | Červená hláška dole | Program pravidlo nepovolil (např. Snap Roll nad limit). Text hlášky říká proč. |
-| Nejde tisk žetonů | Použijte tlačítko *Tisk žetonů* a v prohlížeči zapněte „Tisknout pozadí“. |
+| Nejde tisk žetonů | Použijte ☰ Soubor → *Tisk žetonů* a v prohlížeči zapněte „Tisknout pozadí“. |
+
+## Rozložení obrazovky
+- **Horní lišta:** číslo kola, přepínač *Taktická / OMT*, hlavní akce (+ Letoun, Další kolo, Zpět) a menu **☰ Soubor**.
+- **Pravý panel:** nahoře šest skupin (Mise, Stůl, Boj, Moře, Prostředí, Data), pod nimi záložky vybrané skupiny. Panel si pamatuje poslední záložku v každé skupině.
+- **Mapa:** vlevo nahoře stav vybraného letounu, vpravo zoom, dole popsaná tlačítka pohybu (Vlevo, Vpřed, Vpravo, Výš, Níž, Zpět; klávesy A, W, D, Q, E, Z).

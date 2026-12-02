@@ -2,43 +2,62 @@
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#141b26">
 <title>Fighting Wings – stůl</title>
 <style>
-:root{--bg:#1b2330;--pan:#232e3f;--ink:#e8edf4;--mut:#9aa8bd;--acc:#e0a63a;--line:#3a4a63}
+:root{--bg:#161d29;--pan:#1f2a3b;--ink:#e8edf4;--mut:#9aa8bd;--acc:#e0a63a;--acc2:#3d7be0;--line:#34455f;--card:#18222f;--r:8px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
-header{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#141b26;align-items:center}
-header b{color:var(--acc);margin-right:8px}
-button,select,input,textarea{font:inherit;background:#2c3a50;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px 8px}
-button{cursor:pointer}button:hover{background:#38496a}button.on{background:var(--acc);color:#111}
-main{display:grid;grid-template-columns:1fr 380px;flex:1;min-height:0}
-#map{background:#7aa6c8;width:100%;height:100%;touch-action:none}
-aside{background:var(--pan);overflow:auto;padding:8px;border-left:1px solid var(--line)}
-.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
-.card{background:#1b2638;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px}
+header{display:flex;gap:8px;flex-wrap:wrap;padding:6px 12px;background:linear-gradient(#111823,#0f1520);border-bottom:1px solid var(--line);align-items:center;position:relative;z-index:15}
+header .brand{color:var(--acc);font-weight:700;font-size:16px;letter-spacing:.3px;margin-right:4px}header .sp{flex:1}
+.badge{background:#0b1019;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--ink);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.seg button{border:0;border-radius:0;background:#222f44}.seg button.on{background:var(--acc);color:#111;font-weight:600}
+button.pri{background:var(--acc2);border-color:#5a93f0;color:#fff;font-weight:600}button.pri:hover{background:#4d8af0}
+button.go{background:var(--acc);border-color:#f0c060;color:#111;font-weight:700}button.go:hover{background:#f0b84a}
+details.menu{position:relative}details.menu summary{list-style:none;cursor:pointer;background:#2c3a50;border:1px solid var(--line);border-radius:5px;padding:4px 10px;user-select:none}details.menu summary::-webkit-details-marker{display:none}details.menu[open] summary{background:#38496a}
+details.menu .dd{position:absolute;right:0;top:calc(100% + 6px);background:var(--pan);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #000b;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:210px;z-index:30}
+details.menu .dd button{text-align:left;background:transparent;border-color:transparent}details.menu .dd button:hover{background:#2f4468}details.menu .dd hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
+button,select,input,textarea{font:inherit;background:#2a384e;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+button{cursor:pointer;transition:background .12s,transform .05s}button:hover{background:#38496a}button:active{transform:scale(.97)}button.on{background:var(--acc);color:#111}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#3a4a63;border-radius:8px;border:2px solid transparent;background-clip:content-box}::-webkit-scrollbar-track{background:transparent}
+main{display:grid;grid-template-columns:1fr minmax(360px,400px);flex:1;min-height:0}
+#map{background:#6f9bc0;width:100%;height:100%;touch-action:none}
+aside{background:var(--pan);overflow:auto;padding:0 10px 10px;border-left:1px solid var(--line)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--pan);padding:10px 0 6px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.gtabs{display:flex;gap:4px}.gtabs button{flex:1;padding:6px 4px;font-size:13px;background:#1a2433;border-color:transparent;color:var(--mut)}.gtabs button.on{background:#2f4468;color:#fff;border-color:var(--acc);font-weight:600}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.stabs button{border-radius:999px;padding:3px 12px;background:#1a2433;font-size:13px}.stabs button.on{background:var(--acc);color:#111;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;box-shadow:0 1px 0 #ffffff08 inset}
+.card>b:first-child,.card>h4:first-child{display:block;margin-bottom:4px;color:#f2d9a0}
+.empty{text-align:center;padding:18px 12px;line-height:1.5}.empty .ic{font-size:34px}.empty button{margin:4px}
 .row{display:flex;gap:6px;align-items:center;margin:3px 0;flex-wrap:wrap}.row label{min-width:90px;color:var(--mut)}
 .row input,.row select{flex:1;min-width:60px}
 textarea{width:100%;min-height:110px;font-family:monospace;font-size:12px}
-#log{font-size:12px;max-height:160px;overflow:auto;background:#111823;padding:6px;border-radius:5px}
+#log{font-size:12px;max-height:160px;overflow:auto;background:#0f1620;padding:6px 8px;border-radius:6px;line-height:1.45}
 .big{font-size:22px;font-weight:700;color:var(--acc)}small,.mut{color:var(--mut)}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:2px 4px;font-size:12px}
-@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:52vh 1fr}}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:50vh 1fr}header .brand span{display:none}#qa button{min-width:44px}.stabs button{padding:5px 12px}}
 #print{display:none}
 html,body{height:100%}body{touch-action:manipulation;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}#mapw{position:relative;overflow:hidden;min-height:0;min-width:0}#mapw svg{display:block;user-select:none;-webkit-user-select:none}
-#qa{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 16px)}#qa button,#zb button{background:#141b26cc;border:1px solid var(--line);min-width:44px;min-height:44px;font-size:18px;padding:4px 10px}#zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+#qa{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:4px;max-width:calc(100% - 16px);background:#111823d9;border:1px solid var(--line);border-radius:14px;padding:5px;backdrop-filter:blur(6px);box-shadow:0 4px 18px #0007}
+#qa button{display:flex;flex-direction:column;align-items:center;gap:0;background:transparent;border:0;min-width:52px;min-height:48px;padding:3px 6px;font-size:19px;line-height:1.1}#qa button small{font-size:10px;color:var(--mut)}#qa button:hover{background:#2f4468}#qa i{width:1px;background:var(--line);margin:4px 2px}
+#zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;background:#111823d9;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 18px #0007}#zb button{background:transparent;border:0;border-radius:0;min-width:44px;min-height:44px;font-size:18px;padding:4px 10px}#zb button+button{border-top:1px solid var(--line)}
+#uhud{position:absolute;left:10px;top:10px;max-width:calc(100% - 90px);background:#111823d9;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12.5px;line-height:1.4;box-shadow:0 4px 18px #0007;pointer-events:none}#uhud b{color:var(--acc);font-size:14px}#uhud .mut{color:var(--mut)}
 @media(pointer:coarse){button,select,input,textarea{min-height:42px;font-size:16px}.tabs button{padding:6px 12px}.row label{min-width:70px}input[type=checkbox]{min-height:0;width:22px;height:22px}}
 #stackmenu{position:fixed;z-index:20;background:#1b2638;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #000a;padding:6px;min-width:250px;max-width:min(92vw,360px);max-height:70vh;overflow:auto}#stackmenu.dragging{opacity:.35;pointer-events:none}#stackmenu .drg{cursor:grab;font-size:20px;padding:4px 6px;touch-action:none;color:var(--mut);user-select:none}#stackmenu .it{display:flex;align-items:center;gap:8px;padding:5px;border-radius:6px}#stackmenu .it.sel{background:#2f4468}#stackmenu .it small{display:block}#stackmenu .it div{flex:1;min-width:0}#stackmenu h4{margin:2px 4px 6px;font-size:12px;color:var(--mut);font-weight:600}
-#cloudhud{position:absolute;left:8px;top:8px;background:#141b26cc;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;pointer-events:none}
+#cloudhud{position:absolute;left:10px;top:64px;background:#141b26cc;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#7a2a2a;color:#fff;padding:8px 14px;border-radius:8px;max-width:90vw;z-index:9;display:none;box-shadow:0 2px 10px #0008}
 .grp{color:var(--mut);font-size:11px;margin-right:2px}.tg{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0 10px 4px 0}
 @media print{body>*:not(#print){display:none!important}#print{display:block;color:#000;background:#fff}
 .tk{display:inline-block;width:25mm;height:25mm;border:.2mm solid #000;margin:1mm;vertical-align:top}}
 </style></head><body>
-<header><b>✈ Fighting Wings</b>
-<button onclick="save()">Uložit</button><button onclick="document.getElementById('fl').click()">Načíst</button>
+<header><div class="brand">✈ <span>Fighting Wings</span></div><span id="turn" class="badge"></span>
+<div class="seg" title="Přepnout taktickou mapu a operační stopu mise"><button id="vtac" onclick="opSetView('tac')">Taktická</button><button id="vomt" onclick="opSetView('omt')">OMT</button></div>
+<span class="sp"></span>
+<button class="pri" onclick="addUnit()">+ Letoun na stůl</button><button class="go" onclick="nextTurn()" title="klávesa N">Další kolo ▸</button><button onclick="act('undo')" title="klávesa Z">↶ Zpět</button>
+<details class="menu" id="filemenu"><summary>☰ Soubor</summary><div class="dd" onclick="if(event.target.tagName=='BUTTON')this.parentNode.open=false">
+<button onclick="save()">💾 Uložit hru</button><button onclick="document.getElementById('fl').click()">📂 Načíst hru</button>
 <input id="fl" type="file" accept=".json" hidden onchange="loadFile(this)">
-<button onclick="addUnit()">+ Letoun na stůl</button><button onclick="nextTurn()" title="klávesa N">Další kolo</button><button onclick="act('undo')" title="klávesa Z">↶ Zpět</button><button onclick="newGame()">Nová hra</button><button onclick="opSetView(G.view=='omt'?'tac':'omt')" title="přepnout taktickou mapu a operační stopu mise">Mapa: taktická ⇄ OMT</button>
-<span id="turn" class="mut"></span><button onclick="window.print()" onmousedown="buildPrint()">Tisk žetonů</button>
-<span class="mut">Pravidla (PDF):</span><input id="pdf" type="file" accept=".pdf" hidden onchange="setPdf(this)">
-<button onclick="document.getElementById('pdf').click()">Nahrát</button><button onclick="openPdf()">Otevřít</button></header>
-<main><div id="mapw"><svg id="map" width="100%" height="100%" preserveAspectRatio="xMinYMin meet"></svg><div id="cloudhud" hidden></div><div id="zb"><button onclick="zoomBy(.8)" title="přiblížit">＋</button><button onclick="zoomBy(1.25)" title="oddálit">－</button><button onclick="zoomContent()" title="přiblížit na žetony">◎</button><button onclick="resetView()" title="celá mapa">⌂</button></div><div id="qa"><button onclick="act('tl')" title="zatočit vlevo 30°">⟲</button><button onclick="act('fwd')" title="vpřed (HFP)">▲</button><button onclick="act('tr')" title="zatočit vpravo 30°">⟳</button><button onclick="act('up')" title="+300 ft">↑</button><button onclick="act('dn')" title="−300 ft">↓</button><button onclick="act('undo')" title="zpět">↶</button></div></div>
+<button onclick="window.print()" onmousedown="buildPrint()">🖨 Tisk žetonů</button><hr>
+<input id="pdf" type="file" accept=".pdf" hidden onchange="setPdf(this)"><button onclick="document.getElementById('pdf').click()">📄 Pravidla (PDF): Nahrát</button><button onclick="openPdf()">📖 Pravidla (PDF): Otevřít</button><hr>
+<button onclick="newGame()">🗑 Nová hra</button></div></details></header>
+<main><div id="mapw"><svg id="map" width="100%" height="100%" preserveAspectRatio="xMinYMin meet"></svg><div id="cloudhud" hidden></div><div id="uhud" hidden></div><div id="zb"><button onclick="zoomBy(.8)" title="přiblížit">＋</button><button onclick="zoomBy(1.25)" title="oddálit">－</button><button onclick="zoomContent()" title="přiblížit na žetony">◎</button><button onclick="resetView()" title="celá mapa">⌂</button></div><div id="qa"><button onclick="act('tl')" title="zatočit vlevo 30° (A)">⟲<small>Vlevo</small></button><button onclick="act('fwd')" title="vpřed (W)">▲<small>Vpřed</small></button><button onclick="act('tr')" title="zatočit vpravo 30° (D)">⟳<small>Vpravo</small></button><i></i><button onclick="act('up')" title="+300 ft (Q)">↑<small>Výš</small></button><button onclick="act('dn')" title="−300 ft (E)">↓<small>Níž</small></button><i></i><button onclick="act('undo')" title="zpět (Z)">↶<small>Zpět</small></button></div></div></div>
 <aside><div class="tabs" id="tabs"></div><div id="panel"></div>
 <div class="card"><b>Deník</b><div id="log"></div></div></aside></main>
 <div id="print"></div><div id="toast"></div><div id="stackmenu" hidden></div>
@@ -221,7 +240,7 @@ function drawMap(){if(G.view=='omt'&&G.op){drawOmt();return;}if(G.view=='tmg'&&G
  let d='';const r=S/Math.sqrt(3);
  for(let c=0;c<=W;c++)for(let q=0;q<=H;q++){const cx=c*.866*S,cy=-(q+(c&1?.5:0))*S;
   let t='';for(let k=0;k<6;k++){const an=Math.PI/180*(60*k);t+=(k?'L':'M')+(cx+r*Math.cos(an)).toFixed(1)+','+(cy+r*Math.sin(an)).toFixed(1);}d+=t+'Z';}
- let s=`<path d="${d}" fill="#8db5d4" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/>`;
+ let s=`<path d="${d}" fill="#86b1d3" stroke="#fff" stroke-opacity=".4" stroke-width=".8"/>`;
  G.units.forEach(u=>{const tr=(u.trail||[]).concat(u.trail&&u.trail.length?[]:[]);if(tr.length>1)s+=`<polyline fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".8" points="${tr.map(q=>px(q[0],q[1]).join(',')).join(' ')}"/>`;});
  const me=cur();if(me){const[mx,my]=px(me.pos[0],me.pos[1]);for(let k=0;k<12;k++){const an=(me.hdg+k)*30*Math.PI/180,L=S*6,front=(k==11||k<=1),rear=(k>=5&&k<=7);s+=`<line x1="${mx}" y1="${my}" x2="${mx+Math.sin(an)*L}" y2="${my-Math.cos(an)*L}" stroke="${front?'#ffd34a':rear?'#ff8a8a':'#ffffff'}" stroke-opacity="${front||rear?.7:.3}" stroke-width="${k==0?2:1}"/><text x="${mx+Math.sin(an)*(L+10)}" y="${my-Math.cos(an)*(L+10)+4}" font-size="10" text-anchor="middle" fill="#000">${k==0?12:k}</text>`;}}
  G.bombs.forEach(b=>{if(b.status!='fall')return;const a=px(b.pos[0],b.pos[1]);s+=`<g transform="translate(${a[0]},${a[1]})"><path d="M0,-9 C6,-3 6,6 0,8 C-6,6 -6,-3 0,-9Z" fill="#222" stroke="#fff" stroke-width="1"/><path d="M0,-9 L2,-13" stroke="#e0a63a" stroke-width="2"/></g>`;});
@@ -1139,7 +1158,7 @@ function panelOp(){const O=G.op,f=opFrm(),R=f&&opRanges(f);
  h+=`<div class="card"><b>Události, střetnutí a záchyty (15.5–15.9)</b><div class="row"><button onclick="opEvents()">Události na trase (všechny sloupce)</button><button onclick="opInit()">Iniciativa záchytů</button></div><div class="row"><label>Nepřátel v tečce</label><input id="opnc" type="number" value="1" style="max-width:60px"><label style="min-width:40px">mod.</label><input id="opnm" type="number" value="0" style="max-width:60px"><button onclick="opEncounter()">Neúmyslné střetnutí</button></div><div class="row"><select id="opia">${O.forms.map(x=>`<option value=${x.id}>${esc(x.name)}</option>`).join('')}</select><span>zachytává</span><select id="opit">${O.forms.map(x=>`<option value=${x.id}>${esc(x.name)}</option>`).join('')}</select></div><div class="row"><label>Mod. LH / práh</label><input id="opim" type="number" value="0" style="max-width:60px"><input id="opit2" type="number" value="0" style="max-width:60px"><button onclick="opIntercept()">Záchyt</button></div><div class="row"><label>TOI: připojilo se</label><input id="optj" type="number" value="0" style="max-width:60px"><button onclick="opToi()">TOI D5+N</button></div><div class="row"><select id="oplk"><option value="air">letiště</option><option value="bridge">most</option><option value="ship">loď</option></select><label style="min-width:0"><input type="checkbox" id="oplr"> radar</label><button onclick="opLocate()">Dosah pátrání</button></div><div class="row"><label>AAA: lehké / těžké ≤102 / >102</label><input id="opf1" type="number" value="0" style="max-width:55px"><input id="opf2" type="number" value="0" style="max-width:55px"><input id="opf3" type="number" value="0" style="max-width:55px"><button onclick="opFlak()">Body AAA</button></div><small>Tabulky z knihy (rolls): opevent, assembly, optakeoff, ldg, landing. Dosah záchytu: stejná tečka a výškové meze podle třídy (F/L 1 nad až 3 pod, MF stejné až 2 pod, přímý doprovod 1 nad až 1 pod). Radar EWR/GCI a časové osy bojů zadávejte ručně.</small></div>`;
  h+=opGround();h+=panelTmg();h+=panelStrike();return h;}
 // ---------- panely ----------
-function panelUnit(){const u=cur();if(!u)return'<div class="card">Vyberte letoun na mapě nebo přidejte nový.</div>';
+function panelUnit(){const u=cur();if(!u)return`<div class="card empty"><div class="ic">✈</div><b>Žádný letoun není vybrán</b><br><span class="mut">Klepněte na žeton na mapě, nebo začněte:</span><br><button class="pri" onclick="addUnit()">+ Letoun na stůl</button><button onclick="G.tab='scn';render()">Načíst scénář</button></div>`;
  const a=G.adcs.find(x=>x.name==u.adc),p=perfOf(a,band(u.alt)),f=fpOf(u.speed,u.half),ac=accelFor(a,band(u.alt),u.speed),acv=u.thr=='emer'?ac.emer:u.thr=='idle'?0:ac.mil,df=defaults(u);
  const inp=(k,l,t)=>`<div class="row"><label>${l}</label><input ${t||''} value="${esc(u[k])}" onchange="setf('${k}',this.value)"></div>`;
  let h=`<div class="card"><div class="big">${esc(u.name)} #${u.num}</div><small>pásmo ${band(u.alt)} · kurz ${HN[u.hdg]} · dostupná FP ${f.fp}${f.half?' (+½ přenos)':''} · použito ${u.fpUsed}</small>`;
@@ -1209,9 +1228,14 @@ function panelHelp(){return`<div class="card"><b>Nápověda</b><small><p><b>Kami
 const TABS={letoun:['Letoun',panelUnit],vzd:['Vzdálenosti',panelMeasure],zaz:['Záznam letu',panelLog],aaa:['AAA',panelAaa],noc:['Noc',panelNight],land:['Vzlet / přistání',panelLand],mark:['Značky',panelMarks],ball:['Balony',balloonCard],wx:['Oblačnost',panelWx],op:['Operační měřítko',panelOp],lode:['Lodě',panelShips],torp:['Torpéda',panelTorp],boj:['Kostky / boj',panelDice],duel:['Souboj',panelDuel],crew:['Posádka a spatření',panelCrew],form:['Formace',panelForms],bomb:['Bomby',panelBombs],zem:['Zem',panelGround],kami:['Kamikaze / taran',panelKami],adc:['Letadla',adcEditor],tab:['Tabulky',panelTables],scn:['Scénář',panelScenario],help:['Nápověda',panelHelp]};
 const TABGRP=[['Mise',['op']],['Stůl',['letoun','land','vzd','zaz','form','crew']],['Boj',['duel','boj','zem','bomb','kami','aaa']],['Moře',['lode','torp']],['Prostředí',['noc','wx','ball','mark']],['Data',['adc','tab','scn','help']]];
 const UNIT_SELECTS=['fas','bbu','tdu','tku','szu','rku','tta'],NO_KEEP=['acc','dec'];
-let _lastTab=null;
+let _lastTab=null;const LASTTAB={};
+function uhud(){const h=$('uhud');if(!h)return;const u=cur();if(!u||(G.view&&G.view!='tac')){h.hidden=true;return;}const a=G.adcs.find(x=>x.name==u.adc);h.hidden=false;h.innerHTML=`<b>${esc(u.name)} #${esc(u.num)}</b><br><span class="mut">výška</span> ${esc(u.alt)} ft · <span class="mut">rychl.</span> ${esc(u.speed)} · <span class="mut">kurz</span> ${HN[u.hdg]}<br><span class="mut">FP</span> ${u.fpUsed} použito`;}
 function render(){$('turn').textContent='Kolo '+G.turn;if(!TABS[G.tab])G.tab='letoun';
- $('tabs').innerHTML=TABGRP.map(g=>`<div class="tg"><span class="grp">${g[0]}</span>`+g[1].map(k=>`<button class="${G.tab==k?'on':''}" onclick="G.tab='${k}';render()">${TABS[k][0]}</button>`).join('')+'</div>').join('');
+ const ag=TABGRP.find(g=>g[1].includes(G.tab))||TABGRP[1];
+ $('tabs').innerHTML=`<div class="gtabs">`+TABGRP.map(g=>`<button class="${g==ag?'on':''}" onclick="G.tab='${g[1].includes(LASTTAB[g[0]])?LASTTAB[g[0]]:g[1][0]}';render()">${g[0]}</button>`).join('')+`</div>`+(ag[1].length>1?`<div class="stabs">`+ag[1].map(k=>`<button class="${G.tab==k?'on':''}" onclick="G.tab='${k}';render()">${TABS[k][0]}</button>`).join('')+'</div>':`<div class="stabs"><button class="on">${TABS[ag[1][0]][0]}</button></div>`);
+ LASTTAB[ag[0]]=G.tab;
+ const vt=$('vtac'),vo=$('vomt');if(vt){vt.className=(G.view||'tac')=='tac'?'on':'';vo.className=(G.view||'tac')=='tac'?'':'on';}
+ uhud();const qa=$('qa');if(qa)qa.style.display=(G.view&&G.view!='tac')?'none':'';
  if(G.tab=='adc'&&eAdc<0)eAdc=G.adcs.length-1;
  const pn=$('panel'),as=document.querySelector('aside'),keep={},sc=as?as.scrollTop:0,same=_lastTab===G.tab;
  if(same)pn.querySelectorAll('[id]').forEach(e=>{if(NO_KEEP.includes(e.id))return;keep[e.id]=e.type=='checkbox'?e.checked:e.value;});
