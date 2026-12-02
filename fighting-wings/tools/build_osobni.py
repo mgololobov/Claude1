@@ -6,9 +6,10 @@ import json,os
 d=os.path.join(os.path.dirname(__file__),'..')
 s=open(os.path.join(d,'index.html'),encoding='utf-8').read()
 adcs=json.load(open(os.path.join(d,'letadla-osobni.json'),encoding='utf-8'))
+lodp=os.path.join(d,'lode-osobni.json');lode=json.load(open(lodp,encoding='utf-8')) if os.path.exists(lodp) else []
 tb=json.load(open(os.path.join(d,'tabulky-osobni.json'),encoding='utf-8'))['tables']
 tb={k:(v if isinstance(v,str) else json.dumps(v,ensure_ascii=False)) for k,v in tb.items()}
-pre="const PRE="+json.dumps({"adcs":adcs,"tables":tb},ensure_ascii=False).replace('</','<\\/')+";\ntry{PRE.adcs.forEach(a=>{if(!G.adcs.some(x=>x.name==a.name))G.adcs.push(a);});if(G.adcs.length>1&&G.adcs[0].name.startsWith('Prázdné'))G.adcs.shift();Object.keys(PRE.tables).forEach(k=>{if(!G.tables[k])G.tables[k]=PRE.tables[k];});}catch(e){}\n"
+pre="const PRE="+json.dumps({"adcs":adcs,"tables":tb,"ships":lode},ensure_ascii=False).replace('</','<\\/')+";\ntry{PRE.adcs.forEach(a=>{if(!G.adcs.some(x=>x.name==a.name))G.adcs.push(a);});if(G.adcs.length>1&&G.adcs[0].name.startsWith('Prázdné'))G.adcs.shift();G.shipLib=G.shipLib||[];PRE.ships.forEach(c=>{const i=G.shipLib.findIndex(x=>x.name==c.name);if(i<0)G.shipLib.push(c);else G.shipLib[i]=c;});Object.keys(PRE.tables).forEach(k=>{if(!G.tables[k])G.tables[k]=PRE.tables[k];});}catch(e){}\n"
 m="let _saveWarn=false;"
 assert m in s
 s=s.replace(m,pre+m,1)
