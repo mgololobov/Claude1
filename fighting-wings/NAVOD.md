@@ -70,3 +70,13 @@ Jak program na iPadu spustit:
 - Karty s modifikátory mají zaškrtávací pole a součet. Tlačítko *Hodit* provede kontrolu (srážka, vývrtka, nebezpečný střemhlav, kompresibilita, přetížení, GLOC, spatření, seskok, útěk…) a zapíše výsledek do deníku.
 - Karta *Čelní útok* spočítá CRR, odhodlání a modifikátor srážky.
 - Tlačítka 📖 v kartách Letoun / Vzdálenosti / Lodě / TMG otevřou příslušnou pomůcku.
+
+## Automatické výpočty (Boj → Souboj)
+- **Palba:** odklon se spočítá z kurzů i letových poloh (9.3), dolet z mapy. Modifikátory LH, které program zná (pilot, eso/hrdina/mistr střelec, poškození, skluz, snap roll, G-rychlost, soulad křídlových zbraní, nesoulad vektoru vztlaku, kombinovaná rychlost, velikost cíle, velmi nízký odklon), se přičtou samy a vypíšou do deníku.
+- **Kritické zásahy** se po palbě rozdělí podle kritického hodnocení zbraní (11.2), hodí se oblast i účinek s modifikátory ochrany a zapíší letounu.
+- **Čelní útok (10.3)** – CRR a hod na odhodlání proběhnou při palbě automaticky.
+- **Velká děla (10.4)** – samostatně, jen normální dávka, dvojnásobné zásahy i kritické zásahy, příští kolo decel 3.
+- **Obranná palba (10.5)** – karta vybere zbraně ve výseči podle karty letadla, upraví sílu podle hodinové čáry a vyhodnotí po skupinách kritického hodnocení.
+- **Kontroly na konci pohybu:** nebezpečný střemhlav, přetížení konstrukce, GLOC, srážka s nepřítelem (lze vypnout).
+- **Body vítězství** se sčítají podle VP z karet.
+- V kartě Letoun: vlastnosti pilota (eso, hrdina, mistr střelec) a přepínač „hodnoty v ( ) / [ ]“ pro nouzový boost a varianty.
