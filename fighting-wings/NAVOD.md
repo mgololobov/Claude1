@@ -80,3 +80,12 @@ Jak program na iPadu spustit:
 - **Kontroly na konci pohybu:** nebezpečný střemhlav, přetížení konstrukce, GLOC, srážka s nepřítelem (lze vypnout).
 - **Body vítězství** se sčítají podle VP z karet.
 - V kartě Letoun: vlastnosti pilota (eso, hrdina, mistr střelec) a přepínač „hodnoty v ( ) / [ ]“ pro nouzový boost a varianty.
+
+## Průvodce kolem, sólo hra a další pomůcky
+- **▶ Průvodce kolem** (nahoře na mapě): hodí iniciativu, vede letouny ve správném pořadí (tlačítko *Hotovo ▸* uzavře pohyb a vybere další), pak fáze boje a konec kola.
+- **Plánovač pohybu:** žluté body před vybraným letounem ukazují, kam doletí rovně; klepnutím na bod letoun přeletí.
+- **Formace:** zaškrtněte „členové automaticky opakují pohyb velitele“ – po pohybu velitele se posunou i ostatní (při zatáčkách zkontrolujte rozestavení).
+- **Počítač hraje za stranu A/B** (Boj → Souboj): pohyb, střelba pevnými i obrannými zbraněmi. Jednoduchá taktika.
+- **Scénář:** řádky `délka = 20` a `výstup = B Z 5 loaded` (strana, okraj S/V/J/Z, VP, volitelně stav zatížení). Tlačítka *Opustil mapu* v kartě Letoun přičtou body; po posledním kole program vyhlásí výsledek.
+- **Skrytý pohyb** (Prostředí → Oblačnost): nepřátelské letouny v oblaku nebo v noci mimo dohled se ukáží jen jako „?“.
+- **Tisk záznamu letu** a **přehrání hry** po kolech (Stůl → Záznam letu); **soupiska pilotů** (Stůl → Posádka a spatření) přežije novou hru.
