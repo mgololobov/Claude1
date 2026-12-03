@@ -75,6 +75,9 @@ Rozbalovací karta **Přístroje** nahoře v kartě Letoun ukazuje graficky:
 ## Výuka
 Tlačítko **🎓 Výuka** v horní liště otevře seznam 13 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch, 8. přístroje a ukazatele, 9. skluzy, smyky a akrobacie, 10. sezení na ocase a čelní útoky, 11. obranná palba, 12. kvalita posádky a zatížení, 13. formace. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
 
+### Cvičné scénáře
+Pod seznamem lekcí (🎓 Výuka) je karta **🎯 Cvičné scénáře** – 11 vymyšlených scénářů (nejsou z knihy) z letadel ve vašich kartách: Cvičný let mezi značkami, Nepřítel na ocase, Čelní střetnutí dvojic, Výškový souboj, Stuky nad frontou, Útok na bombardéry He 111, Šturmovik nad tankovou kolonou, Nad Kanálem 1940, Souboj dvou stíhačů, Útok na loď s AAA a Noční setkání. U každého je uvedeno, po které lekci se hodí. Po načtení se zadání a podmínky vítězství vypíšou do deníku; body za únik bombardérů přes okraj mapy program připíše sám. Scénáře jsou i v kartě Scénář.
+
 ## Rozložení obrazovky
 - **Horní lišta:** číslo kola, přepínač *Taktická / OMT*, hlavní akce (+ Letoun, Další kolo, Zpět) a menu **☰ Soubor**.
 - **Pravý panel:** nahoře šest skupin (Mise, Stůl, Boj, Moře, Prostředí, Data), pod nimi záložky vybrané skupiny. Panel si pamatuje poslední záložku v každé skupině.

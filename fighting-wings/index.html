@@ -997,14 +997,114 @@ aaa Hood lehká = 0000, light, 8 ; ship=Hood ; place=bow ; cal=20 ; fp=0:12|1:10
 cíl Most = 2828, bldg, 6, 20 ; hard=1\nznačka Kouř nad lodí = 2528, smoke`;
 const SCN_EX=SCN_EX0;
 const SCN_LIST={
-'souboj':{n:'Souboj dvou stíhačů',t:`# Vymyšlený cvičný scénář: čelní přiblížení dvou stíhačů
+'let':{n:'Cvičný let mezi značkami',d:'Yak-1B sám: proletět 3 značky do 8 kol.',l:2,t:`# Vymyšlený cvičný scénář – samostatný let, bez soupeře.
+# Úkol: proleťte postupně hexy se značkami Bod 1, Bod 2 a Bod 3 do 8 kol
+# a neklesněte pod 3 000 ft. Procvičíte náklon, zatáčky, FP a změnu rychlosti.
+[A]
+Yak-1B = 3020 E, 5.0, 5.0, LV, +0, LVL ; adc=Yakovlev Yak-1B ; pilot=average
+značka Bod 1 = 3028, smoke, 1. bod
+značka Bod 2 = 3632, smoke, 2. bod
+značka Bod 3 = 3424, smoke, 3. bod
+kol = 8
+kolo = 1`},
+'ocas':{n:'Nepřítel na ocase',d:'Yak-1 (zelenáč) setřásá Bf 109F-2 (veterán) z ocasu; 6 kol.',l:10,t:`# Vymyšlený cvičný scénář – obrana proti útoku zezadu.
+# Strana A (Yak-1, zelenáč) musí přežít 6 kol nebo setřást pronásledovatele
+# (na konci kola neplatí jednoduchý test sezení na ocase).
+# Strana B (Bf 109F-2, veterán) vyhrává sestřelem.
+[A]
+Yak-1 = 3030 E, 5.0, 5.0, LV, +0, LVL ; adc=Yakovlev Yak-1 ; pilot=green
+[B]
+Bf 109F-2 = 3027 E, 5.3, 5.5, LV, +0, LVL ; adc=Bf 109F-2/R-3 ; pilot=veteran
+kol = 6
+kolo = 1`},
+'dvojice':{n:'Čelní střetnutí dvojic',d:'2 Yak-1B proti 2 Bf 109G-2, velitel a číslo; 10 kol.',l:10,t:`# Vymyšlený cvičný scénář – dvě dvojice proti sobě.
+# Velitel a číslo (první letoun strany je velitel). Vítězí strana s více body
+# za sestřely po 10 kolech; zkuste udržet dvojici ve volné formaci (6-6-6).
+[A]
+Yak-1B = 3022 E, 4.0, 5.0, LV, +0, LVL ; adc=Yakovlev Yak-1B ; pilot=veteran
+Yak-1B (2) = 3121 E, 4.0, 5.0, LV, +0, LVL ; adc=Yakovlev Yak-1B ; pilot=green
+[B]
+Bf 109G-2 = 3036 W, 4.5, 5.5, LV, +0, LVL ; adc=Bf 109G-2/R3 ; pilot=veteran
+Bf 109G-2 (2) = 3137 W, 4.5, 5.5, LV, +0, LVL ; adc=Bf 109G-2/R3 ; pilot=average
+kol = 10
+kolo = 1`},
+'vyska':{n:'Výškový souboj',d:'MiG-3 proti Bf 109F-4 v pásmu HI (26 000 ft); 8 kol.',l:5,t:`# Vymyšlený cvičný scénář – souboj ve velké výšce (pásmo HI).
+# Porovnejte výkon motorů a accel v pásmu HI na kartách obou letounů.
+# Vítězí sestřel; po 8 kolech remíza.
+[A]
+MiG-3 = 3024 E, 26.0, 5.5, LV, +0, LVL ; adc=Mikoyan MiG-3 ; pilot=average
+[B]
+Bf 109F-4 = 3034 W, 25.0, 5.5, LV, +0, LVL ; adc=Bf 109F-4/R3 ; pilot=average
+kol = 8
+kolo = 1`},
+'stuky':{n:'Stuky nad frontou',d:'3 I-16 proti 3 Ju 87D-1 s doprovodem 2 Bf 109F-4; Stuky unikají na východ.',l:13,t:`# Vymyšlený scénář – střemhlavé bombardéry s doprovodem proti stíhačům.
+# Strana B: Ju 87 letí na východ; každá Stuka, která opustí mapu východním
+# okrajem, získá 3 body. Doprovod Bf 109F-4 ji má chránit.
+# Strana A: I-16 mají Stuky zastavit. Konec po 10 kolech.
+[A]
+I-16 = 3428 N, 5.0, 4.5, LV, +0, LVL ; adc=Polikarpov I-16 Type 24 (M-63) ; pilot=average
+I-16 (2) = 3429 N, 5.0, 4.5, LV, +0, LVL ; adc=Polikarpov I-16 Type 24 (M-63) ; pilot=green
+I-16 (3) = 3430 N, 5.0, 4.5, LV, +0, LVL ; adc=Polikarpov I-16 Type 24 (M-63) ; pilot=green
+[B]
+Ju 87D-1 = 2820 E, 7.0, 4.0, LV, +0, LVL ; adc=Junkers Ju 87D-1 ; pilot=average ; load=loaded
+Ju 87D-1 (2) = 2919 E, 7.0, 4.0, LV, +0, LVL ; adc=Junkers Ju 87D-1 ; pilot=average ; load=loaded
+Ju 87D-1 (3) = 2719 E, 7.0, 4.0, LV, +0, LVL ; adc=Junkers Ju 87D-1 ; pilot=green ; load=loaded
+Bf 109F-4 = 2818 E, 8.5, 5.0, LV, +0, LVL ; adc=Bf 109F-4/R3 ; pilot=veteran
+Bf 109F-4 (2) = 2917 E, 8.5, 5.0, LV, +0, LVL ; adc=Bf 109F-4/R3 ; pilot=average
+výstup: B V 3
+kol = 10
+kolo = 1`},
+'bomb':{n:'Útok na bombardéry He 111',d:'2 MiG-3 proti 3 He 111H-6 s obrannou palbou; bombardéry unikají na západ.',l:11,t:`# Vymyšlený scénář – útok na trojici bombardérů s obrannou palbou.
+# Strana B: He 111 letí na západ; za každý, který opustí mapu západním
+# okrajem, 4 body. Bombardéry mohou spojit obrannou palbu (10.5, 8.5.3).
+# Strana A: MiG-3 útočí. Konec po 10 kolech.
+[A]
+MiG-3 = 3638 W, 12.0, 5.5, LV, +0, LVL ; adc=Mikoyan MiG-3 ; pilot=average
+MiG-3 (2) = 3639 W, 12.0, 5.5, LV, +0, LVL ; adc=Mikoyan MiG-3 ; pilot=green
+[B]
+He 111H-6 = 3030 W, 10.0, 4.0, LV, +0, LVL ; adc=Heinkel He 111H-6 ; pilot=average
+He 111H-6 (2) = 3131 W, 10.0, 4.0, LV, +0, LVL ; adc=Heinkel He 111H-6 ; pilot=average
+He 111H-6 (3) = 2931 W, 10.0, 4.0, LV, +0, LVL ; adc=Heinkel He 111H-6 ; pilot=green
+výstup: B Z 4
+kol = 10
+kolo = 1`},
+'sturm':{n:'Šturmovik nad tankovou kolonou',d:'2 IL-2 ostřelují tankovou kolonu s lehkou AAA, přilétá Bf 109G-2.',l:7,t:`# Vymyšlený scénář – útok IL-2 na pozemní cíle chráněné lehkou AAA.
+# Strana A: IL-2 ostřelují kolonu (karta Zem); body za zničené cíle.
+# Strana B: Bf 109G-2 přilétá na pomoc, AAA brání kolonu. Konec po 8 kolech.
+[A]
+IL-2 = 3222 E, 1.5, 4.5, LV, +0, LVL ; adc=IL-2 "Shturmovik" ; pilot=average
+IL-2 (2) = 3322 E, 1.5, 4.5, LV, +0, LVL ; adc=IL-2 "Shturmovik" ; pilot=green
+[B]
+Bf 109G-2 = 2640 SW, 6.0, 5.5, LV, +0, LVL ; adc=Bf 109G-2/R3 ; pilot=average
+cíl Tank (1) = 3232, armor, 8, 6 ; armored=1
+cíl Tank (2) = 3233, armor, 8, 6 ; armored=1
+cíl Nákladní auta = 3234, truck, 4, 6
+aaa Lehký flak = 3335, light, 9 ; fp=0:12|1:10|2:8|3:6|4:4|5:3 ; def=5
+kol = 8
+kolo = 1`},
+'kanal':{n:'Nad Kanálem 1940',d:'2 Spitfiry Mk.I proti 2 He 111H-2 s doprovodem 2 Bf 109E-3 (1940).',l:11,t:`# Vymyšlený scénář v duchu bitvy o Británii.
+# Strana B: dva He 111 s doprovodem dvou Bf 109E letí na sever; každý He 111,
+# který opustí mapu severním okrajem, získá 4 body.
+# Strana A: dva Spitfiry Mk.I útočí na bombardéry. Konec po 10 kolech.
+[A]
+Spitfire = 2430 E, 14.0, 5.5, LV, +0, LVL ; adc=Spitfire Mk.I (standard) ; pilot=average
+Spitfire (2) = 2529 E, 14.0, 5.5, LV, +0, LVL ; adc=Spitfire Mk.I (standard) ; pilot=green
+[B]
+He 111H-2 = 3636 N, 12.0, 4.0, LV, +0, LVL ; adc=Heinkel He 111H-2/R2 ; pilot=average
+He 111H-2 (2) = 3637 N, 12.0, 4.0, LV, +0, LVL ; adc=Heinkel He 111H-2/R2 ; pilot=average
+Bf 109E-3 = 3835 N, 15.0, 5.0, LV, +0, LVL ; adc=Bf 109E-3 ; pilot=veteran
+Bf 109E-3 (2) = 3838 N, 15.0, 5.0, LV, +0, LVL ; adc=Bf 109E-3 ; pilot=average
+výstup: B S 4
+kol = 10
+kolo = 1`},
+'souboj':{n:'Souboj dvou stíhačů',d:'La-5F proti Bf 109E-7, čelní přiblížení (scénář lekcí).',t:`# Vymyšlený cvičný scénář: čelní přiblížení dvou stíhačů
 # Hexy: řádek+sloupec (např. 3230). Výška v tisících stop.
 [A]
 La-5F = 3226 E, 3.0, 6.0, LV, +0, LVL ; pilot=veteran
 [B]
 Bf 109E-7 = 3236 W, 3.5, 6.5, LV, +0, LVL ; pilot=average
 kolo = 1`},
-'lod':{n:'Útok na loď s AAA',t:`# Vymyšlený scénář: dva bombardující stíhače proti lodi, baterii AAA a skladu
+'lod':{n:'Útok na loď s AAA',d:'2 Bf 109E-7/U1 bombardují loď, baterii AAA a sklad.',t:`# Vymyšlený scénář: dva bombardující stíhače proti lodi, baterii AAA a skladu
 [A]
 Bf 109E-7/U1 = 3218 E, 1.5, 5.0, LV, +0, LVL ; side=A ; pilot=average
 Bf 109E-7/U1 (2) = 3319 E, 1.5, 5.0, LV, +0, LVL ; adc=Bf 109E-7/U1 ; pilot=green
@@ -1015,7 +1115,7 @@ aaa Střední na zádi = 0000, light, 10 ; ship=Konvojový parník ; place=stern
 aaa Pobřežní baterie = 3328, light, 9 ; fp=0:12|1:10|2:8|3:6|4:4|5:3 ; def=5
 cíl Sklad pohonných hmot = 3329, pol, 6, 12 ; hard=0
 kolo = 1`},
-'noc':{n:'Noční setkání',t:`# Vymyšlený noční scénář: dva letouny za částečného měsíce
+'noc':{n:'Noční setkání',d:'La-5F proti Bf 109E-7 v noci za částečného měsíce.',t:`# Vymyšlený noční scénář: dva letouny za částečného měsíce
 noc = částečný
 [A]
 La-5F = 3226 E, 5.0, 5.5, LV, +0, LVL ; pilot=average
@@ -1338,7 +1438,7 @@ function panelLog_0(){const u=cur();if(!u)return'<div class="card">Vyberte letou
  return`<div class="card"><b>Záznam letu – ${esc(u.name)} #${u.num}</b><div style="overflow:auto"><table><tr>${LC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${L.map(r=>'<tr>'+LC.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')+'</tr>').join('')||'<tr><td colspan=38>Zatím žádné kolo – použijte „Konec pohybu“.</td></tr>'}</table></div><div class="row"><button onclick="logCsv()">Export CSV</button><button onclick="logPrint()">Tisk</button><button onclick="cur().log=[];render()">Vymazat</button></div><small>Zapisuje se při „Použít“ v konci pohybu. Hex = souřadnice mřížky (a/b).</small></div>`;}
 function logCsv(){const u=cur();const t=LC.map(c=>c[1]).join(';')+'\n'+(u.log||[]).map(r=>LC.map(c=>r[c[0]]).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='zaznam-'+u.name+'.csv';a.click();}
 function logPrint(){const u=cur();$('print').innerHTML='<h3>Záznam letu – '+esc(u.name)+' #'+u.num+'</h3><table border=1 cellpadding=3 style="border-collapse:collapse;font-size:11px"><tr>'+LC.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr>'+(u.log||[]).map(r=>'<tr>'+LC.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table>';window.removeEventListener('beforeprint',buildPrint);window.print();setTimeout(()=>window.addEventListener('beforeprint',buildPrint),500);}
-function panelHelp(){return tutMenu()+panelHelp_0();}
+function panelHelp(){return tutMenu()+scnMenu()+panelHelp_0();}
 function panelHelp_0(){return`<div class="card"><b>Nápověda</b><small><p><b>Kamikaze / taran:</b> sebeobětování, útoky na lodě, pozemní cíle a letadla, sestřelený kamikaze, taranování.</p><p><b>Zem:</b> pozemní cíle (měkké, tvrdé, obrněné, zákopy, bunkry), ostřelování s ráží zbraní a raketové útoky.</p><p><b>Bomby:</b> viz karta Bomby – podrobné parametry útoků, odrazem, parafrag, CB a vzduch-vzduch.</p><p><b>Bomby (základ):</b> odhoz s kontrolou míření a bodu odhozu, padající pumy, rozptyl podle tabulky „scatter“, velké pumy a dopad na lodě a AAA.</p><p><b>Formace:</b> pevné a volné, kontrola parametrů vůči veliteli, přenos iniciativy, ztráta velitele.</p><p><b>Scénář:</b> karta Scénář načte letouny z textu nebo JSON (hex, směr, výška, rychlost, náklon, poloha) a umí exportovat stav stolu.</p><p><b>Náklon a TIFF:</b> náklon LV/RB/IR/IV/IL/LB se mění tlačítky; zatáčka vyžaduje náklon na její stranu. TIFF (volná změna orientace po přechodu) hlídá podmínky z 6.6.</p><p><b>Pád a vývrtka:</b> v kartě Letoun; kontrola pádu, kola vývrtky se ztrátou výšky, vybrání a pád v zatáčce.</p><p><b>Posádka a spatření:</b> seskoky po východech s limity pokusů a tabulkou bailout, tabulka spatření podle slepých výsečí.</p><p><b>Souboj:</b> karta Souboj – iniciativa a pořadí tříd, palba s municí, sezení na ocase, přerušení boje, kariéra pilotů.</p>
 <p><b>Začátek:</b> Letadla → Import (soubor s kartami) → Položit na stůl. Tabulky z knihy vložíte do karty Tabulky jako JSON (šablony jsou v polích).</p>
 <p><b>TMG a údery:</b> v panelu Operační měřítko: taktická manévrovací síť (první spatření, rozmístění, pohyb, posun dráhy, spatřování, zahájení boje), údery vzduch-povrch, vstupy z okraje mapy a CAP bodové obrany.</p><p><b>OMT → taktická hra:</b> v panelu Operační měřítko tlačítko „Rozestavit na taktický stůl“ (útočníci 3+D5 nebo 6+D5 hexů za obráncem), rozptýlení, vstup podle TOI; přistání, údržba a opravy po misi.</p><p><b>Operační měřítko:</b> záložka Mise → Operační měřítko a tlačítko „Mapa: taktická ⇄ OMT“ – operační stopa, formace, rychlostní režimy, Op-MP, výdrž, počasí, kondenzační stopy, události na trase, záchyty.</p><p><b>Vzlet / přistání:</b> klapky a podvozek s decelem, pojíždění, odlepení, dosednutí s dojezdem a nehodou, zjednodušená letová pravidla (SFR), posílení motorů, kluzáky. <b>Balony:</b> Prostředí → Balony. <b>Parašutisté:</b> karta Posádka po úspěšném seskoku. <b>Taktické měřítko:</b> pomůcky v kartě Souboj.</p><p><b>Oblačnost:</b> záložka Prostředí → Oblačnost – vrstvy a příkrovy s výškami (generátor podle D5 a D10), ovlivňují spatření a dezorientaci; dosažení země znamená zřícení.</p><p><b>Žetony na mapě:</b> letadla jsou čtvercové žetony otáčené podle kurzu (číslo v rohu, výška · rychlost · náklon pod žetonem, barva rámečku = strana, červený pruh = těžké poškození). Pozemní cíle a AAA mají vlevo dole obrannou sílu (podtržená u tvrdých) a vpravo dole kapacitu, AAA nahoře dostřel. Lodě jsou podlouhlé žetony. V jednom bodě se žetony skládají do stohu s počitadlem; klepnutím na stoh se rozbalí nabídka všech žetonů (nahoře nejvyšší) s tlačítky „Vybrat“ a „Karta ▸“. Vybraný žeton jde pak ze stohu odtáhnout; úchyt „⠿“ v nabídce umožní přetáhnout žeton přímo z nabídky na mapu (pustíte-li ho mimo mapu, nic se nestane). Značky (kouř, požár, formace, loďstvo, letiště, hranice, počasí) přidáte v záložce Prostředí → Značky.</p><p><b>Ovládání:</b> záložky jsou seskupené (Stůl, Boj, Moře, Prostředí, Data). Hodnoty ve formulářích zůstávají po akcích zachované. Varování se ukazují červenou hláškou dole. Klávesy: W/A/D, Q/E, Z (zpět), N (další kolo).</p><p><b>Tah letadla:</b> Letoun → pohyb (tlačítka nebo klávesy W/A/D, Q/E, Z) → změna výšky MC/OC → „Použít“ v konci pohybu (zapíše se řádek do záznamu). „Další kolo“ neuzavřené pohyby uzavře samo.</p>
@@ -1694,6 +1794,8 @@ function tutShow(scroll){const b=$('tutbox');if(!b)return;document.querySelector
  const K=S[3];if(K&&!T.ok){try{if(JSON.stringify(K.w())!==T.w)T.ok=true;}catch(e){}}const last=T.i>=L.s.length-1;
  b.hidden=false;b.innerHTML=`<b>🎓 ${esc(L.n)} · ${T.i+1}/${L.s.length}</b><p>${S[0]}</p>${K?`<p class="tuttask" style="color:${T.ok?'#5c5':'var(--acc)'}">${T.ok?'✔ Splněno':'▶ Úkol'}: ${K.t}</p>`:''}<div class="row">${T.i>0?`<button onclick="tutGo(${T.i-1})">◂</button>`:''}${K&&!T.ok?`<button onclick="G.tut.d=1;try{TUTS[${T.l}].s[${T.i}][3].d()}catch(e){};render()">Ukaž mi</button>`:''}<button class="go" onclick="${last?'tutEnd()':`tutGo(${T.i+1})`}">${last?'Dokončit ✔':K&&!T.ok?'Přeskočit ▸':'Další ▸'}</button><button onclick="tutEnd()">Ukončit</button></div>`;
  const h=tutEl(S[2]);if(h){h.classList.add('tuthl');if(scroll)try{h.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}}
+function scnStart(k){const S=SCN_LIST[k];if(!S)return;if(G.units.length&&!confirm('Načíst cvičný scénář „'+S.n+'“ místo rozehrané hry? (Vrátit lze přes ☰ Soubor → Vrátit celý krok.)'))return;if(G.tut)G.tut=null;tutLoad(S.t);const D=S.t.split(/\r?\n/).filter(x=>/^#/.test(x)).map(x=>x.replace(/^#\s?/,''));log('📋 '+S.n+': '+D.join(' '));toast('Načten scénář „'+S.n+'“ – zadání je v deníku.');}
+function scnMenu(){const K=Object.keys(SCN_LIST);return`<div class="card"><b>🎯 Cvičné scénáře</b><br><small>Vymyšlené scénáře k procvičení (nejsou z knihy). Zadání a podmínky vítězství se po načtení vypíšou do deníku a jsou i v textu scénáře (karta Scénář).</small>${K.map(k=>{const S=SCN_LIST[k];return`<div class="row"><button onclick="scnStart('${k}')">${esc(S.n)}</button><small>${esc(S.d||'')}${S.l?` <i>(po lekci ${S.l})</i>`:''}</small></div>`;}).join('')}</div>`;}
 function tutMenu(){const d=tutDone();return`<div class="card"><b>🎓 Výuka</b><br><small>Interaktivní lekce podle pravidel. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte). Úkoly můžete splnit sami, nebo stisknout „Ukaž mi“.</small>${TUTS.map((L,i)=>`<div class="row"><button class="${d.includes(i)?'':'go'}" onclick="tutStart(${i})">${i+1}. ${esc(L.n)}${d.includes(i)?' ✔':''}</button><small>${esc(L.d)}</small></div>`).join('')}</div>`;}
 /*AIDS*/
 // ---------- pomůcky a kontroly (karty z vašich tabulek „aids“) ----------
