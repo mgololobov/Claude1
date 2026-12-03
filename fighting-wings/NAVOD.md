@@ -60,6 +60,9 @@ Jak program na iPadu spustit:
 | Červená hláška dole | Program pravidlo nepovolil (např. Snap Roll nad limit). Text hlášky říká proč. |
 | Nejde tisk žetonů | Použijte ☰ Soubor → *Tisk žetonů* a v prohlížeči zapněte „Tisknout pozadí“. |
 
+## Výuka
+Tlačítko **🎓 Výuka** v horní liště otevře seznam 7 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
+
 ## Rozložení obrazovky
 - **Horní lišta:** číslo kola, přepínač *Taktická / OMT*, hlavní akce (+ Letoun, Další kolo, Zpět) a menu **☰ Soubor**.
 - **Pravý panel:** nahoře šest skupin (Mise, Stůl, Boj, Moře, Prostředí, Data), pod nimi záložky vybrané skupiny. Panel si pamatuje poslední záložku v každé skupině.
