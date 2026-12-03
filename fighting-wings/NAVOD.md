@@ -61,7 +61,7 @@ Jak program na iPadu spustit:
 | Nejde tisk žetonů | Použijte ☰ Soubor → *Tisk žetonů* a v prohlížeči zapněte „Tisknout pozadí“. |
 
 ## Ukazatel náklonu a letové polohy
-V přehledu vybraného letounu (vlevo nahoře na mapě) jsou dva grafické ukazatele: **náklon** při pohledu zezadu (LV, RB, IR, IV, IL, LB – kýlovka dole znamená let na zádech) a **letová poloha** při pohledu z boku (1–12, natočení jako na kruhu FATT, příď vpravo = vodorovný let). Při pádu nebo vývrtce se zobrazí červené upozornění. Malá ikonka náklonu (pohled zezadu) je i vpravo nahoře u každého žetonu na mapě – červený okraj = let na zádech (IR, IV, IL), tmavě červené pozadí = pád nebo vývrtka.
+V přehledu vybraného letounu (vlevo nahoře na mapě) jsou dva grafické ukazatele: **náklon** při pohledu zezadu (LV, RB, IR, IV, IL, LB – kýlovka dole znamená let na zádech) a **letová poloha** při pohledu z boku (1–12, natočení jako na kruhu FATT, příď vpravo = vodorovný let). Při pádu nebo vývrtce se zobrazí červené upozornění. U každého žetonu na mapě jsou i malé ikonky: vlevo nahoře letová poloha (pohled z boku), vpravo nahoře náklon (pohled zezadu). Červený okraj = převrácená poloha (5–9) nebo let na zádech (IR, IV, IL), tmavě červené pozadí = pád nebo vývrtka.
 
 ## Přístroje (karta Letoun)
 Rozbalovací karta **Přístroje** nahoře v kartě Letoun ukazuje graficky:
