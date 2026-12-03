@@ -63,6 +63,15 @@ Jak program na iPadu spustit:
 ## Ukazatel náklonu a letové polohy
 V přehledu vybraného letounu (vlevo nahoře na mapě) jsou dva grafické ukazatele: **náklon** při pohledu zezadu (LV, RB, IR, IV, IL, LB – kýlovka dole znamená let na zádech) a **letová poloha** při pohledu z boku (1–12, natočení jako na kruhu FATT, příď vpravo = vodorovný let). Při pádu nebo vývrtce se zobrazí červené upozornění.
 
+## Přístroje (karta Letoun)
+Rozbalovací karta **Přístroje** nahoře v kartě Letoun ukazuje graficky:
+- **Rychlost** – stupnice s počáteční rychlostí (bílá šipka), upraveným minimem (červená zóna = pád), minimy stupňů TT, HT, BT, ET (zelená = dostupný) a max. dosažitelnou rychlostí.
+- **Letové body** – políčko za každý celý FP (oranžová = vynaložený, červená = překročeno, čárkovaně přenášená ½ FP), HFP a VFP.
+- **Accel / decel** – čistý výsledek s dělením po 5 bodech (= 0,5 rychlosti), výsledná rychlost a přenos.
+- **Poškození** – zásahy vůči oběma faktorům poškození a štítky kritických účinků.
+- **Výška a pásma** – svislá stupnice 8 pásem, výška letounu a dostup podle zatížení.
+- **Kurz** – růžice 12 směrů, aktuální kurz a změna kurzu v tomto kole.
+
 ## Výuka
 Tlačítko **🎓 Výuka** v horní liště otevře seznam 7 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
 
