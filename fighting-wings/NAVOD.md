@@ -73,7 +73,7 @@ Rozbalovací karta **Přístroje** nahoře v kartě Letoun ukazuje graficky:
 - **Kurz** – růžice 12 směrů, aktuální kurz a změna kurzu v tomto kole.
 
 ## Výuka
-Tlačítko **🎓 Výuka** v horní liště otevře seznam 7 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
+Tlačítko **🎓 Výuka** v horní liště otevře seznam 13 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch, 8. přístroje a ukazatele, 9. skluzy, smyky a akrobacie, 10. sezení na ocase a čelní útoky, 11. obranná palba, 12. kvalita posádky a zatížení, 13. formace. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
 
 ## Rozložení obrazovky
 - **Horní lišta:** číslo kola, přepínač *Taktická / OMT*, hlavní akce (+ Letoun, Další kolo, Zpět) a menu **☰ Soubor**.
@@ -118,6 +118,7 @@ V záložce **Letoun** je karta „Poznámky ke kartě“ s českým překladem 
 - **Přetížení konstrukce a GLOC (5.6, 5.7):** NG‑BT se počítá jako ET, NG‑HT jako BT; přirážky za další kroky, souvislá kola GLOC, anti‑G oblek, redout na 2 kola.
 - **Stohy a srážky (3.2, 3.3):** stoh = přesně stejná výška; bezpečné limity podle formace a třídy; srážka automaticky hodí zásahy (4/3/2 D10) a kritické zásahy (1 za 3 zásahy).
 - **Palba (kap. 9, 10):** nadbytečná palebná síla (−5/−10/−15), harmonizace A i B, kombinovaná rychlost (+5 za každý započatý bod nad 6,0), nesoulad vektoru vztlaku podle kroků náklonu a odklonu, smyk +30 / skluz +15, bez zaměřovače +40, soustředěná palba jen z ≥ 4 trupových zbraní; obranná palba hlídá omezení věží a ručních zbraní a úhyby cíle (+05).
+- **Nováček (13.1):** nesmí stupeň ET, Snap Roll ani zatáčky NG.
 - **Zatáčky NG (5.9):** zatáčka proti směru náklonu je zatáčka se záporným přetížením – jen třídy F, L, M, jen řádný pilot a výš, nejvýše BT, ne po přechodu pull; minimum o stupeň vyšší; připomene ztrátu 100 ft za 30° z normálního náklonu.
 - **Klapky, sloty, nadaný pilot (5.8, 13.3, 16.3.1):** snížení minima stupně o 0,5 (nejvýše 0,5 celkem), +1 decel za 30°/krok a mod. střelby +15 podle pravidel; přistávací klapky snižují upravené minimum o 0,5; zaseknuté nebo právě vysouvané klapky výhody nedávají.
 - **Kritické zásahy (11.2):** 30–35 mm každý druhý kritický zásah dvojitý (podle sudého/lichého hodu), 37–45 mm dvojnásobné a ≥ 50 mm trojnásobné poškození i kritické zásahy, oblast se u násobného zásahu hází jednou; mod. oblasti −2 při zásahu z linie 12:00, −1 u vícemotorového cíle i u obranné palby.
