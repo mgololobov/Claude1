@@ -93,3 +93,13 @@ Jak program na iPadu spustit:
 
 ## Poznámky ke kartám (česky)
 V záložce **Letoun** je karta „Poznámky ke kartě“ s českým překladem poznámek z karty letounu; zaškrtnutím „originál (EN)“ zobrazíte anglický text z knihy. Totéž platí pro karty lodí. V záložce **Letadla** lze oba texty upravovat (český i originál). Automatiky (výseče obranných zbraní, zaměřovače) čtou vždy originální anglický text, proto jej neměňte, pokud nechcete změnit chování výpočtů.
+
+## Co program hlídá podle pravidel (kontrola z 12/2026)
+- **Výkon motoru (4.1, 4.3.1):** volnoběh ihned sníží počáteční rychlost o 0,5 (ne u proudových letounů) a max. dosažitelná rychlost je ½ uvedené max.; cestovní výkon dává nejvýše ⅓ vojenského accel (FVT) a snižuje max. dosažitelnou rychlost (F/MF −1,0 v HI+, −1,5 níže; ostatní menší z hodnot max −1,0 / max dle zatížení −0,5); ekonomický výkon = 0 accel, ½ max. dosažitelné dle zatížení.
+- **4.4:** konečná rychlost ≥ max. dosažitelné bez sestupu → další accel ani přenos accel.
+- **Změna výšky (6.1.3):** MC se zaokrouhluje nahoru, OC ve vodorovném letu nahoru, jinak dolů.
+- **Přechody (FATT, 6.5):** stupeň *Free* (bez decel), push stupněm ET zakázán, NG jen u přechodů, které jsou podle FATT NG; NG přechod vyžaduje rychlost o stupeň vyššího stupně a zakazuje v kole kladné zatáčky a skluzy.
+- **Pád a vývrtka (4.5):** nos o 3 polohy k VD (normálně potlačení, na zádech přitažení), náklon podle D10, všechny modifikátory z letových tabulek (str. 2); ve vývrtce náklon LB/RB, po vybrání LV a strmý sestup.
+- **Přetížení konstrukce a GLOC (5.6, 5.7):** NG‑BT se počítá jako ET, NG‑HT jako BT; přirážky za další kroky, souvislá kola GLOC, anti‑G oblek, redout na 2 kola.
+- **Stohy a srážky (3.2, 3.3):** stoh = přesně stejná výška; bezpečné limity podle formace a třídy; srážka automaticky hodí zásahy (4/3/2 D10) a kritické zásahy (1 za 3 zásahy).
+- **Palba (kap. 9, 10):** nadbytečná palebná síla (−5/−10/−15), harmonizace A i B, kombinovaná rychlost (+5 za každý započatý bod nad 6,0), nesoulad vektoru vztlaku podle kroků náklonu a odklonu, smyk +30 / skluz +15, bez zaměřovače +40, soustředěná palba jen z ≥ 4 trupových zbraní; obranná palba hlídá omezení věží a ručních zbraní a úhyby cíle (+05).
