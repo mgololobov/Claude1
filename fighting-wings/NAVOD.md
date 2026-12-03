@@ -60,6 +60,9 @@ Jak program na iPadu spustit:
 | Červená hláška dole | Program pravidlo nepovolil (např. Snap Roll nad limit). Text hlášky říká proč. |
 | Nejde tisk žetonů | Použijte ☰ Soubor → *Tisk žetonů* a v prohlížeči zapněte „Tisknout pozadí“. |
 
+## Ukazatel náklonu a letové polohy
+V přehledu vybraného letounu (vlevo nahoře na mapě) jsou dva grafické ukazatele: **náklon** při pohledu zezadu (LV, RB, IR, IV, IL, LB – kýlovka dole znamená let na zádech) a **letová poloha** při pohledu z boku (1–12, natočení jako na kruhu FATT, příď vpravo = vodorovný let). Při pádu nebo vývrtce se zobrazí červené upozornění.
+
 ## Výuka
 Tlačítko **🎓 Výuka** v horní liště otevře seznam 7 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
 
