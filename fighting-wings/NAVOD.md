@@ -77,9 +77,9 @@ Tlačítko **🎓 Výuka** v horní liště otevře seznam 13 interaktivních le
 
 ### 📝 Testy vědomostí
 V 🎓 Výuka je pod lekcemi karta **📝 Testy vědomostí**:
-- **Test k jednotlivým tématům** (13 témat podle lekcí) – otázky z pravidel; po každé odpovědi se ukáže, zda byla správná, krátké vysvětlení a číslo pravidla. Na konci lekce je tlačítko **📝 Test k lekci**.
+- **Test k jednotlivým tématům** (13 témat podle lekcí, celkem 229 otázek, 9 až 24 na téma; test vybere 10) – otázky z pravidel; po každé odpovědi se ukáže, zda byla správná, krátké vysvětlení a číslo pravidla. Na konci lekce je tlačítko **📝 Test k lekci**.
 - **Smíšený test** – 10 náhodných otázek ze všech témat.
-- **Procvičit výpočty** – příklady, které se pokaždé vygenerují znovu a počítají se stejnými funkcemi jako ve hře: změna rychlosti a přenos (4.3), celková vzdálenost (3.1.2), FP a přenos polovičního FP (3.5), sloupec poměru sil (9.4), nadbytečná palebná síla (9.4), počet kritických zásahů (11.2), OC (6.1.3), pád/vývrtka (4.5), srážka (3.3), přetížení konstrukce (5.6).
+- **Procvičit výpočty** – příklady, které se pokaždé vygenerují znovu a počítají se stejnými funkcemi jako ve hře: změna rychlosti a přenos (4.3), celková vzdálenost (3.1.2), FP a přenos polovičního FP (3.5), sloupec poměru sil (9.4), nadbytečná palebná síla (9.4), počet kritických zásahů (11.2), OC (6.1.3), pád/vývrtka (4.5), srážka (3.3), přetížení konstrukce (5.6), decel z nadměrné rychlosti (4.2), hloubka uvnitř CRR u čelního útoku (10.3), rychlostní modifikátor obranné palby (10.5), vybrání z vývrtky (4.5.2), Hammerhead (7).
 - **Opakovat chyby** – otázky, na které jste odpověděli špatně; po správné odpovědi ze seznamu zmizí.
 Program si pamatuje nejlepší výsledek každého testu (v tomto prohlížeči).
 
