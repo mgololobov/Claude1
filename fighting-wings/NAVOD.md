@@ -107,3 +107,6 @@ V záložce **Letoun** je karta „Poznámky ke kartě“ s českým překladem 
 - **Klapky, sloty, nadaný pilot (5.8, 13.3, 16.3.1):** snížení minima stupně o 0,5 (nejvýše 0,5 celkem), +1 decel za 30°/krok a mod. střelby +15 podle pravidel; přistávací klapky snižují upravené minimum o 0,5; zaseknuté nebo právě vysouvané klapky výhody nedávají.
 - **Kritické zásahy (11.2):** 30–35 mm každý druhý kritický zásah dvojitý (podle sudého/lichého hodu), 37–45 mm dvojnásobné a ≥ 50 mm trojnásobné poškození i kritické zásahy, oblast se u násobného zásahu hází jednou; mod. oblasti −2 při zásahu z linie 12:00, −1 u vícemotorového cíle i u obranné palby.
 - **Zatížení a dostup (kap. 12):** +1 FP k náklonu a skluzu (přetížený, zatížený s ≥ ½ nákladu pod křídly, těžce poškozený); nad dostupem podle zatížení poloviční výkon a dvojnásobný decel ze stoupání, zatáček a manévrů, o víc než 3 000 ft výš výkon 0.
+- **Změna výšky (6.1.3, 6.2):** MC podle počáteční polohy, OC podle konečné a jen ve směru polohy (kromě vodorovného a čistě svislého letu, kde je ± do ¼+).
+- **Sloty a protiběžné vrtule** se nastaví samy podle poznámek na kartě letadla; počet motorů se bere z karty.
+- **Aktualizace tabulek:** osobní verze při spuštění nahradí tabulky, které jste sami neupravili, novou verzí (stará se uloží do `G.tablesBackup`); vlastní úpravy zůstanou.

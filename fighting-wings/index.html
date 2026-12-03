@@ -316,7 +316,9 @@ window.addEventListener('resize',()=>{fitView();drawMap();});
 const cur=()=>G.units.find(u=>u.id==G.sel);
 function push(u){(u.hist=u.hist||[]).push(JSON.stringify({pos:u.pos,hdg:u.hdg,alt:u.alt,speed:u.speed,half:u.half,carry:u.carry,fpUsed:u.fpUsed,dec:u.dec,acc:u.acc,cyc:u.cyc,trail:u.trail}));if(u.hist.length>80)u.hist.shift();}
 function startPos(){const c=8+3*G.units.length,r=8,i=r-Math.floor(c/2);return[2*i,2*c];}
-function mkUnit(a,extra){const id=G.next++;return Object.assign({motors:adcMotors(a),log:[],id,num:id,name:a.name,nat:a.nat,type:a.type,adc:a.name,pos:startPos(),hdg:0,alt:10000,speed:5,half:0,carry:0,fpUsed:0,dec:0,acc:0,cyc:0,att:'LVL',bank:'LV',dir:'up',ap:1,inv:0,rudder:0,mcDone:0,bank:'LV',thr:'mil',side:'A',dmg:'ok',fuel:'',trail:[],ammo:{},pilot:'average',ps:'ok',flaps:'up',gear:'up',fixedGear:0,ground:0,glider:0,sfr:0,tangled:0,cutters:'none',boost:null,kills:0,missions:0,stall:'none',spinDir:0,spinTurns:0,ts:0,slots:0,load:'ok',exits:1,crewN:1,jam:0,bail:null,nx:'full',motors:1,radarAlt:0,lit:0,nExceed:0,init:0},extra||{});}
+/* 5.8: sloty a protiběžné vrtule podle poznámek na kartě */function hasSlots(a){const n=String((a&&a.notes)||'');return /\bslot(s|ted)?\b/i.test(n)&&!/\bno\s+slots?\b/i.test(n)?1:0;}
+function hasContra(a){return /contra-?\s*rotat|counter-?\s*rotat/i.test(String((a&&a.notes)||''))?1:0;}
+function mkUnit(a,extra){const id=G.next++;return Object.assign({log:[],id,num:id,name:a.name,nat:a.nat,type:a.type,adc:a.name,pos:startPos(),hdg:0,alt:10000,speed:5,half:0,carry:0,fpUsed:0,dec:0,acc:0,cyc:0,att:'LVL',bank:'LV',dir:'up',ap:1,inv:0,rudder:0,mcDone:0,thr:'mil',side:'A',dmg:'ok',fuel:'',trail:[],ammo:{},pilot:'average',ps:'ok',flaps:'up',gear:'up',fixedGear:0,ground:0,glider:0,sfr:0,tangled:0,cutters:'none',boost:null,kills:0,missions:0,stall:'none',spinDir:0,spinTurns:0,ts:0,load:'ok',exits:1,crewN:1,jam:0,bail:null,nx:'full',motors:adcMotors(a),slots:hasSlots(a),contra:hasContra(a),radarAlt:0,lit:0,nExceed:0,init:0},extra||{});}
 function addDec(u,k,v){u.parts=u.parts||{};u.parts[k]=+((u.parts[k]||0)+v).toFixed(2);u.dec=+Object.keys(u.parts).filter(x=>x[0]=='d').reduce((t,x)=>t+u.parts[x],0).toFixed(2);}
 function addAcc(u,k,v){u.parts=u.parts||{};u.parts[k]=+((u.parts[k]||0)+v).toFixed(2);u.acc=+Object.keys(u.parts).filter(x=>x[0]=='a').reduce((t,x)=>t+u.parts[x],0).toFixed(2);}
 const CR=[['pwrLoss','Ztráta stupně výkonu motoru (−0,5 max. rychlosti, nižší accel)'],['fireS','Malý požár'],['fireL','Velký požár'],['leak','Únik paliva / oleje / chladiva'],['spar','Zásah nosníku křídla (−1,0 max. střemhlav)'],['tail','Zásah ocasní konstrukce (−1,0 max. střemhlav)'],['drag','Roztržený potah (+1 decel za kolo)'],['ail','Zásah křidélek (+1 FP náklon/skluz, bez Snap Roll)'],['elev','Zásah výškovky (nejvýše TT)'],['heavyCtrl','Těžkopádné řízení (stupeň o jeden nižší)'],['ctrl','Řízení vyřazeno (neovladatelný)'],['gear','Zaseknutý podvozek / klapky'],['pilotWIA','Pilot raněn'],['thrLim','Plyn omezen na cestovní výkon']];
@@ -361,7 +363,7 @@ function defaults(u){const a=adcOf(u),bd=band(u.alt),sp0=(u.t0&&u.t0.speed!=null
 function rngIdx(a,sp){const lo=(a&&a.powRanges||['1.0','5.0','8.0','10.0']).map(r=>parseFloat(r));let i=0;lo.forEach((v,k)=>{if(sp>=v)i=k;});return i;}
 function startRec(u){u.parts={};u.dec=0;u.acc=0;u.cyc=0;u.t0={ap:u.ap,pos:u.pos.slice(),hdg:u.hdg,alt:u.alt,speed:u.speed,half:u.half,carry:u.carry};u.rec={bank0:u.bank||'LV',side:bSide(u.bank||'LV'),bankOk:bSide(u.bank||'LV')!=0,steep:0,lastDir:0,tiff:0,trans:0,mc:0,vfp:0,oc:0,hfp:0,turns:0,bank:0,snap:0,slip:0,fp:0};}
 function pickAdc(){return G.adcs.find(x=>x.name==G.lastAdc)||G.adcs[0];}
-function setUnitAdc(n){const u=cur(),a=G.adcs.find(x=>x.name==n);if(!u||!a)return;u.name=a.name;u.adc=a.name;u.motors=adcMotors(a);u.nat=a.nat;u.type=a.type;u.ammo={};u.crit=u.crit||{};G.lastAdc=a.name;log(`#${u.num}: typ letounu změněn na ${a.name}.`);render();}
+function setUnitAdc(n){const u=cur(),a=G.adcs.find(x=>x.name==n);if(!u||!a)return;u.name=a.name;u.adc=a.name;u.motors=adcMotors(a);u.slots=hasSlots(a);u.contra=hasContra(a);u.nat=a.nat;u.type=a.type;u.ammo={};u.crit=u.crit||{};G.lastAdc=a.name;log(`#${u.num}: typ letounu změněn na ${a.name}.`);render();}
 function addUnit(){const a=pickAdc()||{name:'Letoun',nat:'XX',type:'fighter'};const u=mkUnit(a);startRec(u);G.units.push(u);G.sel=u.id;log('Nový letoun '+a.name+' #'+u.id);render();}
 function mv(u,dh){push(u);const v=HV[(u.hdg+dh+12)%12];u.pos=[u.pos[0]+v[0],u.pos[1]+v[1]];(u.trail=u.trail||[]).push(u.pos);}
 const AP=[null,['Vodorovný',0,'LVL','up'],['Mírné stoupání',0,'MILD','up'],['Strmé stoupání',0,'STEEP','up'],['Svislé stoupání',0,'VERT','up'],['Převr. strmé stoupání',1,'STEEP','up'],['Převr. mírné stoupání',1,'MILD','up'],['Převr. vodorovný',1,'LVL','up'],['Převr. mírný sestup',1,'MILD','dn'],['Převr. strmý sestup',1,'STEEP','dn'],['Svislý sestup',0,'VERT','dn'],['Strmý sestup',0,'STEEP','dn'],['Mírný sestup',0,'MILD','dn']];
@@ -402,13 +404,13 @@ function act(k){const u=cur();if(!u)return;if(u.stall=='spin'&&k!='undo'){log('�
 function fvt(fp,col){const t=jparse('fvt');if(!t)return null;const r=t[Number(fp).toFixed(1)];return r?r[col]:null;}
 function rate(sp){const t=jparse('accdec');if(!t)return 0;const r=t.filter(x=>sp>=x.min).sort((a,b)=>b.min-a.min)[0]||t.sort((a,b)=>a.min-b.min)[0];return r?+r.val:0;}
 const FQ={'1/4':0,'1/3':1,'1/2':2,'2/3':3};
-function altInfo(u){const t=jparse('alt'),f=fpOf(u.speed,u.half).fp;if(!t||!t[u.att])return null;const r=t[u.att];
- const g=(q,up)=>{if(!q||q==='0')return 0;const v=fvt(f,FQ[q]);return v==null?null:(up?Math.ceil(v-1e-9):Math.floor(v+1e-9));};/* 6.1.3: MC „+“ nahoru; OC ve vodorovném „1/4+“ nahoru, jinak „–“ dolů */return{mc:g(r.mc,true),oc:g(r.oc,u.att=='LVL'),ocBoth:!!r.both,f};}
-function applyMC(){const u=cur(),i=altInfo(u);if(!i||i.mc==null)return;const d=(u.dir=='up'?1:-1);if(u.mcDone){log('MC už bylo v tomto kole použito.');return;}
+function altInfo(u,att){att=att||u.att;const t=jparse('alt'),f=fpOf(u.speed,u.half).fp;if(!t||!t[att])return null;const r=t[att];
+ const g=(q,up)=>{if(!q||q==='0')return 0;const v=fvt(f,FQ[q]);return v==null?null:(up?Math.ceil(v-1e-9):Math.floor(v+1e-9));};/* 6.1.3: MC „+“ nahoru; OC ve vodorovném „1/4+“ nahoru, jinak „–“ dolů */const pv_=u.att=='VERT'&&u.rec&&!u.rec.hfp&&(u.rec.vfp||0)!==0&&!(u.t0&&u.t0.ap!=u.ap);/* 6.2: čistě svislý let – žádná MC, OC ± do 1/4+ */return{mc:g(r.mc,true),oc:pv_?g('1/4',true):g(r.oc,att=='LVL'),ocBoth:!!r.both||pv_,pureV:pv_,f};}
+function applyMC(){const u=cur();if(!u)return;/* 6.1.3: MC podle POČÁTEČNÍ letové polohy */const a0=u.t0&&AP[u.t0.ap]?AP[u.t0.ap]:null,i=altInfo(u,a0?a0[2]:u.att);if(!i||i.mc==null)return;if(!i.mc){log('Z počáteční polohy nevzniká žádná MC.');return;}const d=((a0?a0[3]:u.dir)=='up'?1:-1);if(u.mcDone){log('MC už bylo v tomto kole použito.');return;}
  push(u);u.alt=Math.max(0,u.alt+d*i.mc*100);if(u.alt<=0)setTimeout(()=>{groundCheck(u);render();},0);u.mcDone=1;rc(u,'mc',d*i.mc*100);if(d>0)addDec(u,'dClimb',i.mc*rate(u.speed));else addAcc(u,'aDive',i.mc*rate(u.speed));
  log(`${u.name}: povinná změna výšky MC ${d>0?'+':'−'}${i.mc*100} ft`);render();}
 function applyOC(){const u=cur(),i=altInfo(u),v=+$('ocv').value||0;if(!i||i.oc==null)return;
- if(Math.abs(v)>i.oc){log('OC je nejvýše '+i.oc+' dílků (100 ft).');return;}
+ if(Math.abs(v)>i.oc){log('OC je nejvýše '+i.oc+' dílků (100 ft).');return;}if(v&&!i.ocBoth&&(v>0)!=(u.dir=='up')){log(`⚠ OC musí být ve směru konečné polohy (${u.dir=='up'?'nahoru':'dolů'}) – 6.1.3.`);return;}
  push(u);u.alt=Math.max(0,u.alt+v*100);if(u.alt<=0)setTimeout(()=>{groundCheck(u);render();},0);rc(u,'oc',v*100);if(v>0)addDec(u,'dClimb',v*rate(u.speed));else addAcc(u,'aDive',-v*rate(u.speed));
  log(`${u.name}: volitelná změna výšky OC ${v>0?'+':''}${v*100} ft`);render();}
 function turnVal(sp,lvl){const t=jparse('turn');if(!t)return null;const r=t[String(Math.floor(sp))]||t[Math.floor(sp)+'.0'];return r?r[lvl]:null;}
@@ -823,7 +825,7 @@ function bombImpact(i){const b=G.bombs[i];if(b.status!='fall')return;if(b.type==
  G.aaa.filter(x=>x.ship==null&&x.status!='dead').forEach(x=>tg.push({k:'a',o:x,pos:x.pos,d:hdist(x.pos,L)}));
  tg.forEach(t=>{const F=bombStrFactor(b,t.d);if(!F)return;const sec=!(primary&&F.pri);
   if(F.kill&&t.k=='a'){t.o.status='dead';log(`  ${t.o.name}: zcela zničeno (velká puma).`);return;}
-  const str=Math.ceil(total*(F.f||1));if(t.k=='a'){const def=+t.o.def||5,lh2=pct()+0,bs=lhBase().v+(sec?sm:0)+(+$('bbm2').value||0),h=colHits(str/def,bs);log(`  ${t.o.name}: síla ${str} / obrana ${def}${sec?' (vedlejší, +'+sm+')':''}, LH ${bs} → ${h} zásahů`);if(h>=2)t.o.status='dead';else if(h>=1){t.o.status='sup';t.o.sup=D(5);}}
+  const str=Math.ceil(total*(F.f||1));if(t.k=='a'){const def=+t.o.def||5,bs=lhBase().v+(sec?sm:0)+(+$('bbm2').value||0),h=colHits(str/def,bs);log(`  ${t.o.name}: síla ${str} / obrana ${def}${sec?' (vedlejší, +'+sm+')':''}, LH ${bs} → ${h} zásahů`);if(h>=2)t.o.status='dead';else if(h>=1){t.o.status='sup';t.o.sup=D(5);}}
   else{const sh=t.o,hn=hitNo(sh),r0=D(10),r=r0+(b.type=='skip'?(primary?-3:1):0);if(F.kill&&sh.cap<=100){shipDamage(sh,sh.cap,'bomb',false,'any');return;}if(r>hn){log(`  ${sh.name}: hod ${r} > č. přímého zásahu ${hn} – minuto (těsné minutí vyhodnoťte ručně).`);return;}const half=Math.floor(str/2),n=Math.ceil((str-half)/50);let sum=0;for(let k=0;k<Math.min(n,200);k++)sum+=D(10);log(`  ${sh.name}: PŘÍMÝ ZÁSAH ${half}+${n}×D10 = ${half+sum}`);shipDamage(sh,half+sum,'bomb',$('bbpen')&&$('bbpen').checked,'top');}});
  {const tb=(typeof L!='undefined'&&L)?terrMod(L,'bomb'):0;if(tb)log(`  Terén v místě dopadu: ${(TERR.find(x=>x[0]==terrAt(L).t)||[])[1]} → modifikátor LH bomb +${tb}.`);}
  log('  Pumy proti letadlům na zemi a pozemním jednotkám mimo AAA vyhodnoťte ručně (kritický zásah za každé 2 zásahy pum ≥ 100 lb, za 3 u menších).');render();}
@@ -928,7 +930,7 @@ function tiffAct(){const u=cur();if(!u)return;const i=tiffInfo(u);if(!i.ok){log(
 // ---------- scénář: načtení a export ----------
 const PITCH={LVL:1,SHC:2,STC:3,VC:4,ISTC:5,ISHC:6,INV:7,ILVL:7,ISHD:8,ISTD:9,VD:10,STD:11,SHD:12,IVC:4,IVD:10};
 function hexToLat(id){id=+id;const r=Math.floor(id/100),c=id%100,q=c-(r-(r&1))/2;return[2*q,2*r];}
-function facingIdx(f,fromHex){if(typeof f=='number')return((f%12)+12)%12;const k=HN.indexOf(String(f).toUpperCase());if(k<0)return 0;return true?(k-3+12)%12:k;}
+function facingIdx(f,fromHex){if(typeof f=='number')return((f%12)+12)%12;const k=HN.indexOf(String(f).toUpperCase());if(k<0)return 0;return (k-3+12)%12;}
 function parseScenario(txt){txt=String(txt||'').trim();const out={units:[],ships:[],aaa:[],ground:[],marks:[],clouds:[],warn:[]};
  let isJ=false;if(txt[0]=='{'||txt[0]=='['){try{JSON.parse(txt);isJ=true;}catch(e){isJ=false;}}
  if(isJ){const j=JSON.parse(txt),L=Array.isArray(j)?j:(j.units||[]);if(!Array.isArray(j)){out.turn=j.turn;out.night=j.night;out.name=j.name;const P=x=>{if(x.hex!=null)out.hexed=true;return x.hex!=null?hexToLat(x.hex):(x.pos||[10,14]);},H=x=>x.facing!=null?facingIdx(x.facing,x.hex!=null):(x.hdg||0);
@@ -1170,7 +1172,7 @@ function opEngage(){const O=G.op,a=O.forms.find(f=>f.id==+$('oea').value),d=O.fo
  const kk=+$('oek').value==6?6:3,dist=kk+D(5),rel=(+$('oer').value||0)*100,base=[8,24],hd=0;
  // obránci: řada vedle sebe kolmo ke směru (HV[3]/HV[9] = bok), vedoucí uprostřed
  const side=HV[3],place=(list,origin,heading,back)=>list.forEach((u,i)=>{const k=Math.ceil(i/2)*(i%2?1:-1),v=HV[(heading+6)%12];let q=[origin[0]+side[0]*k,origin[1]+side[1]*k];for(let t=0;t<(back?Math.abs(k):0);t++)q=[q[0]+v[0],q[1]+v[1]];u.pos=q;u.hdg=heading;});
- place(du,base,hd,true);du.forEach(u=>{u.alt=d.alt;u.speed=d.speed||u.speed||4;u.bank='LV';u.side=d.side;u.dmg=u.dmg;startRec(u);});
+ place(du,base,hd,true);du.forEach(u=>{u.alt=d.alt;u.speed=d.speed||u.speed||4;u.bank='LV';u.side=d.side;startRec(u);});
  // vedoucí útočníků na linii 6:00 prvního obráncova letadla v dané vodorovné vzdálenosti (hexů)
  const tgt=du[0],back=HV[(tgt.hdg+6)%12];let lp=tgt.pos.slice();for(let k=0;k<Math.min(60,dist);k++)lp=[lp[0]+back[0],lp[1]+back[1]];
  place(au,lp,tgt.hdg,true);au.forEach((u,i)=>{u.alt=a.alt+(i==0?0:0);u.speed=a.speed||u.speed||4;u.bank='LV';u.side=a.side;startRec(u);});au.forEach(u=>u.alt=Math.max(100,d.alt+rel));
@@ -1216,7 +1218,7 @@ function drawTmg(){const m=$('map'),T=G.op.tmg;m.setAttribute('viewBox',`${view.
 function tmgDef(){const O=G.op;return O.forms.find(f=>f.id==O.tmg.defId);}
 function tmgSel(){const T=G.op.tmg;return T.att.find(t=>t.id==T.selT);}
 function relAlt(){const a=D(10)/2,b=D(10)/2,d=Math.abs(a-b);log(`Relativní výška (14.1): ${a} a ${b} → rozdíl ${d} tis. ft (druhá strana je ${b>a?'nad':'pod'} základní výškou).`);return {a,b,d};}
-function tmgFirst(){const ma=+$('tfa').value||0,mb=+$('tfb').value||0;let a,b;do{a=pct()+ma;b=pct()+mb;}while(a==b&&false);const ra=pct(),rb=pct();const A=ra+ma,B=rb+mb;if(A==B){const x=D(10),y=D(10);log(`První spatření: shoda ${A} – rozhodčí D10 ${x} / ${y}${x==y?' (opakujte)':' → útočníkem je '+(x>y?'strana A':'strana B')}; útočník je spatřen, přeskočte na reakci obránce.`);}else log(`První spatření: strana A ${ra}+${ma}=${A}, strana B ${rb}+${mb}=${B} → útočník na TMG je ${A>B?'strana A':'strana B'}.`);}
+function tmgFirst(){const ma=+$('tfa').value||0,mb=+$('tfb').value||0;const ra=pct(),rb=pct();const A=ra+ma,B=rb+mb;if(A==B){const x=D(10),y=D(10);log(`První spatření: shoda ${A} – rozhodčí D10 ${x} / ${y}${x==y?' (opakujte)':' → útočníkem je '+(x>y?'strana A':'strana B')}; útočník je spatřen, přeskočte na reakci obránce.`);}else log(`První spatření: strana A ${ra}+${ma}=${A}, strana B ${rb}+${mb}=${B} → útočník na TMG je ${A>B?'strana A':'strana B'}.`);}
 function tmgAdd(){const O=G.op,T=O.tmg,f=O.forms.find(x=>x.id==+$('tat').value);if(!f)return;const ring=$('tar').value,sec=+$('tas').value||12;T.att.push({id:G.next++,name:f.name,formId:f.id,ring,sector:sec,alt:f.alt,speed:f.speed||0,spotted:false,mv:0,cont:0});T.selT=T.att[T.att.length-1].id;if(!T.defId){const d=O.forms.find(x=>x.id!=f.id);T.defId=d?d.id:null;}log(`${f.name} umístěn na TMG: pole ${ring}, sektor ${sec}.`);render();}
 function hexRoll(v){const str=String(v==null?'':v).replace(/\s/g,'');let tot=0;str.split('+').forEach(p=>{const m=/^(\d{0,2})D(\d{1,3})$/i.exec(p);if(m){const n=Math.min(10,+m[1]||1);for(let i=0;i<n;i++)tot+=D(+m[2]||10);}else tot+=+p||0;});return tot;}
 function tmgPreset(k){const T=G.op.tmg;if(k=='day'){T.thr={X:'30',A:'50',B:'70',C:'80',D:'90'};T.ringHex={X:'3+D5',A:'6+D5',B:'10+D5',C:'15+D10',D:'20+D10+D10'};}else{T.thr={X:'50',A:'70',B:'90',C:'120',D:'150'};T.ringHex={X:'0+D5',A:'3+D5',B:'6+D5',C:'10+D10',D:'15+D10'};log('Noc: prahy 120 a 150 platí jen při osvětlení cíle (32.2).');}log('Předvolba TMG: '+(k=='day'?'den':'noc')+' (prahy spatření a vzdálenosti při zahájení boje).');render();}
@@ -1313,7 +1315,7 @@ function crit(){const c=jparse('crit');if(!c||!c.area){$('cr2').textContent='Chy
  if(t&&t.length){const re=D(10)+(+$('cm2').value||0),ef=look(t,re);out+=' → účinek (hod '+re+'): '+ef.text;const u=cur();if(u&&ef.act){applyAct(u,ef.act);out+=' [aplikováno na #'+u.num+']';}}
  $('cr2').textContent=out;log('Kritický zásah: '+out);}
 function roll(n,v){$('rv').textContent=v;log(n+': '+v);}
-function jparse(k){try{return JSON.parse(G.tables[k]);}catch(e){return null;}}
+const _JP={};function jparse(k){/* mezipaměť: znovu parsuje jen při změně textu tabulky */const src=G.tables[k],c=_JP[k];if(c&&c.s===src)return c.v;let v=null;try{v=JSON.parse(src);}catch(e){}_JP[k]={s:src,v};return v;}
 function combat(){const base=jparse('baseLH'),odds=jparse('odds');const r=pct();let out='Hod '+r+'. ';
  if(!base||!odds){$('cr').textContent=out+'Chybí tabulky (karta Tabulky).';log(out);return;}
  const lh=(base[String(r).padStart(2,'0')]??base[r])+(+$('mod').value||0);
@@ -1624,7 +1626,7 @@ const UNIT_SELECTS=['fas','bbu','tdu','tku','szu','rku','tta'],NO_KEEP=['acc','d
 function qaSync(){const t=!G.view||G.view=='tac',q=$('qa'),w=$('mapw');if(q)q.style.display=t?'':'none';if(w)w.classList.toggle('hasqa',t);}
 let _lastTab=null;const LASTTAB={};
 function uhud(){const h=$('uhud');if(!h)return;const u=cur();if(!u||(G.view&&G.view!='tac')){h.hidden=true;return;}const a=G.adcs.find(x=>x.name==u.adc);h.hidden=false;h.innerHTML=`<b>${esc(u.name)} #${esc(u.num)}</b><br><span class="mut">výška</span> ${esc(u.alt)} ft · <span class="mut">rychl.</span> ${esc(u.speed)} · <span class="mut">kurz</span> ${HB(u.hdg)}<br><span class="mut">FP</span> ${u.fpUsed} použito`;}
-function render(){$('turn').textContent='Kolo '+G.turn;if(!TABS[G.tab])G.tab='letoun';
+var _dirty=true;function render(){_dirty=true;$('turn').textContent='Kolo '+G.turn;if(!TABS[G.tab])G.tab='letoun';
  const ag=TABGRP.find(g=>g[1].includes(G.tab))||TABGRP[1];
  $('tabs').innerHTML=`<div class="gtabs">`+TABGRP.map(g=>`<button class="${g==ag?'on':''}" onclick="G.tab='${g[1].includes(LASTTAB[g[0]])?LASTTAB[g[0]]:g[1][0]}';render()">${g[0]}</button>`).join('')+`</div>`+(ag[1].length>1?`<div class="stabs">`+ag[1].map(k=>`<button class="${G.tab==k?'on':''}" onclick="G.tab='${k}';render()">${TABS[k][0]}</button>`).join('')+'</div>':`<div class="stabs"><button class="on">${TABS[ag[1][0]][0]}</button></div>`);
  LASTTAB[ag[0]]=G.tab;
@@ -1659,7 +1661,7 @@ try{const s=localStorage.getItem('fw');if(s)G=Object.assign(G,JSON.parse(s));}ca
 try{migrate();}catch(e){}
 if(!G.adcs.length)G.adcs.push(sample());
 if(G.adcs.length>1&&G.adcs[0].name.startsWith('Prázdné'))G.adcs.shift();
-let _saveWarn=false;function autosave(){try{localStorage.setItem('fw',JSON.stringify(G));}catch(e){if(!_saveWarn){_saveWarn=true;log('⚠ Automatické ukládání v prohlížeči selhalo – použijte tlačítko Uložit.');}}}
-setInterval(autosave,3000);window.addEventListener('beforeunload',autosave);
+let _saveWarn=false,_lastSave='';function autosave(force){try{if(!force&&!_dirty)return;_dirty=false;const j=JSON.stringify(G);if(!force&&j===_lastSave)return;localStorage.setItem('fw',j);_lastSave=j;}catch(e){if(!_saveWarn){_saveWarn=true;log('⚠ Automatické ukládání v prohlížeči selhalo – použijte tlačítko Uložit.');}}}
+setInterval(autosave,3000);window.addEventListener('beforeunload',()=>autosave(true));
 fitView();if(G.view&&G.view!='tac')opSetView(G.view);else render();
 </script></body></html>
