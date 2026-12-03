@@ -64,13 +64,15 @@ Jak program na iPadu spustit:
 V přehledu vybraného letounu (vlevo nahoře na mapě) jsou dva grafické ukazatele: **náklon** při pohledu zezadu (LV, RB, IR, IV, IL, LB – kýlovka dole znamená let na zádech) a **letová poloha** při pohledu z boku (1–12, natočení jako na kruhu FATT, příď vpravo = vodorovný let). Při pádu nebo vývrtce se zobrazí červené upozornění. U každého žetonu na mapě jsou i malé ikonky: vlevo nahoře letová poloha (pohled z boku), vpravo nahoře náklon (pohled zezadu). Červený okraj = převrácená poloha (5–9) nebo let na zádech (IR, IV, IL), tmavě červené pozadí = pád nebo vývrtka.
 
 ## Přístroje (karta Letoun)
-Rozbalovací karta **Přístroje** nahoře v kartě Letoun ukazuje graficky:
-- **Rychlost** – stupnice s počáteční rychlostí (bílá šipka), upraveným minimem (červená zóna = pád), minimy stupňů TT, HT, BT, ET (zelená = dostupný) a max. dosažitelnou rychlostí.
-- **Letové body** – políčko za každý celý FP (oranžová = vynaložený, červená = překročeno, čárkovaně přenášená ½ FP), HFP a VFP.
-- **Accel / decel** – čistý výsledek s dělením po 5 bodech (= 0,5 rychlosti), výsledná rychlost a přenos.
-- **Poškození** – zásahy vůči oběma faktorům poškození a štítky kritických účinků.
-- **Výška a pásma** – svislá stupnice 8 pásem, výška letounu a dostup podle zatížení.
-- **Kurz** – růžice 12 směrů, aktuální kurz a změna kurzu v tomto kole.
+Rozbalovací karta **Přístroje** nahoře v kartě Letoun je přístrojová deska s osmi kulatými budíky:
+- **Rychloměr** – ručička = počáteční rychlost kola (světle modrá stínová = rychlost nyní); červený oblouk = pod upraveným minimem (pád), zelený = použitelné rychlosti, oranžový = nad max. dosažitelnou rychlostí; tečky na okraji = minima stupňů TT, HT, BT, ET (zelená = dostupný).
+- **Umělý horizont** – náklon (LV, RB, LB, IR, IV, IL; pohled zezadu) a sklon podle letové polohy 1–12 (vodorovný 0°, mírný 30°, strmý 60°, svislý 90°); pod ním slovní popis, vývrtka a pád červeně.
+- **Výškoměr** – oblouk 8 pásem (aktuální modře), červená ryska dostupu podle zatížení, digitální výška a změna výšky v tomto kole.
+- **Kurz** – otočná růžice, nahoře směr letu; modrý oblouk = otočení v tomto kole od počátečního kurzu.
+- **Letové body** – prstenec s dílkem za každý celý FP (oranžová = vynaložený, červená = překročeno, čárkovaný kruh = přenášená ½ FP), uprostřed zbývající FP; pod ním HFP a VFP.
+- **Stupeň zatáčky** – výseče EZ, TT, HT, BT, ET s minimy (barevná = při počáteční rychlosti dostupný, šedá = nedostupný); ručička = nejvyšší stupeň použitý v kole.
+- **Accel / decel** – nula nahoře, dílek = 5 bodů = 0,5 rychlosti; uprostřed čistý výsledek, dole výsledná rychlost a přenos.
+- **Poškození** – zásahy vůči oběma faktorům poškození (oranžová = těžké poškození, červená = zničení) a štítky kritických účinků.
 
 ## Výuka
 Tlačítko **🎓 Výuka** v horní liště otevře seznam 13 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch, 8. přístroje a ukazatele, 9. skluzy, smyky a akrobacie, 10. sezení na ocase a čelní útoky, 11. obranná palba, 12. kvalita posádky a zatížení, 13. formace. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
@@ -111,7 +113,7 @@ Pod seznamem lekcí (🎓 Výuka) je karta **🎯 Cvičné scénáře** – 11 v
 - **▶ Průvodce kolem** (nahoře na mapě): hodí iniciativu, vede letouny ve správném pořadí (tlačítko *Hotovo ▸* uzavře pohyb a vybere další), pak fáze boje a konec kola.
 - **Plánovač pohybu:** žluté body před vybraným letounem ukazují, kam doletí rovně; klepnutím na bod letoun přeletí.
 - **Formace:** zaškrtněte „členové automaticky opakují pohyb velitele“ – po pohybu velitele se posunou i ostatní (při zatáčkách zkontrolujte rozestavení).
-- **Počítač hraje za stranu A/B** (Boj → Souboj): pohyb, střelba pevnými i obrannými zbraněmi. Jednoduchá taktika.
+- **Počítač hraje za stranu A/B** (Boj → Souboj): pohyb, střelba pevnými i obrannými zbraněmi. Jednoduchá taktika. Výšku mění jako hráč – přechodem letové polohy (nejnižší stupeň, který tabulka FATT a rychlost dovolí; decel z přechodu) a pak VFP v mezích 6.2 (mírná poloha ≤ ¼ FP, strmá ≤ ½ FP a alespoň 1 VFP); po dosažení výšky se vrátí do vodorovného letu. Stoupá jen s rezervou rychlosti nad minimem (strmě jen s větší rezervou), při úhybu klesá.
 - **Scénář:** řádky `délka = 20` a `výstup = B Z 5 loaded` (strana, okraj S/V/J/Z, VP, volitelně stav zatížení). Tlačítka *Opustil mapu* v kartě Letoun přičtou body; po posledním kole program vyhlásí výsledek.
 - **Skrytý pohyb** (Prostředí → Oblačnost): nepřátelské letouny v oblaku nebo v noci mimo dohled se ukáží jen jako „?“.
 - **Tisk záznamu letu** a **přehrání hry** po kolech (Stůl → Záznam letu); **soupiska pilotů** (Stůl → Posádka a spatření) přežije novou hru.
