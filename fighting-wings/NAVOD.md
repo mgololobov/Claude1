@@ -89,3 +89,7 @@ Jak program na iPadu spustit:
 - **Scénář:** řádky `délka = 20` a `výstup = B Z 5 loaded` (strana, okraj S/V/J/Z, VP, volitelně stav zatížení). Tlačítka *Opustil mapu* v kartě Letoun přičtou body; po posledním kole program vyhlásí výsledek.
 - **Skrytý pohyb** (Prostředí → Oblačnost): nepřátelské letouny v oblaku nebo v noci mimo dohled se ukáží jen jako „?“.
 - **Tisk záznamu letu** a **přehrání hry** po kolech (Stůl → Záznam letu); **soupiska pilotů** (Stůl → Posádka a spatření) přežije novou hru.
+
+
+## Poznámky ke kartám (česky)
+V záložce **Letoun** je karta „Poznámky ke kartě“ s českým překladem poznámek z karty letounu; zaškrtnutím „originál (EN)“ zobrazíte anglický text z knihy. Totéž platí pro karty lodí. V záložce **Letadla** lze oba texty upravovat (český i originál). Automatiky (výseče obranných zbraní, zaměřovače) čtou vždy originální anglický text, proto jej neměňte, pokud nechcete změnit chování výpočtů.
