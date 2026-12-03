@@ -75,6 +75,14 @@ Rozbalovací karta **Přístroje** nahoře v kartě Letoun ukazuje graficky:
 ## Výuka
 Tlačítko **🎓 Výuka** v horní liště otevře seznam 13 interaktivních lekcí podle pravidel: 1. základy (mapa, výška, FP, vzdálenosti, stohy), 2. průběh kola, 3. náklon a zatáčky, 4. výška a přechody, 5. rychlost (accel/decel), 6. pád, vývrtka a přetížení, 7. palba vzduch‑vzduch, 8. přístroje a ukazatele, 9. skluzy, smyky a akrobacie, 10. sezení na ocase a čelní útoky, 11. obranná palba, 12. kvalita posádky a zatížení, 13. formace. Každá lekce načte cvičný scénář (rozehranou hru si předtím uložte), zvýrazní příslušnou část obrazovky a dává úkoly – splníte je sami, nebo stiskněte „Ukaž mi“. Dokončené lekce jsou označeny ✔.
 
+### 📝 Testy vědomostí
+V 🎓 Výuka je pod lekcemi karta **📝 Testy vědomostí**:
+- **Test k jednotlivým tématům** (13 témat podle lekcí) – otázky z pravidel; po každé odpovědi se ukáže, zda byla správná, krátké vysvětlení a číslo pravidla. Na konci lekce je tlačítko **📝 Test k lekci**.
+- **Smíšený test** – 10 náhodných otázek ze všech témat.
+- **Procvičit výpočty** – příklady, které se pokaždé vygenerují znovu a počítají se stejnými funkcemi jako ve hře: změna rychlosti a přenos (4.3), celková vzdálenost (3.1.2), FP a přenos polovičního FP (3.5), sloupec poměru sil (9.4), nadbytečná palebná síla (9.4), počet kritických zásahů (11.2), OC (6.1.3), pád/vývrtka (4.5), srážka (3.3), přetížení konstrukce (5.6).
+- **Opakovat chyby** – otázky, na které jste odpověděli špatně; po správné odpovědi ze seznamu zmizí.
+Program si pamatuje nejlepší výsledek každého testu (v tomto prohlížeči).
+
 ### Cvičné scénáře
 Pod seznamem lekcí (🎓 Výuka) je karta **🎯 Cvičné scénáře** – 11 vymyšlených scénářů (nejsou z knihy) z letadel ve vašich kartách: Cvičný let mezi značkami, Nepřítel na ocase, Čelní střetnutí dvojic, Výškový souboj, Stuky nad frontou, Útok na bombardéry He 111, Šturmovik nad tankovou kolonou, Nad Kanálem 1940, Souboj dvou stíhačů, Útok na loď s AAA a Noční setkání. U každého je uvedeno, po které lekci se hodí. Po načtení se zadání a podmínky vítězství vypíšou do deníku; body za únik bombardérů přes okraj mapy program připíše sám. Scénáře jsou i v kartě Scénář.
 
