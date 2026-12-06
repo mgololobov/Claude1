@@ -1,0 +1,7 @@
+# Vymyšlený noční scénář: dva letouny za částečného měsíce
+noc = částečný
+[A]
+La-5F = 3226 E, 5.0, 5.5, LV, +0, LVL ; pilot=average
+[B]
+Bf 109E-7 = 3233 W, 5.5, 5.5, LV, +0, LVL ; pilot=veteran
+kolo = 1

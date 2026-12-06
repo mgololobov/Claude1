@@ -1,0 +1,7 @@
+# Vymyšlený cvičný scénář: čelní přiblížení dvou stíhačů
+# Hexy: řádek+sloupec (např. 3230). Výška v tisících stop.
+[A]
+La-5F = 3226 E, 3.0, 6.0, LV, +0, LVL ; pilot=veteran
+[B]
+Bf 109E-7 = 3236 W, 3.5, 6.5, LV, +0, LVL ; pilot=average
+kolo = 1
