@@ -154,15 +154,19 @@ V záložce **Letoun** je karta „Poznámky ke kartě“ s českým překladem 
 - **Aktualizace tabulek:** osobní verze při spuštění nahradí tabulky, které jste sami neupravili, novou verzí (stará se uloží do `G.tablesBackup`); vlastní úpravy zůstanou.
 
 ## Známá omezení (stav po kontrole z 12/2026)
-Co program zatím **nehlídá** nebo řeší jen zjednodušeně – tyto věci kontrolujte sami podle pravidel:
-- **Kódy FATT v kole s přechodem:** program kontroluje počet kroků přechodu podle tabulky FATT, ale kódy FATT v kole s přechodem letové polohy nevyhodnocuje.
-- **Výkrut o 180° přes hranu hexu:** vertikální výkrut o 180° s přechodem přes hranu hexu není zpracován.
-- **Stall roll jako vertikální výkrut:** klonění v pádu se nepočítá jako vertikální výkrut.
-- **Ohlášení manévru a zrušená zatáčka:** program nesleduje, zda byl manévr předem ohlášen, ani zatáčky, které hráč začal a nedokončil.
-- **Decel ze zatáčky:** přičítá se při dokončení zatáčky, ne už při jejím začátku. Pokud zatáčku nedokončíte, decel se nepřičte.
-- **Olej na kabině:** zásah olejem na kabinu se nesleduje (poznačte si ho ručně).
-- **Směr skluzu:** směr skluzu není ověřen podle diagramu 5.4; při pochybnosti zkontrolujte diagram v pravidlech.
-- **Vzdálenost při výšce 500 ft (`vdist`):** pravidlo pro výškový rozdíl kolem 500 ft je nejednoznačné a program ho řeší jedním výkladem; u hraničních případů ověřte v pravidlech.
+**Doprogramováno podle pravidel:**
+- **Opuštěná zatáčka (5.2):** v řádku zatáčky je volba „opustit“ + tlačítko ✖. Decel za opuštěnou zatáčku (jeden krok 30° zvoleného stupně) se přesto započítá, stupeň ET se považuje za zahájený (zákaz střelby), za kolo lze opustit jen jednu zatáčku a jen z zatáčkového náklonu.
+- **Klonění v pádu ve svislém letu (4.6.1):** každý krok klonění v pádu je zároveň vertikálním výkrutem o 90° – orientace se změní podle směru klonění (ve stoupání opačně, v sestupu stejně).
+- **Olej na krytu kabiny (11.2):** při kritickém zásahu motoru „únik oleje“ program hodí D10 (lichá = olej na krytu při motoru v přídi – zeptá se, zda je motor v přídi; sudá = doutnající olej). Olej na krytu brání sezení na ocase, dává −2 k iniciativě a +10 k hodu na nehodu při přistání; v záznamu je upozornění na vyřazené zaměřovače a slepou přední výseč v noci.
+
+**Zatím nehlídáno nebo zjednodušeno** (kontrolujte sami podle pravidel):
+- **Kódy FATT:** tabulky FATT jsou v pravidlech jen kruhový diagram a v datech programu jsou pouze počty kroků přechodu, ne kódy (V/H, rozsahy, RV, NG); proto se kódy FATT v kole s přechodem nevyhodnocují. Doplnit je lze až po přepsání obou FATT do datové tabulky.
+- **Výkrut o 180° přes hranu hexu (5.3):** program neposouvá letoun při změně orientace z hrany hexu, proto možnost zůstat na hraně nelze použít; polohu upravte ručně na mapě.
+- **Ohlášení manévru:** každá akce v programu je zároveň ohlášením; samostatné ohlášení před manévrem se nesleduje (výjimka: Hammerhead a Snap Roll).
+- **Decel zatáčky:** přičítá se při dokončení (nebo opuštění) zatáčky, celkem stejně jako při zahájení; u nedokončené a neopuštěné zatáčky se nepřičte.
+- **Zaměřovače a slepá přední výseč v noci při oleji na kabině:** program nehlídá, jen upozorní.
+- **Směr skluzu:** není ověřen podle diagramu 5.4; při pochybnosti zkontrolujte diagram v pravidlech.
+- **Vzdálenost při výšce 500 ft (`vdist`):** pravidlo je nejednoznačné a program ho řeší jedním výkladem; u hraničních případů ověřte v pravidlech.
 - **Počítač (AI):**
   - mění výšku jen z vodorovné, mírné a strmé polohy (ze svislé či převrácené se nejdřív vrací do vodorovné);
   - mezní rychlost, nad kterou začíná stoupat, je volba programu, v pravidlech není;
