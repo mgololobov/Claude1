@@ -71,6 +71,14 @@ V přehledu vybraného letounu (vlevo nahoře na mapě) jsou dva grafické ukaza
 - **Úvodní obrazovka** bez vybrané jednotky nabízí tlačítka pro rychlý start.
 - Barevné téma, zaoblené karty a přechodová tlačítka jsou jen vzhled – pravidla ani výpočty se nezměnily.
 
+## Umístění letounu na mapu
+
+Tlačítko **+ Letoun na stůl** otevře dialog: letoun z knihovny, **hex** (řádek+sloupec jako ve scénáři, např. 3230, nebo souřadnice a/b), **směr**, **výška** v ft, rychlost a strana. Enter potvrdí, Esc zruší. Číslo hexu aktuálního letounu ukazuje stavový pruh pod kurzem (na hraně hexu „hrana hexu“).
+
+## Čísla hexů na mapě
+
+Tlačítko **#** v ovládání mapy (pod domečkem ⌂) zapne a vypne čísla hexů. Číslo je řádek+sloupec ve stejném zápisu jako ve scénáři a v dialogu pro umístění letounu (např. 1505). Čísla se kreslí jen při dostatečném přiblížení a jen pro viditelnou část mapy; volba se pamatuje v prohlížeči.
+
 ## Přístroje (karta Letoun)
 Rozbalovací karta **Přístroje** nahoře v kartě Letoun je přístrojová deska s osmi kulatými budíky:
 - **Rychloměr** – ručička = počáteční rychlost kola (světle modrá stínová = rychlost nyní); červený oblouk = pod upraveným minimem (pád), zelený = použitelné rychlosti, oranžový = nad max. dosažitelnou rychlostí; tečky na okraji = minima stupňů TT, HT, BT, ET (zelená = dostupný).
