@@ -63,6 +63,14 @@ Jak program na iPadu spustit:
 ## Ukazatel náklonu a letové polohy
 V přehledu vybraného letounu (vlevo nahoře na mapě) jsou dva grafické ukazatele: **náklon** při pohledu zezadu (LV, RB, IR, IV, IL, LB – kýlovka dole znamená let na zádech) a **letová poloha** při pohledu z boku (1–12, natočení jako na kruhu FATT, příď vpravo = vodorovný let). Při pádu nebo vývrtce se zobrazí červené upozornění. U každého žetonu na mapě jsou i malé ikonky: vlevo nahoře letová poloha (pohled z boku), vpravo nahoře náklon (pohled zezadu). Červený okraj = převrácená poloha (5–9) nebo let na zádech (IR, IV, IL), tmavě červené pozadí = pád nebo vývrtka.
 
+## Vzhled a ovládání (nové prostředí)
+
+- **Záložky s ikonami** (Mise, Stůl, Boj, Moře, Prostředí, Data) a pod nimi podzáložky; na mobilu se dají posouvat do stran.
+- **Stavový pruh letounu** nahoře na kartě Letoun: výška, rychlost (červeně pod minimem), kurz, zbývající FP, náklon a letová poloha, plus štítky (pád, vývrtka, poškození, stav pilota).
+- **Údaje a nastavení letounu** jsou ve sbalitelné kartě (ve výchozím stavu zavřené); rozbalení se pamatuje.
+- **Úvodní obrazovka** bez vybrané jednotky nabízí tlačítka pro rychlý start.
+- Barevné téma, zaoblené karty a přechodová tlačítka jsou jen vzhled – pravidla ani výpočty se nezměnily.
+
 ## Přístroje (karta Letoun)
 Rozbalovací karta **Přístroje** nahoře v kartě Letoun je přístrojová deska s osmi kulatými budíky:
 - **Rychloměr** – ručička = počáteční rychlost kola (světle modrá stínová = rychlost nyní); červený oblouk = pod upraveným minimem (pád), zelený = použitelné rychlosti, oranžový = nad max. dosažitelnou rychlostí; tečky na okraji = minima stupňů TT, HT, BT, ET (zelená = dostupný).
