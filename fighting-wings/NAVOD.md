@@ -157,15 +157,14 @@ V záložce **Letoun** je karta „Poznámky ke kartě“ s českým překladem 
 **Doprogramováno podle pravidel:**
 - **Opuštěná zatáčka (5.2):** v řádku zatáčky je volba „opustit“ + tlačítko ✖. Decel za opuštěnou zatáčku (jeden krok 30° zvoleného stupně) se přesto započítá, stupeň ET se považuje za zahájený (zákaz střelby), za kolo lze opustit jen jednu zatáčku a jen z zatáčkového náklonu.
 - **Klonění v pádu ve svislém letu (4.6.1):** každý krok klonění v pádu je zároveň vertikálním výkrutem o 90° – orientace se změní podle směru klonění (ve stoupání opačně, v sestupu stejně).
-- **Olej na krytu kabiny (11.2):** při kritickém zásahu motoru „únik oleje“ program hodí D10 (lichá = olej na krytu při motoru v přídi – zeptá se, zda je motor v přídi; sudá = doutnající olej). Olej na krytu brání sezení na ocase, dává −2 k iniciativě a +10 k hodu na nehodu při přistání; v záznamu je upozornění na vyřazené zaměřovače a slepou přední výseč v noci.
+- **Olej na krytu kabiny (11.2):** při kritickém zásahu motoru „únik oleje“ program hodí D10 (lichá = olej na krytu při motoru v přídi – zeptá se, zda je motor v přídi; sudá = doutnající olej). Olej na krytu brání sezení na ocase, dává −2 k iniciativě a +10 k hodu na nehodu při přistání; k hodu na zásah se přičte +40 za vyřazený zaměřovač a v noci (při zapnutém nočním režimu) nelze střílet do přední výseče 11–1, která je mrtvý úhel.
 
 **Zatím nehlídáno nebo zjednodušeno** (kontrolujte sami podle pravidel):
 - **Kódy FATT:** tabulky FATT jsou v pravidlech jen kruhový diagram a v datech programu jsou pouze počty kroků přechodu, ne kódy (V/H, rozsahy, RV, NG); proto se kódy FATT v kole s přechodem nevyhodnocují. Doplnit je lze až po přepsání obou FATT do datové tabulky.
 - **Výkrut o 180° přes hranu hexu (5.3):** program neposouvá letoun při změně orientace z hrany hexu, proto možnost zůstat na hraně nelze použít; polohu upravte ručně na mapě.
 - **Ohlášení manévru:** každá akce v programu je zároveň ohlášením; samostatné ohlášení před manévrem se nesleduje (výjimka: Hammerhead a Snap Roll).
 - **Decel zatáčky:** přičítá se při dokončení (nebo opuštění) zatáčky, celkem stejně jako při zahájení; u nedokončené a neopuštěné zatáčky se nepřičte.
-- **Zaměřovače a slepá přední výseč v noci při oleji na kabině:** program nehlídá, jen upozorní.
-- **Směr skluzu:** není ověřen podle diagramu 5.4; při pochybnosti zkontrolujte diagram v pravidlech.
+- **Směr skluzu:** odpovídá textu 5.4 (skluz ve směru náklonu, v LV na obě strany; smyk proti náklonu, jen v LB/RB). Diagram 5.4 je pro kontrolu příliš nepřehledný, program podle něj nic dalšího nehlídá (např. nepovinnou ztrátu 100 ft při skluzu).
 - **Vzdálenost při výšce 500 ft (`vdist`):** pravidlo je nejednoznačné a program ho řeší jedním výkladem; u hraničních případů ověřte v pravidlech.
 - **Počítač (AI):**
   - mění výšku jen z vodorovné, mírné a strmé polohy (ze svislé či převrácené se nejdřív vrací do vodorovné);
