@@ -1651,7 +1651,8 @@ function aiTrans(u,a,dir,n){if(!(n>0)||u.stall=='fall'||u.ts>0||(dir>0&&u.rec&&u
  u.rec.lastDir=dir;setAp(u,old+dir*k);const d=turnDec(a,lvl,sp0)*k;addDec(u,'dTrans',d);if((u.flaps||'up')!='up'&&u.pilot!='gifted')addDec(u,'dFlaps',k);rc(u,'trans',k);
  log(`${u.name} (počítač): přechod ${dir>0?'pull':'push'} ${lvl} ${k}× (${old} → ${u.ap} ${AP[u.ap][0]}), decel +${+d.toFixed(2)}`);return k;}
 /* počítač: plán změny výšky – cílová letová poloha a počet VFP podle 6.2 */
-function aiAlt(u,a,f,t,evade){if(u.stall&&u.stall!='none')return{n:0,d:0};const ap=AP[u.ap]?u.ap:1,cur=ap==1?0:[2,3].includes(ap)?1:[11,12].includes(ap)?-1:null;if(cur===null)return{n:0,d:0};
+function aiAlt(u,a,f,t,evade){if(u.stall&&u.stall!='none')return{n:0,d:0};const ap0=AP[u.ap]?u.ap:1;if(![1,2,3,11,12].includes(ap0)){/* svislá či převrácená poloha: počítač se nejkratší cestou vrací do vodorovného letu */const d0=((1-ap0)%12+12)%12;aiTrans(u,a,d0<=6?1:-1,d0<=6?d0:12-d0);if(![1,2,3,11,12].includes(u.ap))return{n:0,d:0};}
+ const ap=AP[u.ap]?u.ap:1;
  const tgt=evade?u.alt-600:(t?t.alt:u.alt);let da=tgt-u.alt;const mn=minAdj(u);if(da>0&&mn!=null&&u.speed<mn+2)da=0;if(da<0&&u.alt<=800)da=0;
  const want=Math.abs(da)<300?0:Math.sign(da),big=Math.abs(da)>=1500&&(da<0||mn==null||u.speed>=mn+3),goal=want==0?1:want>0?(big?3:2):(big?11:12);
  if(goal!=ap){const d=((goal-ap)%12+12)%12;aiTrans(u,a,d<=6?1:-1,d<=6?d:12-d);}
