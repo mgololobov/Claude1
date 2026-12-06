@@ -152,3 +152,18 @@ V záložce **Letoun** je karta „Poznámky ke kartě“ s českým překladem 
 - **Kritický zásah palivové nádrže (11.2):** mod. oblasti z ochrany paliva, −2 za dřívější zásah nádrže, −1 s přídavnými nádržemi, −1 za velký únik, −3 u raketového motoru; řádek „ochrana paliva“ se vyhodnotí sám (bez ochrany požár, jinak únik).
 - **Pád a vývrtka – další modifikátory:** vyřazené směrovky +30 (a vybrání z vývrtky nelze), nikdo neřídí (pilot mrtev/vyřazen, GLOC) +30 (vybrání nelze), nevyvážený výkon u vícemotorového letounu +20; vynucení vývrtky (řádný a lepší pilot) má obrácený mod. kvality pilota a +20.
 - **Aktualizace tabulek:** osobní verze při spuštění nahradí tabulky, které jste sami neupravili, novou verzí (stará se uloží do `G.tablesBackup`); vlastní úpravy zůstanou.
+
+## Známá omezení (stav po kontrole z 12/2026)
+Co program zatím **nehlídá** nebo řeší jen zjednodušeně – tyto věci kontrolujte sami podle pravidel:
+- **Kódy FATT v kole s přechodem:** program kontroluje počet kroků přechodu podle tabulky FATT, ale kódy FATT v kole s přechodem letové polohy nevyhodnocuje.
+- **Výkrut o 180° přes hranu hexu:** vertikální výkrut o 180° s přechodem přes hranu hexu není zpracován.
+- **Stall roll jako vertikální výkrut:** klonění v pádu se nepočítá jako vertikální výkrut.
+- **Ohlášení manévru a zrušená zatáčka:** program nesleduje, zda byl manévr předem ohlášen, ani zatáčky, které hráč začal a nedokončil.
+- **Decel ze zatáčky:** přičítá se při dokončení zatáčky, ne už při jejím začátku. Pokud zatáčku nedokončíte, decel se nepřičte.
+- **Olej na kabině:** zásah olejem na kabinu se nesleduje (poznačte si ho ručně).
+- **Směr skluzu:** směr skluzu není ověřen podle diagramu 5.4; při pochybnosti zkontrolujte diagram v pravidlech.
+- **Vzdálenost při výšce 500 ft (`vdist`):** pravidlo pro výškový rozdíl kolem 500 ft je nejednoznačné a program ho řeší jedním výkladem; u hraničních případů ověřte v pravidlech.
+- **Počítač (AI):**
+  - mění výšku jen z vodorovné, mírné a strmé polohy (ze svislé či převrácené se nejdřív vrací do vodorovné);
+  - mezní rychlost, nad kterou začíná stoupat, je volba programu, v pravidlech není;
+  - bombardéry drží kurz i výšku.
