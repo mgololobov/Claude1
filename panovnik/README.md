@@ -142,6 +142,7 @@ src/js/08-ai.js        umělá inteligence rodů
 src/js/07h-treasury.js, 07i-perils.js, 07j-towns.js, 07k-progress.js  pokladna, nebezpečí, města, objezd
 src/js/07l-health.js, 07m-pastimes.js, 07n-retinue.js  nemoci, kratochvíle, družina a sbírky
 src/js/07o-bonds.js, 07p-house.js, 07q-reign.js  vzpomínky a výchova, dědictví a strany, manželka a cíle
+src/js/07r-chronicle.js, 29-chronicle-ui.js  rodová kronika jako kniha
 src/js/09f až 09k         události těchto částí
 src/js/21 až 28           jejich okna, průvodce a zvuk
 src/js/07g-intrigue.js intriky, sok, zemský sněm, zakládání nových rodů, rozpad říší

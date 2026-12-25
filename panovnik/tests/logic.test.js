@@ -302,3 +302,11 @@ test("dědictví, strany, biskupové, manželka, cíle a kronika", () => {
   assert.equal(E.pickGoal(s, "sbirka"), null); for (const k of Object.keys(E.TROPHY)) E.addColl(s, "trof", k, 9); E.goalTick(s); assert.equal(C.goals[0].done, 1); drain(s); for (const k of Object.keys(E.GOALS)) assert.ok(Number.isFinite(E.GOALS[k].v(s)), k);
   assert.ok(E.sagaText(s).length >= 1); c.xp = 20; assert.equal(E.vetLv(c), 3); const n0 = E.clanProvs(s, "premysl").length; const b = E.bornBastard(s, "Jitka"); b.st = "off"; b.by = s.year - 25; s.events = [{ id: "_uchazec", cid: b.id }]; E.eventView(s, s.events[0]); assert.match(E.civilWar(s, b.id), /válka/); assert.ok(E.clanProvs(s, "premysl").length < n0); s.events = []; play(s, 6); finite(s);
 });
+
+test("kronika vypráví po letech", () => {
+  const H = ["Přemyslovci"], pr = t => E.parseSaga(t, H);
+  assert.deepEqual([pr("Piastovci (opolští) (Vévodství opolsko-ratibořské) vyhlásili válku rodu Přemyslovci (České království) – koalice.")].map(x => [x.k, x.us, x.foe, x.why])[0], ["war", false, "Piastovci (opolští)", "koalice"]);
+  const b = pr("Bitva – Opavsko: Přemyslovci (1569→1391) proti Piastovci (opolští) (858→377). Vítězí Přemyslovci. Jindřich Jasný padl, Ota zajat."); assert.equal(b.win, true); assert.equal(b.me, 1569); assert.deepEqual([b.dead, b.cap], [["Jindřich Jasný"], ["Ota"]]);
+  const m = pr("Mír: Arpádovci a Přemyslovci – Arpádovci získávají: Vídeň, Kremže a Waldviertel, 68 zl."); assert.equal(m.win, false); assert.deepEqual(m.what, ["Vídeň", "Kremže a Waldviertel"]);
+  const s = E.newGame({ seed: 18 }); play(s, 60); const B = E.sagaBook(s); assert.ok(B.length && B[0].years.length); for (const c of B) for (const y of c.years) assert.ok(y.txt && !/undefined|NaN|vyhlásili válku|→/.test(y.txt), y.txt);
+});

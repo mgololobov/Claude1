@@ -60,10 +60,10 @@ function setBishop(s, pid, k, n) { const p = s.provs[pid]; p.bishop = { n, k, y:
 // ---------- rodová kronika ----------
 // Zapisuje jen to, na čem záleží: války, dobytá i ztracená místa, rod, stavby a řeč panovníka.
 const SAGA_CATS = ["valka", "rod", "stavby", "povstani", "politika", "panovnik", "rise", "cirkev"];
-function sagaReign(s) { const C = P(s), L = leaderOf(s, s.player); if (!L) return; s.saga = s.saga || []; const o = s.saga[s.saga.length - 1]; const now = { p: clanProvs(s, s.player).length, g: Math.round(C.gold), pr: Math.round(C.prestige) }; if (o && !o.end) { o.end = s.year; o.to = now; } s.saga.push({ id: L.id, n: L.n, y: s.year, from: now, wars: 0, lines: [] }); }
+function sagaReign(s) { const C = P(s), L = leaderOf(s, s.player); if (!L) return; s.saga = s.saga || []; const o = s.saga[s.saga.length - 1]; const now = { p: clanProvs(s, s.player).length, g: Math.round(C.gold), pr: Math.round(C.prestige) }; if (o && !o.end) { o.end = s.year; o.to = now; } s.saga.push({ id: L.id, n: L.n, house: C.house, y: s.year, from: now, wars: 0, lines: [] }); }
 function sagaTick(s) {
   if (!P(s).alive) return; if (!s.saga || !s.saga.length) sagaReign(s); const R = s.saga[s.saga.length - 1], m = s.month === 0 ? 11 : s.month - 1;
-  for (const l of s.log) { if (l.y * 12 + l.m < s.year * 12 + s.month - 1) break; if (l.saga || !l.cl || !l.cl.includes(s.player) || !SAGA_CATS.includes(l.cat) || !/dobyl|dobyt|vyhlás|mír|korunov|zvolen|Narodil|Zemřel|vzbouř|povstán|velké dílo|koupili|svaté cest|Bitva|vyhrál|zrad|dědictví|uznán|Lapkové|proslulo|sbírka|Sbírka|klatb/i.test(l.txt) || /^Dokončeno: (?!.*prestiž)/.test(l.txt) || /^Zemřel biskup/.test(l.txt)) continue; l.saga = 1; if (/válk/i.test(l.txt)) R.wars++; if (R.lines.length < 70) R.lines.push({ y: l.y, t: l.txt }); }
+  for (const l of s.log) { if (l.y * 12 + l.m < s.year * 12 + s.month - 1) break; if (l.saga || !l.cl || !l.cl.includes(s.player) || !SAGA_CATS.includes(l.cat) || !/dobyl|dobyt|vyhlás|mír|korunov|zvolen|Narodil|Zemřel|vzbouř|povstán|velké dílo|koupili|svaté cest|Bitva|vyhrál|zrad|dědictví|uznán|Lapkové|proslulo|sbírka|Sbírka|klatb/i.test(l.txt) || /^Dokončeno: (?!.*prestiž)/.test(l.txt) || /^Zemřel biskup/.test(l.txt)) continue; l.saga = 1; if (/válk/i.test(l.txt)) R.wars++; if (R.lines.length < 260) R.lines.push({ y: l.y, t: l.txt }); }
 }
 function sagaText(s) {
   const word = (n, a, b, c) => (n === 1 ? a : n > 1 && n < 5 ? b : c);

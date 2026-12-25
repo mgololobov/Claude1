@@ -548,6 +548,20 @@ svg.scene, .provart, .nomescene { border-radius: 2px; }
 @media (max-width:760px){#guide{left:8px;right:8px;bottom:64px;width:auto}#guide.min{left:auto}}
 .kv select,.kv input[type=range]{min-width:0;max-width:100%;width:100%}.kv{min-width:0}.kv>*{min-width:0}
 .row select{max-width:100%;min-width:0}
+
+/* kronika jako kniha */
+.saga.book{max-width:none}.grid>.wide{grid-column:1/-1}.bk-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 24px}.bk-tabs .b{border-radius:6px 6px 0 0;border-bottom:0;margin:0}.bk-tabs .b.on{background:#8c2f1f;color:#f6e9c8}
+.bk-spread{display:grid;grid-template-columns:1fr 1fr;padding:12px;border-radius:8px;background:linear-gradient(#5a2a1c,#3d1a11);border:1px solid #2a110a;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 2px #b08a2e55}
+.bk-page{position:relative;color:#2a1c12;background:radial-gradient(120% 90% at 50% 40%,#f8eed2,#ecdcb4 75%,#dcc896);padding:34px 40px 46px;min-height:600px;font-family:var(--disp);font-size:17.5px;line-height:1.5}
+.bk-page::before{content:"";position:absolute;inset:14px 16px 26px;border:1px solid #b08a2e;outline:3px double #8c2f1f66;outline-offset:3px;pointer-events:none}
+.bk-page.l{border-radius:4px 0 0 4px;box-shadow:inset -34px 0 34px -26px #5c3a1e99}.bk-page.r{border-radius:0 4px 4px 0;box-shadow:inset 34px 0 34px -26px #5c3a1e99}
+.bk-page p{margin:.35em 0 .8em;text-align:justify;hyphens:auto}.bk-page h4{margin:.7em 0 .15em;color:#a3281c;font-size:19px}.bk-year.quiet{color:#6d553a;font-style:italic}.bk-year:not(.quiet) p::first-letter{color:#a3281c;font-size:1.45em;line-height:1}
+.bk-page figure{margin:8px 0;border:2px solid #b08a2e;outline:1px solid #5c3a1e;line-height:0}.bk-page figure svg{width:100%;height:auto;display:block}
+.bk-title{text-align:center;margin-bottom:12px}.bk-title h3{font-family:"Uncial Antiqua",var(--disp);font-size:30px;font-weight:400;margin:2px 0;color:#8c2f1f}.bk-kap{letter-spacing:.06em;color:#6d553a}.bk-yrs{color:#2c4f7c;font-size:19px}.bk-por{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-top:10px}
+.bk-init::first-letter{font-family:"Uncial Antiqua",var(--disp);font-size:3.7em;float:left;line-height:.8;padding:8px 10px 6px;margin:4px 10px 0 0;color:#f3d98a;background:#2c4f7c;border:2px solid #b08a2e}
+.bk-end{text-align:center;margin-top:18px}.bk-end p{text-align:center}.bk-end span{font-size:30px;color:#b08a2e}.bk-page.blank{display:flex;align-items:center;justify-content:center}.bk-fol{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:13px;color:#8c2f1f}.bk-nav{align-items:center;margin-top:10px}
+@media (max-width:900px){.bk-spread{grid-template-columns:1fr;padding:8px}.bk-page{padding:28px 26px 40px;min-height:0;font-size:17px}.bk-page.l{box-shadow:none;border-radius:4px 4px 0 0}.bk-page.r{box-shadow:none;border-radius:0 0 4px 4px}.bk-page.blank{display:none}.bk-tabs{padding:0 8px}}
+.bk-por *,.bk-por{filter:none!important}.bk-nav .sp{flex:1}header#top button.main{position:sticky;right:0;z-index:2}
 </style>
 </head>
 <body>
@@ -3883,10 +3897,10 @@ function setBishop(s, pid, k, n) { const p = s.provs[pid]; p.bishop = { n, k, y:
 // ---------- rodová kronika ----------
 // Zapisuje jen to, na čem záleží: války, dobytá i ztracená místa, rod, stavby a řeč panovníka.
 const SAGA_CATS = ["valka", "rod", "stavby", "povstani", "politika", "panovnik", "rise", "cirkev"];
-function sagaReign(s) { const C = P(s), L = leaderOf(s, s.player); if (!L) return; s.saga = s.saga || []; const o = s.saga[s.saga.length - 1]; const now = { p: clanProvs(s, s.player).length, g: Math.round(C.gold), pr: Math.round(C.prestige) }; if (o && !o.end) { o.end = s.year; o.to = now; } s.saga.push({ id: L.id, n: L.n, y: s.year, from: now, wars: 0, lines: [] }); }
+function sagaReign(s) { const C = P(s), L = leaderOf(s, s.player); if (!L) return; s.saga = s.saga || []; const o = s.saga[s.saga.length - 1]; const now = { p: clanProvs(s, s.player).length, g: Math.round(C.gold), pr: Math.round(C.prestige) }; if (o && !o.end) { o.end = s.year; o.to = now; } s.saga.push({ id: L.id, n: L.n, house: C.house, y: s.year, from: now, wars: 0, lines: [] }); }
 function sagaTick(s) {
   if (!P(s).alive) return; if (!s.saga || !s.saga.length) sagaReign(s); const R = s.saga[s.saga.length - 1], m = s.month === 0 ? 11 : s.month - 1;
-  for (const l of s.log) { if (l.y * 12 + l.m < s.year * 12 + s.month - 1) break; if (l.saga || !l.cl || !l.cl.includes(s.player) || !SAGA_CATS.includes(l.cat) || !/dobyl|dobyt|vyhlás|mír|korunov|zvolen|Narodil|Zemřel|vzbouř|povstán|velké dílo|koupili|svaté cest|Bitva|vyhrál|zrad|dědictví|uznán|Lapkové|proslulo|sbírka|Sbírka|klatb/i.test(l.txt) || /^Dokončeno: (?!.*prestiž)/.test(l.txt) || /^Zemřel biskup/.test(l.txt)) continue; l.saga = 1; if (/válk/i.test(l.txt)) R.wars++; if (R.lines.length < 70) R.lines.push({ y: l.y, t: l.txt }); }
+  for (const l of s.log) { if (l.y * 12 + l.m < s.year * 12 + s.month - 1) break; if (l.saga || !l.cl || !l.cl.includes(s.player) || !SAGA_CATS.includes(l.cat) || !/dobyl|dobyt|vyhlás|mír|korunov|zvolen|Narodil|Zemřel|vzbouř|povstán|velké dílo|koupili|svaté cest|Bitva|vyhrál|zrad|dědictví|uznán|Lapkové|proslulo|sbírka|Sbírka|klatb/i.test(l.txt) || /^Dokončeno: (?!.*prestiž)/.test(l.txt) || /^Zemřel biskup/.test(l.txt)) continue; l.saga = 1; if (/válk/i.test(l.txt)) R.wars++; if (R.lines.length < 260) R.lines.push({ y: l.y, t: l.txt }); }
 }
 function sagaText(s) {
   const word = (n, a, b, c) => (n === 1 ? a : n > 1 && n < 5 ? b : c);
@@ -3957,6 +3971,55 @@ function goalTick(s) {
   for (const g of C.goals || []) { if (g.done) continue; const G = GOALS[g.k]; if (G.v(s) >= g.to) { g.done = 1; g.y = s.year; C.prestige += G.pr; changeStab(s, s.player, 1, "splněný cíl vlády"); s.events.push({ id: "_cil", k: g.k, ok: 1 }); } else if (s.turn >= g.until) { g.done = -1; g.y = s.year; C.prestige = Math.max(0, C.prestige - 15); s.events.push({ id: "_cil", k: g.k }); } }
 }
 function reignTick(s) { if (!P(s).alive) return; queenTick(s); goalTick(s); }
+
+// Vyprávění rodové kroniky: ze stručných zpráv skládá souvislý text po letech.
+const ORD = ["první", "druhá", "třetí", "čtvrtá", "pátá", "šestá", "sedmá", "osmá", "devátá", "desátá", "jedenáctá", "dvanáctá"];
+const listA = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " a " + a[a.length - 1]);
+const noTitle = t => t.trim().replace(/\s*\([^()]*\)$/, ""); // odřízne název země za rodem
+const varOf = (x, arr) => arr[[...x].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % arr.length];
+function parseSaga(t, home) {
+  const own = n => home.includes(n.trim()); let m;
+  if ((m = t.match(/^(.+) vyhlásili válku rodu (.+?)(?: – (.+))?\.$/))) { const a = noTitle(m[1]), b = noTitle(m[2]), us = own(a); return { k: "war", us, foe: us ? b : a, why: m[3] || "" }; }
+  if ((m = t.match(/^(Bitva|Zteč hradu) – (.+?): (.+) \((\d+)→(\d+)\) proti (.+) \((\d+)→(\d+)\)\. Vítězí (.+?)( \(protivník ustoupil\))?\.(?: (.+)\.)?$/))) {
+    const us = own(m[3]), fate = (m[11] || "").split(", ").filter(Boolean), f = w => fate.filter(x => x.endsWith(" " + w)).map(x => x.slice(0, -w.length - 1)); return { k: "battle", siege: m[1] !== "Bitva", at: m[2], foe: us ? m[6] : m[3], me: +(us ? m[4] : m[7]), en: +(us ? m[7] : m[4]), win: own(m[9]), dead: f("padl"), cap: f("zajat") }; }
+  if ((m = t.match(/^Mír: (.+?) – (.+) získávají: (.+)\.$/))) { const foe = m[1].split(" a ").find(x => !own(x)) || "", what = m[3].split(", ").filter(x => !/ zl$/.test(x)); return { k: "treaty", win: own(m[2]), foe, what, gold: (m[3].match(/(\d+) zl/) || [])[1] }; }
+  if ((m = t.match(/^Mír(?: mezi rody|:) (.+?)(?: – bílý mír)?\.$/))) return { k: "peace", foe: m[1].split(" a ").find(x => !own(x)) || m[1] };
+  if ((m = t.match(/^Zemřel\(a\) (.+?) \((\d+) let\)(, hlava rodu.*)?\.$/))) return { k: "death", n: m[1], a: +m[2], head: !!m[3] };
+  if ((m = t.match(/^Narodil\(a\) se (syn|dcera) (.+)\.$/))) return { k: "birth", n: m[2].replace(/ \(.*/, "") };
+  if ((m = t.match(/^Zemský sněm – (.+?): \d+ ze \d+ stavů (pro|proti)\. ?(.*)$/))) return { k: "diet", n: m[1], ok: m[2] === "pro", x: m[3] };
+  if (/^Stabilita /.test(t)) return { k: "skip" };
+  if (/Dokončeno velké dílo/.test(t)) return { k: "work", t: t.replace(/^Dokončeno velké dílo: (.+) v kraji (.+?) \(.*$/, "Po letech práce bylo dokončeno velké dílo: $1 (kraj $2).") };
+  if (/svaté cest|svatou cest/.test(t)) return { k: "holy", t }; if (/vymřel|dědictví|Dědictví/.test(t)) return { k: "heir", t }; if (/korunov|zvolen/.test(t)) return { k: "crown", t }; if (/vzbouř|povstán|zrad/.test(t)) return { k: "revolt", t };
+  return { k: "other", t };
+}
+const SAGA_ART = { crown: "volba", battle: "bitva", work: "stavba", heir: "snem", birth: "rod", holy: "procesi", revolt: "spiknuti", war: "valka", diet: "snem", treaty: "dvur", death: "cirkev" };
+function yearProse(y, lines, home) {
+  const seen = new Set(), P_ = lines.filter(l => !seen.has(l.t) && seen.add(l.t)).map(l => parseSaga(l.t, home)), of = k => P_.filter(x => x.k === k), out = [], uniq = a => [...new Set(a)], key = String(y);
+  for (const x of of("crown")) out.push(x.t); if (of("birth").length) out.push(varOf(key, ["Dvůr slavil křtiny. Dítě dostalo jméno", "V panovnickém rodě přibylo dítě jménem", "Zvony vítaly nový život v rodě. Jméno dítěte:"]) + ` ${listA(of("birth").map(x => x.n))}.`);
+  for (const x of of("diet")) out.push(x.ok ? `Zemský sněm přijal návrh „${x.n}“. ${x.x}`.trim() : `Zemský sněm zamítl návrh „${x.n}“.`);
+  const w = of("war"), mine = uniq(w.filter(x => x.us && x.why !== "koalice").map(x => x.foe)), co = uniq(w.filter(x => x.why === "koalice").map(x => x.foe)), oth = uniq(w.filter(x => !x.us && x.why !== "koalice").map(x => x.foe));
+  if (mine.length) out.push(varOf(key + "w", ["Panovník svolal pány k tažení. Válku vyhlásil rodu", "Trouby svolaly hotovost a začala válka. Protivníkem byl rod", "Mečem se měl rozhodnout spor, v němž proti nám stál rod"]) + ` ${listA(mine)}.`);
+  if (co.length > 1) out.push(`${varOf(key, ["Sousedé se báli rostoucí moci a spojili se proti nám.", "Tehdy se proti zemi zvedla celá koalice."])} Do zbraně sáhli: ${listA(co)}.`); else if (co.length) out.push(`Z obavy před naší mocí se proti nám postavil rod ${co[0]}.`);
+  if (oth.length) out.push(`Válku nám vyhlásil rod ${listA(oth)}.`);
+  const b = of("battle").sort((p, q) => q.me + q.en - p.me - p.en), nf = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+  b.slice(0, 2).forEach((x, i) => { const od = x.en > x.me * 1.25, z = key + x.at + i; out.push((x.win ? od ? varOf(z, [`V kraji ${x.at} jsme zvítězili proti přesile: ${nf(x.me)} našich mužů stálo proti ${nf(x.en)}.`, `Málokdo věřil, že bitva v kraji ${x.at} skončí naším vítězstvím. Nepřítel přivedl ${nf(x.en)} mužů, my jen ${nf(x.me)}.`]) : varOf(z, [`Bitva v kraji ${x.at} přinesla vítězství. Pod naším praporem stálo ${nf(x.me)} mužů, nepřátel bylo ${nf(x.en)}.`, `V kraji ${x.at} naše vojsko nepřítele rozprášilo. Poražen odtáhl rod ${x.foe}.`, `Vítězné prapory zavlály v kraji ${x.at}, odkud musel ustoupit rod ${x.foe}.`]) : varOf(z, [`Zlý den přišel v kraji ${x.at}: z ${nf(x.me)} našich mužů se mnozí nevrátili a pole zůstalo nepříteli.`, `V kraji ${x.at} jsme byli poraženi. Vítězem byl rod ${x.foe}.`, `Porážka v kraji ${x.at} zarmoutila celou zemi.`])) + (x.siege ? " Bojovalo se o hradby." : "") + (x.dead.length ? ` Mezi padlými: ${listA(x.dead)}.` : "") + (x.cap.length ? ` V zajetí: ${listA(x.cap)}.` : "")); });
+  const rest = uniq(b.slice(2).map(x => x.at)).filter(x => !b.slice(0, 2).some(y_ => y_.at === x)); if (rest.length) out.push(`Meče se zkřížily i jinde (${listA(rest)}).`);
+  for (const x of of("treaty")) out.push((x.what.includes("celá země") ? x.win ? `Protivník se podvolil celý. K naší zemi připadlo vše, co držel rod ${x.foe}.` : `Vítězem byl rod ${x.foe} a vzal si celou zemi.` : x.what.length ? x.win ? `Mírová smlouva rozšířila naši zemi (${listA(x.what)}).` : `Mír byl vykoupen draze. Vítězem byl rod ${x.foe} a vzal si, co chtěl (${listA(x.what)}).` : x.win ? "Mír jsme uzavřeli jako vítězové." : `Mír nám nadiktoval rod ${x.foe}.`) + (x.gold && !x.what.length ? ` Odškodné činilo ${x.gold} zlatých.` : ""));
+  const tf = of("treaty").map(x => x.foe), pf = uniq(of("peace").map(x => x.foe)).filter(x => !tf.includes(x)); if (pf.length) out.push(varOf(key + "p", ["Zbraně umlkly a pečeti stvrdily mír. Smířené rody:", "Poslové přinesli smír. Do pochev vložily meče rody", "Uzavřen byl mír, k němuž přistoupily rody"]) + ` ${listA(pf)}.`);
+  for (const k of ["heir", "revolt", "work", "holy", "other"]) for (const x of of(k)) out.push(x.t);
+  const d = of("death"); if (d.length) out.push(varOf(key + "d", ["Dvůr oplakával zemřelé:", "Umíráček zvonil a kněz četl zádušní mši. Zemřeli:", "Do nekrologia přibyl zápis:"]) + ` ${listA(d.map(x => `${x.n} (${x.a} let)`))}.`);
+  const art = Object.keys(SAGA_ART).find(k => P_.some(x => x.k === k)); const arts = Object.keys(SAGA_ART).filter(k => P_.some(x => x.k === k)).map(k => k === "battle" && !of("battle")[0].win ? "pozar" : SAGA_ART[k]); return { y, txt: out.join(" "), arts, art: arts[0] || null, big: ["crown", "battle", "work", "heir", "birth", "holy", "revolt"].includes(art) };
+}
+// Jedna kapitola za každého panovníka: { t, y, id, no, intro, outro, years: [{ y, txt, art }] }
+function sagaBook(s) {
+  const homes = R => [R.house, P(s).house].filter(Boolean);
+  return sagaText(s).map((X, i) => {
+    const R = s.saga[i], ys = [...new Set(R.lines.map(l => l.y))].sort((a, b) => a - b), years = []; let prev = R.y - 1, last = null, n = 0;
+    const gap = (a, b) => { if (b < a) return; years.push({ y: a === b ? `${a}` : `${a}–${b}`, quiet: 1, txt: a === b ? varOf(String(a), ["Rok uplynul v tichosti. Selo se, sklízelo a kronikář odložil brk.", "O tomto roce kronikář nic zvláštního nezapsal.", "Zemi byl dopřán pokoj a na stránku stačila jediná věta."]) : "Byla to tichá léta. Selo se, sklízelo a kronikář odložil brk." }); };
+    for (const y of ys) { const Y = yearProse(y, R.lines.filter(l => l.y === y), homes(R)); if (!Y.txt) continue; gap(prev + 1, y - 1); Y.art = !Y.big && n % 2 ? null : Y.arts.find(x => x !== last && !(x === "valka" && last === "bitva") && !(x === "bitva" && last === "valka")) || null; if (Y.art) last = Y.art; n++; years.push(Y); prev = y; }
+    gap(prev + 1, (R.end || s.year) - 1); return Object.assign({}, X, { no: ORD[i] || `${i + 1}.`, years, end: !!R.end });
+  });
+}
 
 // Umělá inteligence rodů (a správa svěřených krajů hráče).
 
@@ -6596,6 +6659,23 @@ run = function (a, args) {
   const b0 = S && S.battles && S.battles[0], e0 = S ? S.events.length : 0; if (SND.ctx && SND.ctx.state === "suspended") SND.ctx.resume(); if (SND.mus && !SND.timer) music();
   run0_(a, args); if (!S) return; fx(S.battles && S.battles[0] !== b0 && S.battles[0] && [S.battles[0].a, S.battles[0].b].includes(me()) ? "bitva" : a === "end" ? (S.events.length > e0 ? "udalost" : "mesic") : "klik");
 };
+
+// Rodová kronika jako iluminovaná kniha s dvojstranami.
+const PAGE_LEN = 1050;
+function bookPages(ch) {
+  const pages = [], first = `<div class="bk-title"><div class="bk-kap">Kapitola ${ch.no}</div><h3>${esc(ch.t)}</h3><div class="bk-yrs">${ch.y}</div>${chr(S, ch.id) ? `<div class="bk-por">${portrait(chr(S, ch.id), 112)}${shield(me(), 44)}</div>` : ""}</div><p class="bk-init">${esc(ch.intro)}</p>`;
+  let cur = first, len = 780; const put = (h, l) => { if (len + l > PAGE_LEN && len > 0) { pages.push(cur); cur = ""; len = 0; } cur += h; len += l; };
+  for (const Y of ch.years) put(`<section class="bk-year${Y.quiet ? " quiet" : ""}"><h4>Léta Páně ${Y.y}</h4>${Y.art ? `<figure>${scene(Y.art, 460, 120)}</figure>` : ""}<p>${esc(Y.txt)}</p></section>`, Y.txt.length + 90 + (Y.art ? 330 : 0));
+  put(`<div class="bk-end"><span>❦</span><p>${esc(ch.outro)}</p>${ch.end ? "" : '<p class="small">Další listy ještě čekají na inkoust.</p>'}</div>`, ch.outro.length + 120); pages.push(cur); return pages;
+}
+sagaCard = function () {
+  const B = sagaBook(S); if (!B.length) return ""; const i = SEL.saga != null && B[SEL.saga] ? SEL.saga : B.length - 1, pg = bookPages(B[i]), mx = Math.ceil(pg.length / 2) - 1, sp = clamp(SEL.sagaP || 0, 0, mx), lf = sp * 2, roman = n => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce(([t, r], [v, c]) => { while (r >= v) { t += c; r -= v; } return [t, r]; }, ["", n])[0];
+  const nav = `<div class="row bk-nav">${btn("◀ Předchozí list", "sagaPg", [sp - 1], sp ? null : "Začátek kapitoly")}<span class="sp"></span><span class="small muted">dvojstrana ${sp + 1} z ${mx + 1}</span><span class="sp"></span>${btn("Další list ▶", "sagaPg", [sp + 1], sp < mx ? null : "Konec kapitoly")}</div>`;
+  return `<section class="wide saga book"><div class="bk-tabs">${B.map((x, j) => `<button class="b${j === i ? " on" : ""}" data-a="saga" data-x="[${j}]">${esc(x.t)} <span class="small">${x.y}</span></button>`).join("")}</div>
+    <div class="bk-spread">${[pg[lf], pg[lf + 1]].map((h, j) => `<article class="bk-page ${j ? "r" : "l"}${h ? "" : " blank"}">${h || '<div class="bk-end"><span>❧</span></div>'}<div class="bk-fol">${roman(lf + j + 1)}</div></article>`).join("")}</div>${nav}</section>`;
+};
+tKronika = function () { return `<div class="grid">${sagaCard()}<div class="wide row">${btn(SEL.logOpen ? "Skrýt úplný záznam zpráv" : "Zobrazit úplný záznam zpráv", "logOpen")}</div>${SEL.logOpen ? tKronika0_() : ""}</div>`; };
+Object.assign(ACT, { saga: i => { SEL.saga = i; SEL.sagaP = 0; }, sagaPg: n => { SEL.sagaP = n; }, logOpen: () => { SEL.logOpen = !SEL.logOpen; } });
 </script>
 </body>
 </html>
