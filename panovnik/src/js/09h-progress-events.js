@@ -1,0 +1,11 @@
+// Události na objezdu země.
+Object.assign(SPECIAL, {
+  _zastavka: { t: (s, e) => `Panovník v kraji ${s.provs[e.pid].n}`, txt: (s, e) => { const p = s.provs[e.pid], L = chr(s, p.lord); return `Dvůr se utábořil v kraji ${p.n}. ${L && L.id !== P(s).leader ? `Vítá tě purkrabí ${L.n}. ` : ""}Spokojenost lidu je ${Math.round(p.loy)} ze 100${p.band ? " a v okolí řádí lapkové" : ""}. Na jednu věc bude čas.`; },
+    ch: (s, e) => Object.values(STOP).map(X => ({ t: X.t(s, s.provs[e.pid]), ok: X.ok, e: s2 => X.e(s2, s2.provs[e.pid]) })) },
+  _potkani: { t: (s, e) => MEETS[e.k].t, txt: (s, e) => `${MEETS[e.k].x} (${s.provs[e.pid].n})`, ch: (s, e) => [MEETS[e.k].a, MEETS[e.k].b].map(([t, f, c]) => ({ t, ok: c ? s2 => P(s2).gold >= c : undefined, e: s2 => f(s2, s2.provs[e.pid]) })) },
+  _prepad: { t: "Přepadení na cestě", txt: (s, e) => `V úvozu v kraji ${s.provs[e.pid].n} zatarasil cestu padlý strom. Z lesa vyběhlo ${e.n} lapků a míří k vozu s pokladnicí.`,
+    ch: [{ t: (s, e) => `Tasit meč a bojovat (šance ${Math.round(ambushChance(s, e) * 100)} %)`, e: (s, e) => { const L = leaderOf(s, s.player), p = s.provs[e.pid]; if (chance(s, ambushChance(s, e))) { P(s).prestige += 15; p.band = Math.max(0, (p.band || 0) - 50); return "Lapkové se rozprchli. Píseň o tom už zná celá země (prestiž +15)."; } const g = Math.round(Math.min(200, P(s).gold * 0.2)); P(s).gold = Math.max(0, P(s).gold - g); L.hp = Math.max(8, L.hp - guardDmg(s, rint(s, 10, 25))); return `Panovník byl raněn a lapkové odnesli ${g} zl.`; } },
+      { t: "Hodit jim měšec (−100 zl, prestiž −5)", ok: s => P(s).gold >= 100, e: (s, e) => { P(s).gold -= 100; P(s).prestige = Math.max(0, P(s).prestige - 5); addBand(s, s.provs[e.pid], 10); return ""; } }, { t: "Pobídnout koně a ujet (prestiž −10)", e: s => { P(s).prestige = Math.max(0, P(s).prestige - 10); return ""; } }] },
+  _navrat: { t: "Návrat z objezdu", txt: (s, e) => e.n ? `Panovník se vrátil do sídla. Navštívených krajů: ${e.n}. Prestiž +${4 * e.n}.` : "Panovník se vrátil do sídla, ale do žádného kraje nedojel.", ch: [{ t: "Doma je doma", e: () => "" }] },
+});
+const ambushChance = (s, e) => clamp(0.55 + 0.25 * retQ(s, "straz") + (st(leaderOf(s, s.player), "uda") - 50) / 150 - (e.n - 30) / 200, 0.15, 0.92);
