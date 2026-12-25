@@ -3,7 +3,7 @@
 function endTurn(s) {
   if (s.over && !s.over.cont) return "Hra skončila.";
   if (s.events.length) return "Nejdřív rozhodni o čekajících událostech.";
-  const pc = P(s);
+  const pc = P(s); ensureWorld(s);
   // svěřené kraje hráče spravují purkrabí
   for (const p of clanProvs(s, s.player)) if (p.deleg) for (const c of officersIn(s, p.id)) if (c.acted !== s.turn && !c.army && c.id !== pc.leader) aiDomestic(s, s.player, c, true);
   for (const C of aliveClans(s)) if (!isPlayer(s, C.id)) aiClan(s, C.id);
@@ -12,6 +12,7 @@ function endTurn(s) {
   funTick(s);
   discoverTick(s);
   realmTick(s);
+  intrigueTick(s);
   for (const C of aliveClans(s)) economy(s, C);
   provincesTurn(s);
   officersTurn(s);
@@ -97,11 +98,7 @@ function vassalRevolt(s, c) {
   const to = nb.sort((a, b) => clanPower(s, b) - clanPower(s, a))[0];
   if (to && chance(s, 0.6)) { transferProv(s, p.id, to, "zrada"); c.cl = to; c.loy = 60; c.loc = p.id; p.lord = c.id; news(s, `${c.n}, purkrabí kraje ${p.n}, zradil rod ${s.clans[old].house} a přešel i s krajem k rodu ${s.clans[to].house}!`, "vazalove", [old, to]); if (!atWar(s, old, to)) addRel(s, old, to, -25); }
   else { // vlastní rod
-    const id = "r" + s.nextId++;
-    s.clans[id] = { id, n: "Panství " + p.n, house: houseName(c.n), t: "pán", type: "dyn", cul: s.clans[old].cul, col: "#888", hre: s.clans[old].hre, aggr: 0.5, alive: true, leader: c.id, capital: p.id, gold: 100, grain: 200, kone: 10, zbroj: 10, prestige: 40, piety: 40, tax: 2, rel: {}, techs: Object.assign({}, s.clans[old].techs), res: { cur: null, pts: 0 }, vassalOf: null, vassalSince: 0, titles: [], excom: 0, last: {}, rebel: true };
-    for (const o of aliveClans(s)) { s.clans[id].rel[o.id] = 0; o.rel[id] = 0; } s.pope.op[id] = 0; for (const e of EXT_ELECTORS) s.hre.ext[e.id][id] = 0;
-    c.cl = id; c.loy = 100; c.dyn = 1; c.rank = 4;
-    transferProv(s, p.id, id, "vzpoura"); p.lord = c.id;
+    const id = foundClan(s, old, c, [p], { n: "Panství " + p.n, house: houseName(c.n), set: { rebel: true } });
     s.wars.push({ a: id, b: old, start: s.turn }); addRel(s, id, old, -80);
     news(s, `${c.n} se vzbouřil a prohlásil kraj ${p.n} za své panství!`, "vazalove", [old, id]);
   }
@@ -169,6 +166,7 @@ function heirSucceeds(s, cid, why) {
     news(s, `${C.house}: ${txt}`, "rod", [cid]);
     if (isPlayer(s, cid)) s.events.push({ id: "_succ", txt });
     if (H.st === "kid") { H.st = "off"; H.minor = true; }
+    partition(s, cid);
     return;
   }
   // vzdálený příbuzný z vedlejší linie rodu
@@ -197,11 +195,8 @@ function appanage(s, cid, son) {
   const ps = clanProvs(s, cid).filter(p => p.id !== s.clans[cid].capital).sort((a, b) => a.v - b.v);
   if (ps.length < 3) return;
   const take = ps.slice(0, Math.max(1, Math.floor(ps.length / 4)));
-  const id = "u" + s.nextId++, C = s.clans[cid];
-  s.clans[id] = { id, n: "Úděl " + take[0].n, house: C.house + " (údělní)", t: "kníže", type: "dyn", cul: C.cul, col: "#999", hre: C.hre, aggr: 0.3, alive: true, leader: son.id, capital: take[0].id, gold: 100, grain: 150, kone: 10, zbroj: 10, prestige: 60, piety: 50, tax: 2, rel: {}, techs: Object.assign({}, C.techs), res: { cur: null, pts: 0 }, vassalOf: cid, vassalSince: s.turn, titles: [], excom: 0, last: {} };
-  for (const o of aliveClans(s)) { s.clans[id].rel[o.id] = o.id === cid ? 60 : 0; o.rel[id] = o.id === cid ? 60 : 0; } s.pope.op[id] = 20; for (const e of EXT_ELECTORS) s.hre.ext[e.id][id] = 0;
-  son.cl = id; son.loc = take[0].id; son.rank = 4;
-  for (const p of take) transferProv(s, p.id, id, "úděl");
+  const C = s.clans[cid];
+  const id = foundClan(s, cid, son, take, { pre: "u", n: "Úděl " + take[0].n, house: C.house + " (údělní)", how: "úděl", relFrom: 60, set: { t: "kníže", col: "#999", aggr: 0.3, prestige: 60, piety: 50, grain: 150, vassalOf: cid, vassalSince: s.turn } });
   news(s, `${son.n} obdržel úděl (${take.map(p => p.n).join(", ")}) jako vazal hlavní linie.`, "rod", [cid, id]);
 }
 

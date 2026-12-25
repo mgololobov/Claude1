@@ -73,7 +73,7 @@ Je to samostatný projekt, s Herní dílnou (`herni-dilna/`) nesdílí žádný 
 - **Mor a karanténa**: nákazy se šíří mezi sousedními kraji (ikona na mapě), kraj lze uzavřít; v roce 1348 přichází Černá smrt, v roce 1315 Velký hladomor.
 - **Velká díla**: katedrála, kamenný most, královský palác, univerzita – staví se roky a splácí měsíčně.
 - **Kupecké zakázky** (Hospodářství): kupci poptávají obilí, koně nebo zbroj za odměnu; nedodání stojí prestiž.
-- **Křížová výprava do Pruska**, **přídomky panovníků** (Veliký, Vítězný, Stavitel, Zlatý, Pobožný, Ukrutný, Moudrý) a **roční období** na mapě (zimní sníh, podzimní barvy).
+- **Křížová výprava do Pruska**, **přídomky panovníků** (Veliký, Vítězný, Stavitel, Zlatý, Pobožný, Ukrutný, Moudrý) a **roční období** na mapě (zimní zabarvení, podzimní barvy).
 
 ## Objevy, výpravy a poklady
 - **32 objevů** v pěti oborech, každý s vlastní kresbou. Nové jsou například rybníkářství, větrný mlýn (od 1270), papírna (od 1290), směnka a banka, urbáře, kurýrní služba, astronomie, alchymie, kartografie, karanténní řád, pavézy, chov destriérů a střelný prach (od 1330). Po každém objevu se otevře okno s volbou dalšího zkoumání.
@@ -85,11 +85,18 @@ Je to samostatný projekt, s Herní dílnou (`herni-dilna/`) nesdílí žádný 
 ## Komplexní říše
 - **12 zákonů** zobrazených jako karty s obrázky; nově lesní právo, soudní souboj, cla a mýta, trestní právo, osadníci a školy. U každé volby je vidět vliv na stavy.
 - **44 vynálezů** včetně pozdních (podvojné účetnictví, vysoká pec, kompas, námořní pojištění, brigantina, ruční palné zbraně, bombardy, plavební komora). Výzkum se s každým objevem prodražuje o 6 %, aby vydržel na celou hru.
-- **Počasí roku** (mírný, požehnaný, deštivý, suchý rok, krutá zima) ovlivňuje sklizeň, nemoci a vojska; na mapě je vidět padající sníh, déšť, mraky a letní výheň.
+- **Počasí roku** (mírný, požehnaný, deštivý, suchý rok, krutá zima) ovlivňuje sklizeň, nemoci a vojska; na mapě je vidět déšť, mraky a letní výheň, zima mapu zabarví do běla.
 - **Spiknutí**: nespokojení vazalové se tajně spolčují (atentát, vyloupení komory, vzpoura). Zvědové, zemský sudí a tvrdé trestní právo je mohou odhalit; pak je lze zatknout, popravit, uplatit nebo sledovat.
 - **Hra v kostky** s vazaly, mimořádná berně a amnestie jako nové činy panovníka.
 - **Řetězové události** (průzkum stříbra s výsledkem za čtyři měsíce, nemoc dědice) a další náhodné příhody: padělaná listina dávající nárok na sousední kraj, samozvanec, cizí šampion, kámen z nebe, valdenští, obvinění z čarodějnictví, kolo Štěstěny, bouře ve městě…
 - **Další historické mezníky**: sjezd ve Visegrádu 1335, začátek války Anglie s Francií 1337, povodeň 1342, zemětřesení v Basileji 1356 a velké schizma 1378.
+
+## Intriky, sok a zemský sněm
+- **Intriky** proti cizím rodům (okno „Intriky a sok“): pomluvy, rozeštvání spojenců, zapálení sýpek, podplacení purkrabího a najatý vrah. Šance závisí na rozumu vyslaného muže a na síti zvědů. Prozrazení zhorší vztah a dá soupeři záminku k válce.
+- **Síť zvědů** ve třech placených stupních pomáhá vlastním intrikám a chrání před cizími.
+- **Úhlavní sok**: silný soused se špatným vztahem ti začne škodit úklady. Nepřátelství skončí, když ztratí polovinu krajů, stane se tvým vazalem, nebo se usmíříte.
+- **Zemský sněm** se schází asi jednou za dva a půl roku. Žádáš o berni, zemskou hotovost nebo zemský mír, stavy si můžeš předem naklonit dary a pak hlasují.
+- **Rozpad velkých říší**: po smrti vládce říše s 16 a více kraji si příbuzný může vzít vzdálenou část. V říších nad 20 krajů se častěji bouří purkrabí. Hráčovy říše se to netýká.
 
 ## Mapa ze skutečných podkladů a středověký vzhled
 
@@ -120,7 +127,9 @@ src/js/07-turn.js      měsíční tah, rod a nástupnictví, výzkum, konec hry
 src/js/07c-eu.js       body vlády, stabilita, okupace, válečné skóre, mír, koalice, ideje, úkoly
 src/js/07b-world.js    obchodní cesty a Hanza, úřady, tatarské vpády, obtížnost, rozpisy příčin
 src/js/08-ai.js        umělá inteligence rodů
-src/js/09-events.js    události
+src/js/07g-intrigue.js intriky, sok, zemský sněm, zakládání nových rodů, rozpad říší
+src/js/09-events.js    události (další v 09b až 09e)
+src/js/20-intrigue-ui.js okno Intriky a sok, hlasování sněmu
 src/js/10-ui.js        rozhraní (záložky, ukládání)
 src/js/11-gfx.js       grafika: erby, politická mapa, grafy, pruhy, ikony
 src/js/12-ui-ext.js    plán měsíce, bojová obrazovka, úřady, obchodní cesty
@@ -150,5 +159,6 @@ node tests/e2e.js                 # proklikání v prohlížeči (Playwright)
 - Čtyři obtížnosti (Snadná, Normální, Těžká, Nelítostná) mění příjem hráče i protivníků, jejich chuť válčit, velikost stálých vojsk, ochotu útočit na hráče, náklady a ochotu ke smíru (`DIFF_PROF` v `07b-world.js`).
 - Protivníci verbují posádky i v míru, útočí tam, kde je soused slabý, vedou víc válek najednou, vyprošťují obléhané kraje a proti obrům (20+ krajů) se sdružují v koalice.
 - Správa rozlehlé země je nový měsíční náklad; vojsko stojí víc a kraje se rozvíjejí pomaleji.
-- Ověřeno simulací (robot za hráče, 25 let, 5 zrn): Normální drží 9–20 krajů z 18, Těžká 0–20, Nelítostná většinou padne. Robot je slabší než člověk, takže skutečný hráč obstojí lépe.
-- Známý nedostatek: Árpádovci na vyšších obtížnostech často narostou na 25–32 krajů.
+- Ověřeno simulací (robot za Přemyslovce, 25 let, 8 zrn na obtížnost, začátek s 18 kraji): Normální končí na 18–24 krajích, Těžká na 0–24, Nelítostná v 6 z 8 her pádem rodu. Robot není člověk, skutečné hraní se může lišit.
+- Árpádovci v těchto hrách končili nejvýš na 26 krajích; dřív běžně na 25–32.
+- Známý nedostatek: na Normální se v pozdní hře hromadí zlato (robot měl až 46 000 zl), chybí na co je utrácet.

@@ -510,3 +510,11 @@ svg.scene, .provart, .nomescene { border-radius: 2px; }
 #title .tcontent:not(.wide) { margin-top: 12vh; padding: 28px 30px 34px; background: rgba(16, 12, 8, .55); border: 1px solid #8a6a2a; box-shadow: 0 0 0 1px #2a1c0e, 0 0 0 6px rgba(224, 192, 112, .1), 0 20px 60px rgba(0, 0, 0, .6); border-radius: 4px; backdrop-filter: blur(3px); }
 .tnote { font-style: italic; }
 @media (max-width: 900px) { .mapsrc { display: none; } #title .tcontent:not(.wide) { margin: 6vh 12px 0; padding: 20px 16px 24px; } }
+
+/* intriky, sok a zemský sněm */
+.rivalbox { border-color: #7a1d1d; }
+.diet { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 8px 0; }
+.diet > div { border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; }
+.diet .mt { display: block; height: 7px; flex: none; background: var(--line); border-radius: 2px; overflow: hidden; } .diet .mt i { display: block; height: 100%; }
+.diet .yes { border-color: var(--good); } .diet .yes span { color: var(--good); font-weight: bold; }
+.diet .no { border-color: var(--bad); } .diet .no span { color: var(--bad); font-weight: bold; }

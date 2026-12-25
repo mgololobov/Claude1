@@ -192,7 +192,7 @@ function clanBudget(s, cid) {
   const offs = officers(s, cid);
   const allT = clanProvs(s, cid).map(p => p.troops).concat(s.armies.filter(a => a.cl === cid).map(a => a.t));
   const ex = { platy: sum(offs.map(c => (c.id === C.leader || c.dyn ? 0 : RANKS[c.rank].pay))), vojsko: sum(allT.map(t => sum(TROOP_IDS.map(k => (t[k] || 0) / 100 * TROOPS[k].up)))) * 1.3 * (isPlayer(s, cid) ? dprof(s).upkeep : 1), sprava: Math.max(0, clanProvs(s, cid).length - 6) ** 1.3 * 3 * (isPlayer(s, cid) ? dprof(s).upkeep : 1), dvur: 5 + (C.t === "král" ? 10 : 0), uroky: C.debts ? sum(C.debts.map(d => d.amount * d.rate)) : 0 };
-  if (C.laws) ex.skoly = [0, 10, 25][lawOf(s, cid, "skoly")]; if (ex.uroky && hasTechSafe(s, cid, "dvojite_ucetnictvi")) ex.uroky *= 0.67;
+  if (C.spy) ex.zvedove = SPYNET[C.spy].pay; if (C.laws) ex.skoly = [0, 10, 25][lawOf(s, cid, "skoly")]; if (ex.uroky && hasTechSafe(s, cid, "dvojite_ucetnictvi")) ex.uroky *= 0.67;
   for (const k in inc) inc[k] = r1(inc[k]); for (const k in ex) ex[k] = r1(ex[k]);
   return { inc, ex, net: r1(sum(Object.values(inc)) - sum(Object.values(ex))) };
 }

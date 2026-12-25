@@ -13,7 +13,7 @@ const OUT = path.join(__dirname, "out"); fs.mkdirSync(OUT, { recursive: true });
   const clearEvents = async () => { for (let i = 0; i < 15 && await pg.$("#modal:not(.hidden) .ch:not([disabled])"); i++) await pg.click("#modal:not(.hidden) .ch:not([disabled])"); };
   const ev = f => pg.evaluate(f);
   const tab = t => pg.click(`#tabs [data-x='["${t}"]']`);
-  const tabs = ["prehled", "mapa", "kraj", "vazalove", "vojsko", "diplo", "rise", "hosp", "stavy", "rod", "objevy", "vypravy", "kronika", "hra"];
+  const tabs = ["prehled", "mapa", "kraj", "vazalove", "vojsko", "diplo", "intriky", "rise", "hosp", "stavy", "rod", "objevy", "vypravy", "kronika", "hra"];
   await step("všechny záložky", async () => { for (const t of tabs) await tab(t); });
   await step("vazal: detail", async () => { await tab("vazalove"); const rows = await pg.$$(".otile[data-a=selOff]"); await rows[2].click(); await pg.waitForSelector(".card.sticky .meter"); });
   await step("rozkaz vazalovi", async () => {
@@ -64,6 +64,9 @@ const OUT = path.join(__dirname, "out"); fs.mkdirSync(OUT, { recursive: true });
   await step("kostky, spiknutí a počasí", async () => { await clearEvents(); await ev(() => { S.weather = { t: "zima", y: S.year }; const v = officers(S, me()).find(c => c.id !== P(S).leader && !c.dyn); v.loy = 30; S.plots = [{ id: "plE", lead: v.id, m: [v.id], str: 45, goal: "atentat", known: true }]; P(S).gold = 3000; P(S).deedTurn = -1; render(); });
     await tab("vlada"); if (!(await pg.$("text=Tajná služba a spiknutí"))) throw new Error("spiknutí"); await pg.click(`[data-a=deed][data-x='["kostky"]']`); await pg.waitForSelector("#modal:not(.hidden) .ch"); await pg.click("#modal:not(.hidden) .ch:not([disabled])"); await pg.waitForSelector(".dicebox"); await pg.screenshot({ path: path.join(OUT, "kostky.png") }); await clearEvents();
     await tab("mapa"); if (!(await pg.$(`svg.map rect[fill="#eef3f8"]`)) || (await pg.$(".wx-snow"))) throw new Error("sníh"); await pg.screenshot({ path: path.join(OUT, "pocasi.png") }); await pg.click(`[data-a=plot][data-x='["plE","zatknout"]']`).catch(() => {}); });
+  await step("intriky, sok a sněm", async () => { await clearEvents(); await ev(() => { P(S).gold = 5000; P(S).grain = 5000; S.rival = { id: "arpad", since: S.turn, p0: 18 }; for (const c of officers(S, me())) c.acted = -1; render(); }); await tab("intriky"); await pg.screenshot({ path: path.join(OUT, "intriky.png"), fullPage: true });
+    await pg.click("[data-a=spynet][data-x='[2]']"); await pg.click(`[data-a=intrigue][data-x='["zhar"]']`); await pg.waitForSelector("#modal:not(.hidden) .ch"); await clearEvents();
+    await ev(() => { S.events = [{ id: "_snem" }]; render(); }); await pg.click("#modal .ch"); await pg.waitForSelector(".diet"); await pg.screenshot({ path: path.join(OUT, "snem.png") }); await pg.click("#modal .ch:last-of-type"); await pg.waitForSelector(".diet .yes, .diet .no"); await pg.screenshot({ path: path.join(OUT, "snem2.png") }); await clearEvents(); });
   await step("24 měsíců", async () => { for (let i = 0; i < 24; i++) { await clearEvents(); await pg.click("button.main"); } await clearEvents(); if (await ev(() => S.turn) < 20) throw new Error("tah"); });
   await step("všechny záložky po hře + snímky", async () => { for (const t of tabs) { await clearEvents(); await tab(t); await pg.screenshot({ path: path.join(OUT, t + ".png"), fullPage: true }); } });
   await step("uložení a načtení", async () => { await pg.click(`[data-a=save][data-x='[1]']`); const t = await ev(() => S.turn); await clearEvents(); await pg.click("button.main"); await clearEvents(); await tab("hra"); await pg.click(`[data-a=load][data-x='[1]']`); if (await ev(() => S.turn) !== t) throw new Error("načtení"); });

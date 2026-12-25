@@ -134,13 +134,16 @@ function rollEvents(s) {
   const tot = sum(pool.map(([, E]) => E.w || 1)); let x = rnd(s) * tot;
   for (const [id, E] of pool) { x -= E.w || 1; if (x <= 0) { const ev = Object.assign({ id }, E.init ? E.init(s) : {}); if ("pid" in ev && !ev.pid) return; if (E.pre) E.pre(s, ev); s.events.push(ev); s.flags["ev_" + id] = s.turn + 18; return; } }
 }
+// Když na žádnou volbu nejsou prostředky, musí jít událost aspoň zavřít – jinak by hra uvázla.
+// Podobně po pádu rodu: události, které čekaly ve frontě, už jen skončí.
+function evChoices(s, E, ev) { if (!P(s).alive && EVENTS[ev.id]) return [{ t: "Tvůj rod už nevládne", e: () => "" }]; const chs = typeof E.ch === "function" ? E.ch(s, ev) : E.ch; return chs.some(c => !c.ok || c.ok(s, ev)) ? chs : chs.concat([{ t: "Není z čeho platit – nechat být", e: () => "" }]); }
 function eventView(s, ev) {
-  const E = evDef(ev.id), T = x => (typeof x === "function" ? x(s, ev) : x), chs = typeof E.ch === "function" ? E.ch(s, ev) : E.ch;
+  const E = evDef(ev.id), T = x => (typeof x === "function" ? x(s, ev) : x), chs = evChoices(s, E, ev);
   return { t: T(E.t), txt: T(E.txt), ch: chs.map((c, i) => ({ i, t: T(c.t), d: c.d, ok: !c.ok || c.ok(s, ev) })) };
 }
 function resolveEvent(s, idx, ci) {
   const ev = s.events[idx]; if (!ev) return "Není událost.";
-  const E = evDef(ev.id), chs = typeof E.ch === "function" ? E.ch(s, ev) : E.ch, c = chs[ci]; if (!c) return "Neplatná volba.";
+  const E = evDef(ev.id), chs = evChoices(s, E, ev), c = chs[ci]; if (!c) return "Neplatná volba.";
   if (c.ok && !c.ok(s, ev)) return "Tuto možnost nelze zvolit.";
   if (E.pre && SPECIAL[ev.id] && !ev._pre) { E.pre(s, ev); ev._pre = 1; }
   const title = typeof E.t === "function" ? E.t(s, ev) : E.t, ct = typeof c.t === "function" ? c.t(s, ev) : c.t;

@@ -208,3 +208,40 @@ test("Zákony, cena výzkumu, počasí, spiknutí, kostky a řetězové událost
   assert.ok(E.diceScore([6, 6, 6]) > E.diceScore([6, 6, 5]) && E.diceScore([1, 1, 2]) > E.diceScore([6, 5, 4]));
   E.later(s, s.turn + 2 - s.turn, { id: "_dedic2", ok: true }); let got = false; for (let i = 0; i < 3 && !got; i++) { s.events = []; E.endTurn(s); got = s.events.some(e => e.id === "_dedic2"); } assert.ok(got, "odložená událost přišla");
 });
+
+test("vzpoura a úděl založí úplný rod, hra běží dál", () => {
+  let founded = 0;
+  for (let seed = 1; seed < 9; seed++) { const s = E.newGame({ seed }); const p = E.clanProvs(s, "arpad").find(q => q.lord && !s.chars[q.lord].dyn && q.id !== s.clans.arpad.capital);
+    E.vassalRevolt(s, s.chars[p.lord]); if (Object.values(s.clans).some(c => c.rebel)) founded++; play(s, 3); finite(s); }
+  assert.ok(founded >= 1);
+  const s = E.newGame({ seed: 3 }); const son = E.officers(s, "arpad").find(c => c.id !== s.clans.arpad.leader); E.appanage(s, "arpad", son); assert.ok(s.clans[son.cl].mp); play(s, 3);
+  const old = E.newGame({ seed: 4 }); delete old.clans.wettin.mp; delete old.clans.wettin.claims; play(old, 2); // oprava starší uložené hry
+});
+
+test("rozpad velké říše po smrti vládce", () => {
+  let n = 0; for (let seed = 1; seed < 9; seed++) { const s = E.newGame({ seed }); const id = E.partition(s, "arpad"); if (!id) continue; n++; assert.ok(E.clanProvs(s, id).length >= 3); assert.equal(E.clanProvs(s, id).length + E.clanProvs(s, "arpad").length, 18); assert.ok(E.leaderOf(s, "arpad") && E.leaderOf(s, id)); assert.notEqual(s.clans.arpad.leader, s.clans[id].leader); play(s, 4); finite(s); }
+  assert.ok(n >= 1); assert.equal(E.partition(E.newGame({ seed: 1 }), "premysl"), null, "hráčova říše se sama nerozpadne");
+});
+
+test("intriky, sok a zemský sněm", () => {
+  for (const k of Object.keys(E.INTRIGUES)) for (let seed = 1; seed < 7; seed++) { const s = E.newGame({ seed }); const C = E.P(s); C.gold = 5000; const a = E.officers(s, "premysl").find(c => c.id !== C.leader && !c.army);
+    assert.equal(E.doIntrigue(s, "arpad", k, a.id), null, k); assert.equal(C.gold <= 5000 - E.INTRIGUES[k].cost, true); assert.ok(E.doIntrigue(s, "arpad", k, a.id), "druhá hned nejde"); play(s, 1); finite(s); }
+  const s = E.newGame({ seed: 5 }), C = E.P(s), a = E.officers(s, "premysl").find(c => c.id !== C.leader); const c0 = E.intrigueChance(s, "premysl", "arpad", "zhar", a); E.setSpyNet(s, 3); assert.ok(E.intrigueChance(s, "premysl", "arpad", "zhar", a) > c0); assert.equal(E.clanBudget(s, "premysl").ex.zvedove, 60);
+  s.rival = { id: "arpad", since: 0, p0: 18 }; s.events = []; for (let i = 0; i < 12; i++) E.rivalStrike(s, "arpad"); assert.equal(s.events.length, 12); resolveAll(s); finite(s);
+  s.rival = { id: "arpad", since: 0, p0: 99 }; E.rivalTick(s); assert.equal(s.rival, null, "zlomený sok"); s.events = [{ id: "_snem" }];
+  C.gold = C.grain = 5000; E.resolveEvent(s, 0, 0); assert.equal(s.events[0].ask, "berne"); const o0 = E.dietOdds(s, s.events[0], "slechta"); E.resolveEvent(s, 0, 0); assert.ok(E.dietOdds(s, s.events[0], "slechta") > o0);
+  const v = E.eventView(s, s.events[0]); E.resolveEvent(s, 0, v.ch.length - 1); assert.ok(s.events[0].res); resolveAll(s); assert.equal(s.events.length, 0);
+});
+
+test("událost jde zavřít i bez peněz", () => {
+  const s = E.newGame({ seed: 6 }); E.P(s).gold = 0; E.P(s).grain = 0; E.P(s).prestige = 0;
+  for (const [id, D] of Object.entries(E.EVENTS)) { let ev; try { ev = Object.assign({ id }, D.init ? D.init(s) : {}); if ("pid" in ev && !ev.pid) continue; if (D.c && !D.c(s)) continue; } catch (e) { continue; } assert.ok(E.eventView(s, ev).ch.some(c => c.ok), id); }
+});
+
+test("po pádu rodu nečekané události hru neshodí", () => {
+  const s = E.newGame({ seed: 7 }); const evs = [];
+  for (const [id, D] of Object.entries(E.EVENTS)) { if (D.c && !D.c(s)) continue; const ev = Object.assign({ id }, D.init ? D.init(s) : {}); if ("pid" in ev && !ev.pid) continue; evs.push(ev); }
+  assert.ok(evs.length > 20);
+  for (const p of E.clanProvs(s, "premysl")) E.transferProv(s, p.id, "arpad", "test"); E.P(s).alive = false; E.P(s).capital = null;
+  for (const ev of evs) { s.events = [ev]; assert.equal(E.eventView(s, ev).ch.length, 1, ev.id); assert.equal(E.resolveEvent(s, 0, 0), null, ev.id); assert.equal(s.events.length, 0, ev.id); }
+});
