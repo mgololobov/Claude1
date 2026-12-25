@@ -128,7 +128,7 @@ function acceptProposal(s, e) {
 
 function evDef(id) { return EVENTS[id] || SPECIAL[id]; }
 function rollEvents(s) {
-  if (!P(s).alive || !chance(s, 0.3)) return;
+  if (!P(s).alive || !chance(s, 0.3 * evK(s))) return;
   // volba krále: hlas hráče jako kurfiřta
   const pool = Object.entries(EVENTS).filter(([id, E]) => (!E.c || E.c(s)) && !(s.flags["ev_" + id] > s.turn));
   const tot = sum(pool.map(([, E]) => E.w || 1)); let x = rnd(s) * tot;

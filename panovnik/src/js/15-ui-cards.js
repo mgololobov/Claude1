@@ -99,8 +99,8 @@ function tHosp() {
   return `<div class="tiles">${tile("Příjem", fmt(ti), "zlatých měsíčně")}${tile("Výdaje", fmt(te), "zlatých měsíčně")}${tile("Bilance", `<span class="${b.net < 0 ? "bad" : "good"}">${sg(b.net)}</span>`, "za měsíc")}${tile("Obilí", fmt(C.grain), `spotřeba ${r1(clanGrainUse(S, me()))}/měs., žně v září`)}</div>
   <div class="grid">${card("Odkud plyne zlato", moneyBars(b.inc, INC_N, "#b08a2e"))}${card("Kam odtéká", moneyBars(b.ex, EXP_N, "#a3332b"))}
   ${card("Daně a trh", `<div class="kv"><span>Daňová zátěž</span>${sel("taxs", TAX_LEVELS.map((t, i) => [i, t]), C.tax, `data-a="tax" data-x='[]'`)}<span>Inflace</span><span>${Math.round(S.inflation * 100)} %</span></div><p class="small muted">Vyšší daně = víc zlata, ale nižší spokojenost lidu.</p><div class="gcards">${goods}</div>`)}
-  ${contractsCard()}
-  ${routesCard()}
+  ${hoardCard(ti)}${courtCard()}${harvestCard()}
+  ${improveCard()}${landCard()}
   ${card("Lombardští bankéři", `${(C.debts || []).map((d, i) => `<div class="row">Dluh ${fmt(d.amount)} zl, úrok ${r1(d.amount * d.rate)} zl/měs. ${btn("Splatit", "repay", [i])}</div>`).join("") || '<p class="muted small">Nemáš dluhy.</p>'}<div class="row"><input type="number" id="loan" value="200" step="100"> ${btn("Půjčit si", "borrow")} <span class="small muted">strop ${maxLoan(S, me())} zl</span></div>`)}
   ${card("Výnos krajů", provRows.map(p => { const v = provGold(S, p) + provMines(S, p).gold + routeIncomeProv(S, p); return `<div class="mbar"><span>${btn(esc(p.n), "prov", [p.id])}</span><i style="width:${v / mx * 100}%;background:${p.cores.includes(me()) ? "#b08a2e" : "#e68c28"}"></i><b>${r1(v)}</b></div>`; }).join(""), "wide")}</div>`;
 }

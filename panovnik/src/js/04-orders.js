@@ -1,8 +1,8 @@
 // Rozkazy vazalům a správa rodu (platí pro hráče i pro umělou inteligenci).
 
-function agriCap(s, p) { let m = p.agriMax; if (hasTech(s, p.owner, "pluh") && p.ter === "n") m += 15; if (hasTech(s, p.owner, "kolonizace")) m += 10; return m; }
-function comCap(s, p) { let m = p.comMax + (p.b.mesto || 0) * 25 + (p.b.pristav || 0) * 20 + (p.b.vinice || 0) * 5; if (hasTech(s, p.owner, "cechy") && (p.city || p.b.mesto)) m += 10; return m; }
-function troopCap(p) { return Math.round(p.pop * 80 + p.castle * 300); }
+function agriCap(s, p) { let m = p.agriMax + bl(p, "mlyny") * 6; if (hasTech(s, p.owner, "pluh") && p.ter === "n") m += 15; if (hasTech(s, p.owner, "kolonizace")) m += 10; return m; }
+function comCap(s, p) { let m = p.comMax + (p.b.mesto || 0) * 25 + (p.b.pristav || 0) * 20 + (p.b.vinice || 0) * 5 + townComCap(p); if (hasTech(s, p.owner, "cechy") && (p.city || p.b.mesto)) m += 10; return m; }
+function troopCap(p) { return Math.round(p.pop * 80 + p.castle * 300 + bl(p, "zbrojnice") * 600); }
 function costMult(s, cid) { const C = s.clans[cid]; return C.laws ? [1.15, 1, 0.85][C.laws.robota] : 1; }
 function buildCost(s, cid, b, p) { const B = BUILD[b]; const lvl = b === "hrad" ? p.castle : (p.b[b] || 0); return Math.round(B.cost * (1 + lvl * 0.5) * costMult(s, cid) * (hasTech(s, cid, "gotika") ? 0.8 : 1) * (hasCourt(s, cid, "stavitel") ? 0.9 : 1)); }
 function buildLevel(p, b) { return b === "hrad" ? p.castle : (p.b[b] || 0); }
@@ -156,8 +156,8 @@ function capture(s, c, by) { for (const p of Object.values(s.provs)) if (p.lord 
 
 // ---------- vazalové ----------
 function promote(s, cid, id) { const c = chr(s, id); if (!c || c.cl !== cid || c.st !== "off") return "Není."; if (c.rank >= 4) return "Nejvyšší hodnost."; if (c.merit < RANKS[c.rank + 1].merit) return `Málo zásluh (${Math.round(c.merit)}/${RANKS[c.rank + 1].merit}).`; c.rank++; c.loy = Math.min(100, c.loy + 12); log(s, `${c.n} povýšen na hodnost ${RANKS[c.rank].n}.`, "vazalove", [cid]); return null; }
-function reward(s, cid, id, g) { const c = chr(s, id); g = Math.floor(g); if (!c || c.cl !== cid) return "Není."; if (g <= 0) return "Zadej částku."; if (!pay(s, cid, g)) return "Nedostatek zlata."; const v = Math.round(g / (4 + c.rank * 2) * (c.traits.includes("lakomy") ? 1.4 : 1)); c.loy = Math.min(100, c.loy + v); if (c.amb && c.amb.t === "dar") c.amb.gifts += g; log(s, `${c.n} obdržel dar ${g} zl (věrnost +${v}).`, "vazalove", [cid]); return null; }
-function makeLord(s, cid, pid, id) { const p = s.provs[pid], c = chr(s, id); if (!p || p.owner !== cid || !c || c.cl !== cid || c.st !== "off") return "Nelze."; if (c.loc !== pid) return "Vazal musí být v kraji."; p.lord = id; c.loy = Math.min(100, c.loy + 6); log(s, `${c.n} se stal purkrabím kraje ${p.n}.`, "vazalove", [cid]); return null; }
+function reward(s, cid, id, g) { const c = chr(s, id); g = Math.floor(g); if (!c || c.cl !== cid) return "Není."; if (g <= 0) return "Zadej částku."; if (!pay(s, cid, g)) return "Nedostatek zlata."; const v = Math.round(g / (4 + c.rank * 2) * (c.traits.includes("lakomy") ? 1.4 : 1)); c.loy = Math.min(100, c.loy + v); if (c.amb && c.amb.t === "dar") c.amb.gifts += g; if (g >= 100 && isPlayer(s, cid)) remember(s, c, s.clans[cid].leader, "vdek", 4, "štědrý dar"); log(s, `${c.n} obdržel dar ${g} zl (věrnost +${v}).`, "vazalove", [cid]); return null; }
+function makeLord(s, cid, pid, id) { const p = s.provs[pid], c = chr(s, id); if (!p || p.owner !== cid || !c || c.cl !== cid || c.st !== "off") return "Nelze."; if (c.loc !== pid) return "Vazal musí být v kraji."; p.lord = id; c.loy = Math.min(100, c.loy + 6); if (isPlayer(s, cid)) remember(s, c, s.clans[cid].leader, "vdek", 7, "svěřený kraj"); log(s, `${c.n} se stal purkrabím kraje ${p.n}.`, "vazalove", [cid]); return null; }
 function dismissOff(s, cid, id) { const c = chr(s, id); if (!c || c.cl !== cid || c.dyn || c.id === s.clans[cid].leader) return "Nelze propustit."; for (const p of Object.values(s.provs)) if (p.lord === id) p.lord = null; c.st = "wand"; c.cl = null; c.rank = 0; assignLords(s, cid); log(s, `${c.n} byl propuštěn ze služby.`, "vazalove", [cid]); return null; }
 function captiveAction(s, cid, id, act) {
   const c = chr(s, id); if (!c || c.st !== "cap" || c.capBy !== cid) return "Není to tvůj zajatec.";

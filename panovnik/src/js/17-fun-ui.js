@@ -2,7 +2,7 @@
 
 function deedsCard() {
   const left = deedsLeft(S);
-  return card(`Činy panovníka ${left ? '<span class="pill good">1 čin tento měsíc</span>' : '<span class="pill">už jednal – příští měsíc</span>'}`, `<div class="deeds">${Object.entries(DEEDS).map(([k, D]) => `<div class="deed${left ? "" : " used"}">${scene(D.art, 320, 90)}<div class="dd"><b>${D.n}</b><div class="small">${D.d}</div><div class="row"><span class="small muted">${D.cost ? D.cost + " zl" : "zdarma"}</span><span class="sp"></span>${btn("Vykonat", "deed", [k], left && P(S).gold >= D.cost ? null : left ? "Málo zlata" : "Už jednal", "go")}</div></div></div>`).join("")}</div>`, "wide");
+  return card(`Činy panovníka ${left ? '<span class="pill good">1 čin tento měsíc</span>' : '<span class="pill">už jednal – příští měsíc</span>'}`, `<div class="deeds">${Object.entries(DEEDS).map(([k, D]) => `<div class="deed${left ? "" : " used"}">${scene(D.art, 320, 90)}<div class="dd"><b>${D.n}</b><div class="small">${D.d}</div><div class="row"><span class="small muted">${D.cost ? D.cost + " zl" : ["svata", "oslava"].includes(k) ? "podle volby" : "zdarma"}</span><span class="sp"></span>${btn(deedCd(S, k) ? `Za ${deedCd(S, k)} měs.` : "Vykonat", "deed", [k], !left ? "Už jednal" : deedBlock(S, k) || (P(S).gold >= D.cost ? null : "Málo zlata"), "go")}</div></div></div>`).join("")}</div>`, "wide");
 }
 function worksCard() {
   const C = P(S), ws = C.works || {}, myP = clanProvs(S, me()).filter(p => !p.occ);

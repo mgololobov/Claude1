@@ -16,7 +16,7 @@ function routeState(s, R) { let open = 0; for (let i = 1; i < R.provs.length; i+
 function routeIncomeProv(s, p) {
   let g = 0;
   for (const R of ROUTES) if (R.provs.includes(p.id)) g += R.v * 0.5 * routeState(s, R) * (1 + (p.b.mesto || 0) * 0.3) * (R.hanza && p.hanza ? 1.6 : 1);
-  const C = s.clans[p.owner]; return g * (1 + (hasTechSafe(s, p.owner, "smenka") ? 0.15 : 0) + ((C && C.tradeBonus) || 0)) * realmTradeMult(s, p.owner);
+  const C = s.clans[p.owner]; return g * bandMult(p) * townRouteMult(s, p) * (1 + (hasTechSafe(s, p.owner, "smenka") ? 0.15 : 0) + ((C && C.tradeBonus) || 0)) * realmTradeMult(s, p.owner);
 }
 const provRoutes = p => ROUTES.filter(R => R.provs.includes(p.id));
 function joinHanza(s, cid, pid) {
@@ -78,6 +78,7 @@ function loyBreakdown(s, p) {
   const C = s.clans[p.owner], L = chr(s, p.lord), rows = [["Základ", 50]];
   rows.push([L ? `Purkrabí ${L.n} (správa ${st(L, "spr")})` : "Bez purkrabího", L ? Math.round(st(L, "spr") / 6) : -5]);
   if (C.tax !== 2) rows.push(["Daně: " + TAX_LEVELS[C.tax], -(C.tax - 2) * 8]);
+  if (townLoy(p)) rows.push(["Kostely, špitály a pivo", townLoy(p)]);
   if (p.b.klaster) rows.push(["Klášter", p.b.klaster * 4]);
   if (hasTech(s, p.owner, "zakonik")) rows.push(["Zemský zákoník", 5]);
   if (s.turn - p.conq < 24) rows.push(["Nedávno dobyto", -15]);
@@ -93,6 +94,8 @@ function loyBreakdown(s, p) {
 function offLoyBreakdown(s, c) {
   const C = s.clans[c.cl], lordOf = Object.values(s.provs).some(p => p.lord === c.id), rows = [["Základ", 52], ["Hodnost " + RANKS[c.rank].n, c.rank * 5]];
   if (lordOf) rows.push(["Je purkrabím", 6]);
+  const bm = Math.round(bondSum(s, c, C.leader)); if (bm) rows.push([bm > 0 ? "Dobré vzpomínky" : "Křivdy", bm]);
+  if (isPlayer(s, c.cl) && c.party && C.party) { const pv = Math.round((C.party[c.party] - 50) / 5); if (pv) rows.push([PARTIES[c.party].n, pv]); }
   if (C.offices && Object.values(C.offices).includes(c.id)) rows.push(["Dvorský úřad", 10]);
   rows.push(["Prestiž rodu", Math.round(Math.min(15, C.prestige / 40))]);
   const tl = sum(c.traits.map(k => (TRAITS[k] && TRAITS[k].loy) || 0)); if (tl) rows.push(["Povaha", tl]);

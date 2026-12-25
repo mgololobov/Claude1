@@ -112,6 +112,18 @@ Je to samostatný projekt, s Herní dílnou (`herni-dilna/`) nesdílí žádný 
 - Písma Almendra (nadpisy, popisky mapy) a Uncial Antiqua (iniciály, název) jsou vložena přímo do souboru hry; obě mají licenci SIL OFL.
 - Podklady se znovu vytvoří příkazem `python3 tools/geo.py <složka s geojson Natural Earth> <složka s dlaždicemi výšek>`.
 
+## Pokladna, města a osobní život
+
+- **Pokladna:** nad strop komory (čtyři měsíční příjmy) mizí část zlata. Investovat jde do dvora, zvelebení krajů, koupě země a drahých velkých děl.
+- **Nebezpečí:** lapkové v krajích, najímané roty (mohou se vzbouřit), výkyvy úrody.
+- **Města:** osm zaměření, stavby bez konce (rozšíření hranic města), obchodní smlouvy a karavany.
+- **Objezd země** se zastávkami a setkáními. **Kratochvíle:** lov podle zvěře, svatá cesta, oslavy, ples, šachy, lázně. Slavnosti, trhy a svatby v zemi i ve městech.
+- **Zdraví:** nemoci postav s léčbou, epidemie vedle moru (neštovice, úplavice, zimnice, dobytčí mor).
+- **Dvůr:** družina o osmi místech, manželka s vlastní vůlí, strany u dvora, volba biskupů, sbírky trofejí, svatých předmětů a umění.
+- **Rod:** výchova dětí příhodami, paměť přátelství a křivd, levobočci, uchazeči o trůn, rodová kronika.
+- **Velitelé** získávají zkušenosti a přezdívky. **Cíle vlády** si hráč volí sám.
+- **Průvodce**, počet událostí, zvuky a hudba (skládané v prohlížeči), přenos hry souborem i textem.
+
 ## Struktura
 
 ```
@@ -127,6 +139,11 @@ src/js/07-turn.js      měsíční tah, rod a nástupnictví, výzkum, konec hry
 src/js/07c-eu.js       body vlády, stabilita, okupace, válečné skóre, mír, koalice, ideje, úkoly
 src/js/07b-world.js    obchodní cesty a Hanza, úřady, tatarské vpády, obtížnost, rozpisy příčin
 src/js/08-ai.js        umělá inteligence rodů
+src/js/07h-treasury.js, 07i-perils.js, 07j-towns.js, 07k-progress.js  pokladna, nebezpečí, města, objezd
+src/js/07l-health.js, 07m-pastimes.js, 07n-retinue.js  nemoci, kratochvíle, družina a sbírky
+src/js/07o-bonds.js, 07p-house.js, 07q-reign.js  vzpomínky a výchova, dědictví a strany, manželka a cíle
+src/js/09f až 09k         události těchto částí
+src/js/21 až 28           jejich okna, průvodce a zvuk
 src/js/07g-intrigue.js intriky, sok, zemský sněm, zakládání nových rodů, rozpad říší
 src/js/09-events.js    události (další v 09b až 09e)
 src/js/20-intrigue-ui.js okno Intriky a sok, hlasování sněmu
@@ -161,4 +178,4 @@ node tests/e2e.js                 # proklikání v prohlížeči (Playwright)
 - Správa rozlehlé země je nový měsíční náklad; vojsko stojí víc a kraje se rozvíjejí pomaleji.
 - Ověřeno simulací (robot za Přemyslovce, 25 let, 8 zrn na obtížnost, začátek s 18 kraji): Normální končí na 18–24 krajích, Těžká na 0–24, Nelítostná v 6 z 8 her pádem rodu. Robot není člověk, skutečné hraní se může lišit.
 - Árpádovci v těchto hrách končili nejvýš na 26 krajích; dřív běžně na 25–32.
-- Známý nedostatek: na Normální se v pozdní hře hromadí zlato (robot měl až 46 000 zl), chybí na co je utrácet.
+- Se všemi mechanikami (robot za Přemyslovce, 20 let, 3 hry na Normální a 3 na Těžkou): 10 až 20 krajů, poklad při měření každé čtyři roky nejvýš asi 1 500 zl. Dřív se na Normální nahromadilo až 46 000 zl.

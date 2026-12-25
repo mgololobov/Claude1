@@ -162,8 +162,8 @@ test("EU: záminka, okupace, válečné skóre a mírová smlouva", () => {
 
 test("Herní nápady: činy, turnaj, mor a karanténa, velká díla, zakázky", () => {
   const s = E.newGame({ seed: 31 }); const C = s.clans.premysl; s.events = []; C.gold = 20000;
-  const pr0 = C.prestige; assert.equal(E.doDeed(s, "objezd"), null); assert.ok(C.prestige > pr0);
-  assert.ok(E.doDeed(s, "hostina"), "jen jeden čin za měsíc");
+  const pr0 = C.prestige; assert.equal(E.doDeed(s, "hostina"), null); assert.ok(C.prestige > pr0);
+  assert.ok(E.doDeed(s, "soud"), "jen jeden čin za měsíc");
   s.events = []; E.endTurn(s); s.events = [];
   assert.equal(E.doDeed(s, "turnaj"), null); const ev = s.events.find(e => e.id === "_joust");
   if (ev) { for (let i = 0; i < 6 && !ev.done; i++) E.joustPass(s, ev, "stit"); assert.ok(ev.done, "klání skončí"); }
@@ -244,4 +244,61 @@ test("po pádu rodu nečekané události hru neshodí", () => {
   assert.ok(evs.length > 20);
   for (const p of E.clanProvs(s, "premysl")) E.transferProv(s, p.id, "arpad", "test"); E.P(s).alive = false; E.P(s).capital = null;
   for (const ev of evs) { s.events = [ev]; assert.equal(E.eventView(s, ev).ch.length, 1, ev.id); assert.equal(E.resolveEvent(s, 0, 0), null, ev.id); assert.equal(s.events.length, 0, ev.id); }
+});
+
+const drain = s => { let k = 0; while (s.events.length && k++ < 80) { const e = s.events[0], v = E.eventView(s, e); assert.ok(typeof v.txt === "string" && !/undefined|NaN/.test(v.t + v.txt + v.ch.map(c => c.t).join()), e.id + ": " + v.t + v.txt); const c = v.ch.filter(x => x.ok); assert.ok(c.length, e.id); E.resolveEvent(s, 0, c[k % c.length].i); } assert.equal(s.events.length, 0); };
+
+test("pokladna: ztráty, dvůr, zvelebení, koupě země", () => {
+  const s = E.newGame({ seed: 11 }), C = E.P(s); s.events = []; C.gold = 1000; assert.equal(E.clanBudget(s, "premysl").ex.ztraty, undefined); C.gold = 40000; assert.ok(E.clanBudget(s, "premysl").ex.ztraty > 200);
+  const d0 = E.clanBudget(s, "premysl").ex.dvur; assert.equal(E.setCourt(s, 3), null); assert.ok(E.clanBudget(s, "premysl").ex.dvur > d0); assert.ok(E.setCourt(s, 1), "jednou za rok");
+  const c0 = E.improveCost(s, "premysl", "praha"), m0 = s.provs.praha.comMax; assert.equal(E.improve(s, "premysl", "praha", "cesty"), null); s.provs.praha.siege = null; for (let i = 0; i < 9; i++) E.treasuryTick(s); assert.equal(s.provs.praha.comMax, m0 + 12); assert.ok(E.improveCost(s, "premysl", "praha") > c0);
+  const p = E.landOffers(s).find(q => q.id !== s.clans[q.owner].capital && E.clanProvs(s, q.owner).length >= 3), o = p.owner; assert.ok(E.canBuyLand(s, p.id)); E.addRel(s, "premysl", o, 120); s.clans[o].gold = 100; s.wars = []; C.gold = 60000;
+  assert.equal(E.buyLand(s, p.id), null); assert.equal(p.owner, "premysl"); assert.ok(s.clans[o].gold > 1000); assert.ok(E.canBuyLand(s, E.landOffers(s)[0].id)); play(s, 3); finite(s);
+});
+
+test("lapkové, roty a úroda", () => {
+  const s = E.newGame({ seed: 12 }), C = E.P(s), p = s.provs.praha; C.gold = 9000; const g0 = E.provGold(s, p); E.addBand(s, p, 80); assert.ok(E.provGold(s, p) < g0); p.troops.pesi = 3000;
+  assert.equal(E.doBandits(s, "praha", "vyhnat"), null); assert.ok(p.band < 80); assert.ok(E.doBandits(s, "praha", "vyhnat")); s.turn++; p.band = 50; const z = p.troops.zoldneri; assert.equal(E.doBandits(s, "praha", "najmout"), null); assert.equal(p.troops.zoldneri, z + 400);
+  E.companyTick(s); const o = s.compOffers[0], z1 = p.troops.zoldneri; assert.equal(E.hireCompany(s, o.id, "praha"), null); assert.equal(p.troops.zoldneri, z1 + o.men); C.gold = 0; s.events = []; E.companyTick(s); assert.equal(C.comps.length, 0); assert.ok(p.band > 0 || Object.values(s.provs).some(q => q.band)); drain(s);
+  C.gold = 5000; E.harvestRoll(s); const hv = Object.values(s.provs).map(q => q.hv); assert.ok(Math.min(...hv) < 0.9 && Math.max(...hv) > 1.05); s.events = [{ id: "_neuroda", ps: ["praha"] }, { id: "_hojnost", ps: ["praha"] }]; drain(s); finite(s);
+});
+
+test("města, smlouvy a karavany", () => {
+  const s = E.newGame({ seed: 13 }), C = E.P(s), p = s.provs.praha; C.gold = 9000; s.events = []; const cap0 = E.comCap(s, p), g0 = E.provGold(s, p);
+  assert.equal(E.setSpec(s, "premysl", "praha", "sukno"), null); assert.ok(E.provGold(s, p) > g0); assert.ok(E.setSpec(s, "premysl", "praha", "trhy"), "tři roky nelze měnit"); p.specM = 40; assert.equal(E.specLv(p), 2);
+  p.b.predmesti = 5; assert.equal(E.comCap(s, p), cap0 + 50); p.build = null; const c5 = E.buildCost(s, "premysl", "predmesti", p); p.b.predmesti = 30; assert.ok(E.buildCost(s, "premysl", "predmesti", p) > c5); assert.equal(E.buildDirect(s, "premysl", "praha", "predmesti"), null);
+  E.addRel(s, "premysl", "arpad", 150); s.wars = []; assert.equal(E.signTreaty(s, "arpad"), null); assert.ok(E.clanBudget(s, "premysl").inc.smlouvy > 0); assert.equal(E.sendCaravan(s, "lubek", 500, 1), null); for (let i = 0; i < 4; i++) E.townTick(s); assert.ok(s.events.some(e => e.id === "_karavana")); drain(s); finite(s);
+});
+
+test("objezd země, kratochvíle, nemoci a epidemie", () => {
+  const s = E.newGame({ seed: 14 }), C = E.P(s); C.gold = 9000; s.events = []; const st = E.clanProvs(s, "premysl").filter(p => p.id !== C.capital && E.ownPath(s, C.capital, p.id)).slice(0, 3).map(p => p.id);
+  assert.equal(E.startTrip(s, st), null); assert.ok(E.doDeed(s, "hostina"), "na cestě nelze"); for (let i = 0; i < 30 && C.trip; i++) E.tripTick(s); assert.equal(C.trip, null); assert.equal(s.events.filter(e => e.id === "_zastavka").length, 3); drain(s);
+  for (const k of Object.keys(E.DEEDS)) { C.deedTurn = -1; C.deedCd = {}; C.pil = null; C.gold = 9000; assert.equal(E.doDeed(s, k), null, k); s.events = s.events.filter(e => e.id !== "_joust"); drain(s); }
+  C.pil = null; E.pilgrimage(s, "rim"); for (let i = 0; i < 6; i++) E.pilgrimTick(s); assert.equal(C.pil, null); drain(s);
+  const L = E.leaderOf(s, "premysl"); L.ill = null; L.hp = 90; E.fallIll(s, L, "horecka"); assert.ok(s.events.some(e => e.id === "_onemocnel")); drain(s); for (let i = 0; i < 40 && L.ill; i++) { s.turn++; E.cure(s, L.id, "lekar"); } assert.equal(L.ill, null);
+  const p = s.provs.praha; p.plague = 0; for (const k of Object.keys(E.EPI)) { p.epi = null; p.epiFree = 0; assert.ok(E.startEpi(s, p, k)); s.events = [{ id: "_epidemie", pid: "praha", k }]; drain(s); } p.quar = 0; for (let i = 0; i < 20; i++) E.epidemicTick(s); finite(s);
+});
+
+test("texty všech událostí jsou v pořádku", () => {
+  const s = E.newGame({ seed: 15 }), C = E.P(s); C.gold = C.grain = 9000; C.prestige = 900; s.turn = 60; let n = 0;
+  for (const [id, D] of Object.entries(E.EVENTS)) for (let m = 0; m < 12; m++) { s.month = m; s.year = 1270; if (D.c && !D.c(s)) continue; const ev = Object.assign({ id }, D.init ? D.init(s) : {}); if ("pid" in ev && !ev.pid) break; if (D.pre) D.pre(s, ev); s.events = [ev]; drain(s); n++; break; }
+  assert.ok(n > 45, "událostí " + n);
+});
+
+test("družina, sbírky, vzpomínky a výchova", () => {
+  const s = E.newGame({ seed: 16 }), C = E.P(s); C.gold = 9000; s.events = [];
+  for (const r of Object.keys(E.RETINUE)) assert.equal(E.hireRet(s, r, 0), null); assert.ok(E.retCost(s) > 30); assert.equal(E.clanBudget(s, "premysl").ex.druzina, E.retCost(s)); assert.ok(E.hireRet(s, "straz", 0)); for (const k of ["plat", "zrada", "stari", "napad"]) { s.events.push({ id: "_druzina", r: "straz", k }); drain(s); }
+  for (const k of Object.keys(E.TROPHY)) E.addColl(s, "trof", k, 50); assert.equal(E.setLv(s, "trof"), 2); for (const k of Object.keys(E.HOLYITEMS)) E.addColl(s, "svate", k); assert.equal(E.setLv(s, "svate"), 2);
+  assert.equal(E.orderArt(s, "kodex"), null); assert.ok(E.orderArt(s, "socha")); for (let i = 0; i < 8; i++) E.artTick(s); assert.ok(E.setOf(s, "umeni").kodex);
+  const c = E.officers(s, "premysl").find(x => !x.dyn && x.id !== C.leader), v0 = E.offLoyBreakdown(s, c).val; E.remember(s, c, C.leader, "krivda", -16, "zkouška"); assert.ok(E.offLoyBreakdown(s, c).val < v0 || v0 === 0); s.events = [{ id: "_krivda", cid: c.id }, { id: "_pritel", cid: c.id }, { id: "_romance", n: "Jitka" }, { id: "_levobocek", n: "Jitka" }]; drain(s);
+  const kid = E.bornBastard(s, "Jitka"); for (const k of Object.keys(E.CHILD)) for (const sex of ["m", "f"]) { kid.sex = sex; s.events = [{ id: "_dite", cid: kid.id, k }]; const v = E.eventView(s, s.events[0]); assert.ok(!/[{}]/.test(v.txt + v.ch.map(x => x.t).join()), v.txt); drain(s); } kid.sex = "m";
+  s.pope.op.premysl = 40; assert.equal(E.legitimize(s, kid.id), null); assert.equal(kid.dyn, 1); finite(s);
+});
+
+test("dědictví, strany, biskupové, manželka, cíle a kronika", () => {
+  const s = E.newGame({ seed: 17 }), C = E.P(s); C.gold = 9000; s.events = []; for (let i = 0; i < 20; i++) { E.houseTick(s); s.turn++; } drain(s); assert.ok(C.party.valecna >= 0); assert.ok(E.seesOf(s).length >= 1);
+  const c = E.officers(s, "premysl").find(x => !x.dyn && x.id !== C.leader); for (const k of Object.keys(E.PARTIES)) { s.events.push({ id: "_strana", k, cid: c.id }); drain(s); } for (const k of ["kral", "papez", "kapitula"]) E.setBishop(s, "praha", k, "Jan"); s.events = [{ id: "_biskup", pid: "praha", c: ["kral", "papez", "kapitula"].map(k => ({ k, n: "Jan" })) }]; drain(s);
+  if (E.queenOf(s)) { for (const a of Object.keys(E.AGENDA)) { E.queenState(s).ag = a; for (const id of ["_kralprosba", "_kralrada", "_kralhadka"]) { s.events.push({ id, cid: E.queenOf(s).id }); drain(s); } } for (const k of Object.keys(E.QACT)) { s.turn++; C.queen.mood = 60; assert.equal(E.queenAct(s, k), null); } }
+  assert.equal(E.pickGoal(s, "sbirka"), null); for (const k of Object.keys(E.TROPHY)) E.addColl(s, "trof", k, 9); E.goalTick(s); assert.equal(C.goals[0].done, 1); drain(s); for (const k of Object.keys(E.GOALS)) assert.ok(Number.isFinite(E.GOALS[k].v(s)), k);
+  assert.ok(E.sagaText(s).length >= 1); c.xp = 20; assert.equal(E.vetLv(c), 3); const n0 = E.clanProvs(s, "premysl").length; const b = E.bornBastard(s, "Jitka"); b.st = "off"; b.by = s.year - 25; s.events = [{ id: "_uchazec", cid: b.id }]; E.eventView(s, s.events[0]); assert.match(E.civilWar(s, b.id), /válka/); assert.ok(E.clanProvs(s, "premysl").length < n0); s.events = []; play(s, 6); finite(s);
 });

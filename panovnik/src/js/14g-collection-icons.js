@@ -1,0 +1,23 @@
+// Ikony sbírek (trofeje, svaté předměty, umění).
+Object.assign(GLYPH, {
+  pero: `<path d="M9 34 C12 20 20 8 32 5 C33 17 25 28 13 31Z" fill="#a8562e"/><path d="M9 34 L29 9 M15 26 l-1-7 M19 21 l-1-7 M16 27 l8-1 M20 22 l8-2" fill="none"/>`,
+  vejir: `<path d="M20 34 L5 17 C8 9 32 9 35 17Z" fill="#2f3b4a"/><path d="M20 34 L10 12 M20 34 L16 10 M20 34 L24 10 M20 34 L30 12" stroke="#d8c9a4" fill="none"/><circle cx="20" cy="33" r="2.4" fill="#a3332b"/>`,
+  parohy: `<path d="M18 30 C16 22 8 22 7 9 M10 19 L4 16 M8 14 L13 8 M22 30 C24 22 32 22 33 9 M30 19 L36 16 M32 14 L27 8" fill="none" stroke="#7a5a2e" stroke-width="2.8"/><path d="M13 28 h14 l-3 8 h-8z" fill="#8c5a32"/>`,
+  kuze: `<path d="M20 4 l4 4 7-2 -1 7 5 6 -6 3 3 9 -8-3 -4 8 -4-8 -8 3 3-9 -6-3 5-6 -1-7 7 2z" fill="#8a8578"/><circle cx="17" cy="11" r="1" fill="#2a1c12"/><circle cx="23" cy="11" r="1" fill="#2a1c12"/><path d="M18.5 15 h3 l-1.5 2z" fill="#2a1c12"/>`,
+  kly: `<path d="M8 8 C6 22 12 31 20 33 C14 26 13 18 14 8Z M32 8 C34 22 28 31 20 33 C26 26 27 18 26 8Z" fill="#efe4c6"/><path d="M8 8 h6 M26 8 h6" stroke="#b08a2e" stroke-width="3"/>`,
+  roh: `<path d="M5 12 C10 30 26 34 35 10 L30 8 C24 23 15 22 12 9Z" fill="#4a3a2c"/><path d="M5 12 L12 9 M9 21 l6-4 M20 27 l0-7" stroke="#d2a637" stroke-width="2.4" fill="none"/>`,
+  medved: `<path d="M20 3 l5 4 8 0 1 8 -3 6 4 9 -7 5 -4-5 -4 3 -4-3 -4 5 -7-5 4-9 -3-6 1-8 8 0z" fill="#6b4426"/><path d="M15 8 h10 l-2 8 h-6z" fill="#8c5e36"/><circle cx="17.5" cy="10.5" r="1" fill="#1c1410"/><circle cx="22.5" cy="10.5" r="1" fill="#1c1410"/><path d="M18.5 13 h3 l-1.5 2z" fill="#1c1410"/>`,
+  olej: `<path d="M16 6 h8 v6 l6 8 c2 9-3 14-10 14 s-12-5-10-14 l6-8z" fill="#c9b070"/><path d="M11 23 h18 c0 6-4 9-9 9 s-9-3-9-9z" fill="#a8781e"/><path d="M15 6 h10" stroke-width="2.6"/>`,
+  zeme: `<path d="M6 24 C10 16 16 14 20 14 S30 16 34 24Z" fill="#a9793f"/><path d="M5 24 h30 l-4 9 h-22z" fill="#b08a2e"/><path d="M20 4 v9 M16.5 7.5 h7" stroke="#8c2f1f" stroke-width="2"/>`,
+  kriz: `<path d="M17 4 h6 v8 h9 v6 h-9 v18 h-6 v-18 h-9 v-6 h9z" fill="#8c5a32"/><path d="M19 7 v24 M11 15 h17" stroke="#5c3a1e" fill="none"/>`,
+  musle: `<path d="M20 34 C8 30 3 20 7 12 C11 5 29 5 33 12 C37 20 32 30 20 34Z" fill="#ecd9b8"/><path d="M20 33 L9 12 M20 33 L14.5 8 M20 33 V7 M20 33 L25.5 8 M20 33 L31 12" stroke="#a8562e" fill="none"/>`,
+  klic: `<circle cx="12" cy="12" r="7" fill="#d2a637"/><circle cx="12" cy="12" r="3" fill="#f3e6c8"/><path d="M16.5 17 L33 33 M27 27 l4-4 M31 31 l4-4" stroke="#8a6414" stroke-width="3" fill="none"/>`,
+  zavoj: `<path d="M8 6 C16 10 24 10 32 6 L30 32 C26 28 23 36 20 32 C17 36 14 28 10 32Z" fill="#3f6fa8"/><path d="M14 9 C13 18 15 24 14 30 M20 9 V31 M26 9 C27 18 25 24 26 30" stroke="#dbe6f0" fill="none"/>`,
+  zvonek: `<path d="M20 6 C12 8 13 20 8 28 H32 C27 20 28 8 20 6Z" fill="#c99a2e"/><circle cx="20" cy="31" r="3" fill="#8a6414"/><path d="M17 6 a3 3 0 0 1 6 0" fill="none"/>`,
+  obraz: `<rect x="7" y="4" width="26" height="32" fill="#b08a2e"/><rect x="10" y="7" width="20" height="26" fill="#e8c46a"/><path d="M13 33 C13 22 27 22 27 33Z" fill="#2c4f7c"/><circle cx="20" cy="17" r="6" fill="#d2a637"/><circle cx="20" cy="18" r="3.6" fill="#f0d3b0"/>`,
+  socha: `<path d="M13 33 h14 v4 h-14z" fill="#8f8a7c"/><path d="M15 33 C14 24 14 18 17 15 h6 C26 18 26 24 25 33Z" fill="#c3bdac"/><circle cx="20" cy="10" r="4" fill="#d6d0be"/><path d="M28 9 V32" stroke="#8f8a7c" stroke-width="2"/><path d="M18 19 v12 M22 19 v12" fill="none"/>`,
+  vitraz: `<path d="M9 36 V17 C9 9 15 5 20 3 C25 5 31 9 31 17 V36Z" fill="#2c4f7c"/><path d="M9 22 h11 v14 h-11z" fill="#a3332b"/><path d="M20 22 h11 v14 h-11z" fill="#2f6b4a"/><circle cx="20" cy="15" r="6" fill="#e8c46a"/><path d="M20 3 V36 M9 22 H31 M14 15 H26" fill="none"/>`,
+  tapiserie: `<path d="M5 6 h30" stroke-width="3"/><path d="M8 7 h24 v25 l-3 3 -3-3 -3 3 -3-3 -3 3 -3-3 -3 3 -3-3z" fill="#7c2430"/><path d="M12 28 C14 18 18 18 20 12 C22 18 26 18 28 28" stroke="#e8c46a" fill="none" stroke-width="1.8"/><circle cx="20" cy="22" r="3" fill="#e8c46a"/>`,
+  oltarik: `<path d="M12 36 V10 L20 4 L28 10 V36Z" fill="#efe4c6"/><path d="M12 36 L4 33 V13 L12 10Z M28 36 L36 33 V13 L28 10Z" fill="#dccfa8"/><circle cx="20" cy="16" r="3" fill="#c9b98a"/><path d="M16 31 C16 20 24 20 24 31Z" fill="#c9b98a"/>`,
+  freska: `<path d="M4 36 V16 C4 2 36 2 36 16 V36Z" fill="#d8c08a"/><path d="M4 28 C12 20 20 30 36 22 V36 H4Z" fill="#5f7f3a"/><path d="M12 28 v-9 M12 19 l-3-3 M12 19 l3-3" fill="none"/><circle cx="27" cy="13" r="3" fill="#a3332b"/>`,
+});

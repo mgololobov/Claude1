@@ -42,7 +42,7 @@ function render() {
   const w = $("#win"); stage.classList.toggle("haswin", TAB !== "mapa");
   if (TAB === "mapa") { w.classList.add("hidden"); w.innerHTML = ""; }
   else {
-    const f = { prehled: tPrehled, plan: tPlan, vlada: tVlada, kraj: tKraj, vazalove: tVazalove, vojsko: tVojsko, diplo: tDiplo, rise: tRise, hosp: tHosp, stavy: tStavy, rod: tRod, objevy: tObjevy, vypravy: tVypravy, intriky: tIntriky, kronika: tKronika, hra: tHra }[TAB];
+    const f = { prehled: tPrehled, plan: tPlan, vlada: tVlada, kraj: tKraj, vazalove: tVazalove, vojsko: tVojsko, diplo: tDiplo, rise: tRise, hosp: tHosp, stavy: tStavy, rod: tRod, objevy: tObjevy, vypravy: tVypravy, intriky: tIntriky, mesta: tMesta, dvur: tDvur, kronika: tKronika, hra: tHra }[TAB];
     const title = (RAIL.find(r => r[0] === TAB) || [0, ""])[1];
     w.classList.remove("hidden");
     w.innerHTML = `<div class="winbar">${icon(TAB)}<b>${title}</b><span class="sp"></span><button class="b" data-a="tab" data-x='["mapa"]'>✕ Zpět na mapu</button></div><div class="winbody">${f ? f() : ""}</div>`;
@@ -146,6 +146,7 @@ function tVlada() {
   return `<div class="grid">
   ${card("Panovník", `<div class="crest">${portrait(L, 110)}${shield(me(), 56)}<div><div class="big">${esc(L ? L.n : "—")}</div><div class="muted">${esc(cap(C.t))}, ${L ? age(S, L) + " let" : ""} · ${esc(C.house)}</div><div class="muted">${traitsTxt(L || { traits: [] })}</div></div></div>${L ? STAT_IDS.map(k2 => meter(STATS[k2], st(L, k2), 100)).join("") : ""}`)}
   ${deedsCard()}
+  ${tripCard()}
   ${plotsCard()}
   ${card("Body vlády", mpRows + `<p class="small muted">Body se utrácejí za rozvoj krajů (boční panel kraje), stabilitu, začleňování krajů, ideje a snižování válečného vyčerpání. Přibývají podle schopností panovníka a rádců v úřadech (Vazalové → Dvůr a úřady). Strop je 999.</p>`)}
   ${card("Stabilita a vyčerpání", `<div class="stab">${stabScale}</div><p class="small">Stabilita zvyšuje příjmy (+5 % za bod), spokojenost lidu i věrnost vazalů. Klesá při válce bez záminky, nástupu nového vládce, klatbě a přetížení říše.</p><div class="row">${btn(`Zvýšit stabilitu (${stabCost(S, me())} správy)`, "stab", [], C.stab < 3 && C.mp.adm >= stabCost(S, me()) ? null : "Nelze", "mpb adm")}</div>

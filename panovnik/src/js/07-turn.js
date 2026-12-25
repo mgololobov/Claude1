@@ -13,6 +13,13 @@ function endTurn(s) {
   discoverTick(s);
   realmTick(s);
   intrigueTick(s);
+  treasuryTick(s);
+  perilTick(s);
+  townTick(s);
+  tripTick(s);
+  if (P(s).alive) pilgrimTick(s);
+  healthTick(s);
+  houseTick(s);
   for (const C of aliveClans(s)) economy(s, C);
   provincesTurn(s);
   officersTurn(s);
@@ -57,13 +64,13 @@ function provincesTurn(s) {
   for (const p of Object.values(s.provs)) {
     const C = s.clans[p.owner], L = chr(s, p.lord);
     // stavby
-    if (p.build && !p.siege) { p.build.left--; if (p.build.left <= 0) { const b = p.build.b; if (b === "hrad") { p.castle++; p.dur = Math.min(durMax(s, p), p.dur + 100); } else p.b[b] = (p.b[b] || 0) + 1; if (b === "mesto") p.pop = r1(p.pop + 2); if (b === "klaster") s.pope.op[p.owner] = (s.pope.op[p.owner] || 0) + 3; if (isPlayer(s, p.owner)) log(s, `Dokončeno: ${BUILD[b].n} v kraji ${p.n}.`, "stavby", [p.owner]); p.build = null; } }
+    if (p.build && !p.siege) { p.build.left--; if (p.build.left <= 0) { const b = p.build.b; if (b === "hrad") { p.castle++; p.dur = Math.min(durMax(s, p), p.dur + 100); } else p.b[b] = (p.b[b] || 0) + 1; if (b === "mesto") p.pop = r1(p.pop + 2); if (b === "predmesti") p.pop = r1(p.pop + 1.5); if (b === "klaster") s.pope.op[p.owner] = (s.pope.op[p.owner] || 0) + 3; if (isPlayer(s, p.owner)) log(s, `Dokončeno: ${BUILD[b].n} v kraji ${p.n}.`, "stavby", [p.owner]); p.build = null; } }
     // spokojenost lidu
     const t = loyBreakdown(s, p).val;
     p.loy = r1(clamp(p.loy + (t - p.loy) * 0.06, 0, 100));
     // obyvatelé
     const g = 0.0009 + (p.loy - 50) * 0.00002 + (hasTech(s, p.owner, "kolonizace") ? 0.0004 : 0) + [0, 0.0003, 0.0006][lawOf(s, p.owner, "osadnici")] - (p.siege ? 0.004 : 0);
-    p.pop = r1(Math.max(2, Math.min(p.v * 18 + (p.b.mesto || 0) * 4, p.pop * (1 + g))));
+    p.pop = r1(Math.max(2, Math.min(p.v * 18 + (p.b.mesto || 0) * 4 + bl(p, "predmesti") * 3 + bl(p, "spital") * 3, p.pop * (1 + g))));
     // výcvik pomalu klesá, hradby se drolí jen při obléhání
     p.train = Math.max(10, p.train - (officeVal(s, p.owner, "marsal") > 60 ? 0.1 : 0.3));
     if (p.siege) { const a = s.armies.find(x => x.id === p.siege.army); if (!a || a.loc !== p.id) p.siege = null; }
@@ -113,7 +120,7 @@ function dynastyTurn(s) {
     const a = age(s, c);
     // smrt
     let pd = a < 5 ? 0.012 : a < 16 ? 0.002 : a < 40 ? 0.0015 : a < 55 ? 0.004 : a < 65 ? 0.01 : a < 75 ? 0.022 : 0.045;
-    if (c.hp < 30) pd *= 3; if (c.traits.includes("nemocny")) pd *= 1.6; if (c.cl && hasTechSafe(s, c.cl, "medicina")) pd *= 0.8; if (c.cl && hasCourt(s, c.cl, "lekar")) pd *= 0.85;
+    if (c.ill) pd *= ILL[c.ill.k].pd; if (c.hp < 30) pd *= 3; if (c.traits.includes("nemocny")) pd *= 1.6; if (c.cl && hasTechSafe(s, c.cl, "medicina")) pd *= 0.8; if (c.cl && hasCourt(s, c.cl, "lekar")) pd *= 0.85;
     if (chance(s, pd)) { const wasLeader = c.cl && s.clans[c.cl] && s.clans[c.cl].leader === c.id; kill(s, c, "zemřel"); if (c.spouse && chr(s, c.spouse)) chr(s, c.spouse).spouse = null;
       if (c.cl && (isPlayer(s, c.cl) && (c.dyn || c.rank >= 2)) || wasLeader && c.cl && rel(s, s.player, c.cl) > -200 && (c.hist || s.clans[c.cl].t === "král")) news(s, `Zemřel(a) ${c.n} (${a} let)${wasLeader ? ", hlava rodu " + (s.clans[c.cl] ? s.clans[c.cl].house : "") : ""}.`, "rod", [c.cl]);
       continue; }
@@ -126,7 +133,7 @@ function dynastyTurn(s) {
     if (c.st === "kid" && s.month === 0 && c.focus) c[c.focus] = Math.min(95, (c[c.focus] || 20) + rint(s, 2, 5));
     // narození
     if (c.sex === "f" && c.spouse && a >= 15 && a <= 42 && (c.st === "fam" || c.st === "off")) {
-      const h = chr(s, c.spouse); if (h && h.st !== "dead" && h.st !== "cap" && chance(s, 0.011)) {
+      const h = chr(s, c.spouse); if (h && h.st !== "dead" && h.st !== "cap" && chance(s, 0.011 * (isPlayer(s, h.cl) && P(s).queen && P(s).queen.id === c.id ? 0.55 + P(s).queen.mood / 110 : 1))) {
         const sex = chance(s, 0.5) ? "m" : "f", C = s.clans[h.cl]; if (!C) continue;
         const kid = makeChar(s, { n: pick(s, sex === "m" ? SONS[C.cul] : FEMALE[C.cul]) + " (" + C.house.split(" (")[0] + ")", sex, by: s.year, cl: h.cl, st: "kid", dyn: 1, father: h.id, mother: c.id, loc: C.capital, ved: rint(s, 10, 30), uda: rint(s, 10, 30), roz: rint(s, 10, 30), spr: rint(s, 10, 30) });
         h.kids.push(kid.id); if (isPlayer(s, h.cl)) news(s, `Narodil(a) se ${sex === "m" ? "syn" : "dcera"} ${kid.n}.`, "rod", [h.cl]);

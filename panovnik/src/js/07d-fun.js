@@ -17,19 +17,17 @@ function doDeed(s, k) {
   const C = P(s), L = leaderOf(s, s.player), D = DEEDS[k]; if (!D || !L) return "Neznámý čin.";
   if (C.deedTurn === s.turn) return "Panovník už tento měsíc vykonal svůj čin.";
   if (L.st === "cap") return "Panovník je v zajetí.";
+  const bk = deedBlock(s, k); if (bk) return bk;
   if (C.gold < D.cost) return `Čin stojí ${D.cost} zl.`;
-  C.gold -= D.cost; C.deedTurn = s.turn; let msg = "";
+  C.gold -= D.cost; C.deedTurn = s.turn; let msg = ""; if (D.cd) { C.deedCd = C.deedCd || {}; C.deedCd[k] = s.turn + D.cd; }
+  if (D.go) { msg = D.go(s); log(s, `${D.n}: ${msg}`, "panovnik", [s.player]); return null; }
   const offs = officers(s, s.player).filter(c => c.id !== C.leader);
   switch (k) {
     case "hostina": for (const c of offs) c.loy = Math.min(100, c.loy + 4); C.prestige += 5; if (chance(s, 0.4)) { const f = offs.find(c => c.feud); if (f) { endFeud(s, f, "usmířili se u poháru"); msg = " Dva znesváření páni se u poháru usmířili."; } } msg = "Hodovalo se do rána." + msg; break;
-    case "hon": C.prestige += 3 + lawOf(s, s.player, "lesy") * 2; for (const c of officersIn(s, C.capital)) c.loy = Math.min(100, c.loy + 3); msg = "Úlovek byl bohatý.";
-      if (chance(s, 0.07)) { L.hp -= rint(s, 12, 28); msg += ` ${L.n} byl zraněn kancem!`; }
-      if (chance(s, 0.15)) { const x = genOfficer(s, null, C.cul, C.capital, { st: "wand", rank: 0, loy: 0 }); x.uda = Math.max(x.uda, 60); msg += ` V lesích jste potkali zdatného lovce ${x.n} – můžeš ho najít rozkazem „Hledat schopné muže“.`; } break;
     case "turnaj": C.prestige += 10; for (const c of offs) if (st(c, "uda") > 50) c.loy = Math.min(100, c.loy + 3);
       if (L.sex === "m" && !L.c && age(s, L) >= 16 && age(s, L) <= 55) { s.events.push({ id: "_joust", r: 0, me: 0, foe: 0, foeName: genName(s, pick(s, ["de", "cz", "hu", "pl"]), "m"), foeUda: rint(s, 40, 85), log: [] }); msg = "Na kolbišti čeká soupeř – utkáš se?"; } else msg = "Turnaj se vydařil."; break;
     case "pout": s.pope.op[s.player] = Math.min(100, (s.pope.op[s.player] || 0) + 10); C.prestige += 3; C.piety += 10; msg = "Pouť se vydařila.";
       if (chance(s, 0.08)) { L.hp -= rint(s, 10, 25); msg += " Na cestě panovník onemocněl."; } break;
-    case "objezd": for (const p of clanProvs(s, s.player)) if (!p.occ) p.loy = Math.min(100, p.loy + 4); C.prestige += 2; msg = "Lid viděl svého pána."; break;
     case "soud": { const f = offs.find(c => c.feud); if (f) { endFeud(s, f, "spor rozsoudil panovník"); msg = `Spor ${f.n} rozsouzen. `; } if (C.mods) mod(s, "sedlaci", 5, 6, "Soudní den"); if (C.stab < 1 && chance(s, 0.3)) changeStab(s, s.player, 1, "spravedlivé soudy"); msg += "Spravedlnosti bylo učiněno zadost."; break; }
     case "audience": { let n = 0; for (const c of offs) if (c.loy < 50) { c.loy += 8; n++; } msg = `Panovník vyslechl ${n} nespokojených vazalů.`; break; }
     case "studium": { const g = Math.round(8 + st(L, "roz") / 6); C.res.pts += g; msg = `Učenci přinesli nové myšlenky (+${g} učenosti).`; break; }
@@ -74,8 +72,8 @@ function ambitionTick(s) {
     }
     if (c.amb) {
       const a = c.amb, met = (a.t === "povyseni" && c.rank > a.rank) || (a.t === "leno" && isLord) || (a.t === "urad" && inOffice) || (a.t === "dar" && a.gifts >= 100);
-      if (met) { c.loy = Math.min(100, c.loy + 15); log(s, `${c.n} je spokojen: přání splněno (věrnost +15).`, "vazalove", [s.player]); c.amb = null; }
-      else if (s.turn - a.since >= 12) { c.loy -= 12; log(s, `${c.n} se cítí přehlížen – jeho přání se nesplnilo (věrnost −12).`, "vazalove", [s.player]); c.amb = null; }
+      if (met) { remember(s, c, C.leader, "vdek", 10, "splněné přání"); c.loy = Math.min(100, c.loy + 15); log(s, `${c.n} je spokojen: přání splněno (věrnost +15).`, "vazalove", [s.player]); c.amb = null; }
+      else if (s.turn - a.since >= 12) { remember(s, c, C.leader, "krivda", -8, "nesplněné přání"); c.loy -= 12; log(s, `${c.n} se cítí přehlížen – jeho přání se nesplnilo (věrnost −12).`, "vazalove", [s.player]); c.amb = null; }
     }
   }
   // spory
@@ -142,12 +140,12 @@ function worksTick(s) {
       if (!w.done) {
         if (p.owner !== C.id) { delete ws[wid]; continue; }
         if (C.gold >= w.pay && !p.occ) { C.gold -= w.pay; w.left--; }
-        if (w.left <= 0) { w.done = true; if (wid === "most") { p.com += 15; p.comMax += 15; } if (wid === "hradby") { p.dur += 200; p.castle = Math.min(6, p.castle + 1); } news(s, `Dokončeno velké dílo: ${W.n} v kraji ${p.n} (${C.house})!`, "stavby", [C.id]); if (isPlayer(s, C.id)) s.events.push({ id: "_work", wid }); }
+        if (w.left <= 0) { w.done = true; if (wid === "most") { p.com += 15; p.comMax += 15; } if (wid === "hradby") { p.dur += 200; p.castle = Math.min(6, p.castle + 1); } workDone(s, C.id, wid, p); news(s, `Dokončeno velké dílo: ${W.n} v kraji ${p.n} (${C.house})!`, "stavby", [C.id]); if (isPlayer(s, C.id)) s.events.push({ id: "_work", wid }); }
         continue;
       }
       if (p.owner !== C.id) continue;
       if (wid === "katedrala") { C.prestige += 1; s.pope.op[C.id] = Math.min(100, (s.pope.op[C.id] || 0) + 0.2); p.loy = Math.min(100, p.loy + 0.5); }
-      if (wid === "palac") C.prestige += 0.8;
+      if (wid === "palac") C.prestige += 0.8; if (wid === "hrad") C.prestige += 1.5;
       if (wid === "univerzita") { C.res.pts += 4; C.prestige += 0.5; }
       if (wid === "poutni") s.pope.op[C.id] = Math.min(100, (s.pope.op[C.id] || 0) + 0.3);
     }

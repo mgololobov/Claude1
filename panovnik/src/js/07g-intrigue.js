@@ -126,7 +126,7 @@ function rivalStrike(s, rid) {
   else if (k === "zhar") { const g = Math.round(C.grain * 0.2); C.grain -= g; txt = `V noci vzplály sýpky. Shořelo ${g} obilí.`; }
   else if (k === "loupez") { const g = Math.round(Math.min(600, C.gold * 0.15)); C.gold -= g; txt = `Berní vůz byl přepaden. Zmizelo ${g} zl.`; }
   else if (k === "uplatky") { const w = weakLord(s, s.player); w.loy = Math.max(0, w.loy - 18); txt = `${w.n} přijal cizí zlato. Jeho věrnost klesla o 18.`; }
-  else { const L = leaderOf(s, s.player); L.hp = Math.max(8, L.hp - rint(s, 15, 30)); txt = `${L.n} pil z otráveného poháru. Přežil, ale je sláb (zdraví ${Math.round(L.hp)}).`; }
+  else { const L = leaderOf(s, s.player); L.hp = Math.max(8, L.hp - guardDmg(s, rint(s, 15, 30), true)); txt = `${L.n} pil z otráveného poháru. Přežil, ale je sláb (zdraví ${Math.round(L.hp)}).`; }
   s.events.push({ id: "_sokutok", cl: rid, stop, txt });
 }
 function giveCB(s, from, to) { const q = clanProvs(s, to).find(p => p.nb.some(n => s.provs[n].owner === from)) || clanProvs(s, to)[0]; if (q) s.clans[from].claims[q.id] = s.turn + 24; return q; }

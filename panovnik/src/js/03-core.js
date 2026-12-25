@@ -142,7 +142,7 @@ function newGame(opts = {}) {
 }
 
 // ---------- správa krajů ----------
-function durMax(s, p) { return p.castle * 100 + (s && hasTechSafe(s, p.owner, "gotika") ? 50 : 0) + (s && hasTechSafe(s, p.owner, "soustredne") ? 50 : 0); }
+function durMax(s, p) { return p.castle * 100 + bl(p, "veze") * 30 + (s && hasTechSafe(s, p.owner, "gotika") ? 50 : 0) + (s && hasTechSafe(s, p.owner, "soustredne") ? 50 : 0); }
 function hasTechSafe(s, cid, t) { return !!(s.clans[cid] && s.clans[cid].techs && s.clans[cid].techs[t]); }
 function assignLords(s, cid) {
   for (const p of clanProvs(s, cid)) {
@@ -157,19 +157,19 @@ function provGold(s, p) {
   const L = chr(s, p.lord), spr = L ? st(L, "spr") : 30;
   let g = (p.com * 0.55 + p.pop * 0.18) * TAX_MULT[C.tax] * (0.5 + p.loy / 200) * (0.85 + spr / 400);
   if (hasTech(s, p.owner, "ucetnictvi")) g *= 1.1;
-  g *= techGoldMult(s, p);
+  g *= techGoldMult(s, p) * bandMult(p) * townGoldMult(s, p);
   g *= 1 + officeVal(s, p.owner, "komori") / 1500;
   g *= isPlayer(s, p.owner) ? diffIncome(s) : dprof(s).ai;
   if (p.cores && !p.cores.includes(p.owner)) g *= 0.5;
   g *= 1 + (C.stab || 0) * 0.05 + (hasIdea(s, p.owner, "komora") ? 0.1 : 0) + (hasIdea(s, p.owner, "mincovna") ? 0.05 : 0);
   if (isPlayer(s, p.owner)) g *= [0.85, 1, 1.25][C.laws.mesta] * (0.85 + C.estates.mestane / 333) * [1, 1.08, 1.18][C.laws.mince];
   if (p.b.vinice) g += p.b.vinice * 3;
-  return g + techGoldFlat(s, p);
+  return g + techGoldFlat(s, p) + townGoldFlat(s, p);
 }
 function provMines(s, p) {
   if (!p.b.dul) return { gold: 0, zbroj: 0 };
   let gold = 0, zbroj = 0; const m = (hasTech(s, p.owner, "hornictvi") ? 1.5 : 1) * (hasTechSafe(s, p.owner, "alchymie") ? 1.15 : 1);
-  if (p.res.includes("stribro")) gold += 14 * p.b.dul * m * (hasTech(s, p.owner, "mince") ? 1.5 : 1);
+  if (p.res.includes("stribro")) gold += 14 * p.b.dul * m * (1 + hasSpec(p, "mince") * 0.15) * (hasTech(s, p.owner, "mince") ? 1.5 : 1);
   if (p.res.includes("sul")) gold += 7 * p.b.dul * m;
   if (p.res.includes("zelezo")) zbroj += 3 * p.b.dul * m * (hasTechSafe(s, p.owner, "vysoka_pec") ? 1.4 : 1);
   return { gold, zbroj };
@@ -177,14 +177,14 @@ function provMines(s, p) {
 function provHarvest(s, p) {
   let h = p.agri * 5.5 * (0.6 + p.loy / 250);
   if (hasTech(s, p.owner, "trojpole")) h *= 1.1;
-  h *= techHarvestMult(s, p);
+  h *= techHarvestMult(s, p) * (p.hv || 1) * (1 + bl(p, "mlyny") * 0.05);
   return h * (s.flags.harvest || 1);
 }
 const garrisonGrain = p => men(p.troops) / 1000 * 8;
 function clanGrainUse(s, cid) { return sum(clanProvs(s, cid).map(garrisonGrain)) + sum(s.armies.filter(a => a.cl === cid).map(a => men(a.t) / 1000 * 12)); }
 function clanBudget(s, cid) {
   const C = s.clans[cid], ps = clanProvs(s, cid).filter(p => !p.siege && !p.occ);
-  const inc = { domeny: ps.length ? 12 : 0, kraje: sum(ps.map(p => provGold(s, p))), obchod: sum(ps.map(p => routeIncomeProv(s, p))), doly: sum(ps.map(p => provMines(s, p).gold)), dan_vazalu: 0, rise: 0, cirkev: 0 };
+  const inc = { domeny: ps.length ? 12 : 0, kraje: sum(ps.map(p => provGold(s, p))), smlouvy: isPlayer(s, cid) ? treatyIncome(s) : 0, obchod: sum(ps.map(p => routeIncomeProv(s, p))), doly: sum(ps.map(p => provMines(s, p).gold)), dan_vazalu: 0, rise: 0, cirkev: 0 };
   for (const v of vassalsOf(s, cid)) inc.dan_vazalu += sum(clanProvs(s, v.id).map(p => provGold(s, p))) * 0.15;
   if (C.vassalOf) inc.dan_vazalu -= sum(ps.map(p => provGold(s, p))) * 0.15;
   if (s.hre.kingClan === cid) inc.rise = 35;
@@ -192,7 +192,9 @@ function clanBudget(s, cid) {
   const offs = officers(s, cid);
   const allT = clanProvs(s, cid).map(p => p.troops).concat(s.armies.filter(a => a.cl === cid).map(a => a.t));
   const ex = { platy: sum(offs.map(c => (c.id === C.leader || c.dyn ? 0 : RANKS[c.rank].pay))), vojsko: sum(allT.map(t => sum(TROOP_IDS.map(k => (t[k] || 0) / 100 * TROOPS[k].up)))) * 1.3 * (isPlayer(s, cid) ? dprof(s).upkeep : 1), sprava: Math.max(0, clanProvs(s, cid).length - 6) ** 1.3 * 3 * (isPlayer(s, cid) ? dprof(s).upkeep : 1), dvur: 5 + (C.t === "král" ? 10 : 0), uroky: C.debts ? sum(C.debts.map(d => d.amount * d.rate)) : 0 };
+  if (isPlayer(s, cid)) { const rc = retCost(s); if (rc) ex.druzina = rc; const bg = bishopGold(s); if (bg) inc.biskupove = bg; }
   if (C.spy) ex.zvedove = SPYNET[C.spy].pay; if (C.laws) ex.skoly = [0, 10, 25][lawOf(s, cid, "skoly")]; if (ex.uroky && hasTechSafe(s, cid, "dvojite_ucetnictvi")) ex.uroky *= 0.67;
+  const tot = sum(Object.values(inc)); if (isPlayer(s, cid)) ex.dvur = courtCost(s, cid, ex.dvur, tot); const lost = hoardLoss(s, cid, tot); if (lost) ex.ztraty = lost;
   for (const k in inc) inc[k] = r1(inc[k]); for (const k in ex) ex[k] = r1(ex[k]);
   return { inc, ex, net: r1(sum(Object.values(inc)) - sum(Object.values(ex))) };
 }

@@ -89,16 +89,16 @@ function plotTick(s) {
 }
 function plotStrike(s, pl) {
   const C = P(s), Ld = leaderOf(s, s.player), lead = chr(s, pl.lead);
-  if (pl.goal === "atentat" && Ld) { const dmg = rint(s, 15, 55) - (hasCourt(s, s.player, "lekar") ? 10 : 0) - ((C.guard || 0) > s.turn ? 15 : 0); Ld.hp -= dmg; s.events.push({ id: "_atentat", cid: pl.lead, dmg, dead: Ld.hp <= 0 }); if (Ld.hp <= 0) kill(s, Ld, "zavražděn"); }
+  if (pl.goal === "atentat" && Ld) { const dmg = guardDmg(s, rint(s, 15, 55)) - (hasCourt(s, s.player, "lekar") ? 10 : 0) - ((C.guard || 0) > s.turn ? 15 : 0); Ld.hp -= dmg; s.events.push({ id: "_atentat", cid: pl.lead, dmg, dead: Ld.hp <= 0 }); if (Ld.hp <= 0) kill(s, Ld, "zavražděn"); }
   else if (pl.goal === "kradez") { const g = Math.round(C.gold * 0.3); C.gold -= g; lead.st = "wand"; lead.cl = null; s.events.push({ id: "_atentat", cid: pl.lead, kradez: g }); }
   else { s.events.push({ id: "_atentat", cid: pl.lead, vzpoura: 1 }); vassalRevolt(s, lead); }
 }
 function crushPlot(s, plid, how) {
   const pl = (s.plots || []).find(p => p.id === plid); if (!pl) return "Spiknutí už neexistuje.";
   const ms = pl.m.map(id => chr(s, id)).filter(Boolean);
-  if (how === "zatknout") { for (const c of ms) { c.st = "wand"; c.cl = null; } for (const c of officers(s, s.player)) c.loy -= 3; P(s).prestige += 5; s.plots = s.plots.filter(x => x !== pl); return `Spiklenci (${ms.map(c => c.n).join(", ")}) byli zbaveni lén a vyhnáni ze země.`; }
-  if (how === "popravit") { for (const c of ms) kill(s, c, "poprava"); P(s).execs = (P(s).execs || 0) + ms.length; for (const c of officers(s, s.player)) c.loy -= 6; P(s).stab = Math.min(3, P(s).stab + 1); s.plots = s.plots.filter(x => x !== pl); return "Hlavy spiklenců padly na náměstí. Ostatní páni se bojí."; }
-  if (how === "uplatit") { const g = ms.length * 80; if (!pay(s, s.player, g)) return `Úplatky by stály ${g} zl.`; for (const c of ms) c.loy = Math.min(100, c.loy + 25); s.plots = s.plots.filter(x => x !== pl); return "Zlato rozpustilo i to nejpevnější spiknutí."; }
+  if (how === "zatknout") { avenge(s, ms, "vyhnání", 8); for (const c of ms) { c.st = "wand"; c.cl = null; } for (const c of officers(s, s.player)) c.loy -= 3; P(s).prestige += 5; s.plots = s.plots.filter(x => x !== pl); return `Spiklenci (${ms.map(c => c.n).join(", ")}) byli zbaveni lén a vyhnáni ze země.`; }
+  if (how === "popravit") { avenge(s, ms, "poprava", 16); for (const c of ms) kill(s, c, "poprava"); P(s).execs = (P(s).execs || 0) + ms.length; for (const c of officers(s, s.player)) c.loy -= 6; P(s).stab = Math.min(3, P(s).stab + 1); s.plots = s.plots.filter(x => x !== pl); return "Hlavy spiklenců padly na náměstí. Ostatní páni se bojí."; }
+  if (how === "uplatit") { const g = ms.length * 80; if (!pay(s, s.player, g)) return `Úplatky by stály ${g} zl.`; for (const c of ms) { c.loy = Math.min(100, c.loy + 25); remember(s, c, P(s).leader, "vdek", 5, "odpuštěné spiknutí"); } s.plots = s.plots.filter(x => x !== pl); return "Zlato rozpustilo i to nejpevnější spiknutí."; }
   if (how === "sledovat") { pl.str = Math.max(0, pl.str - 15); pl.watched = true; return "Zvědové sledují každý krok spiklenců (síla −15)."; }
   return null;
 }
@@ -123,5 +123,5 @@ function realmTick(s) { ensureLaws(P(s)); weatherTick(s); plotTick(s); delayedTi
 // Zprávy, jejichž postavy mezitím zemřely nebo zmizely, se zahodí.
 function pruneEvents(s) {
   const gone = id => id != null && (!s.chars[id] || s.chars[id].st === "dead");
-  s.events = s.events.filter(e => { if (["_duel", "_rada"].includes(e.id)) return !gone(e.a) && !gone(e.b); if (["slib_vazala", "dedic_nemoc", "rytir", "loupeznik"].includes(e.id)) return !!s.chars[e.cid] && s.chars[e.cid].st !== "dead"; return true; });
+  s.events = s.events.filter(e => { if (["_duel", "_rada"].includes(e.id)) return !gone(e.a) && !gone(e.b); if (e.id === "_ransom") return !gone(e.cid) && s.chars[e.cid].st === "cap" && s.clans[e.from].alive; if (["_krivda", "_pritel", "_vazsvatba", "_strana", "_uchazec"].includes(e.id)) return !gone(e.cid) && s.chars[e.cid].cl === s.player && (e.id !== "_vazsvatba" || !gone(e.b)); if (e.id === "_biskup") return s.provs[e.pid].owner === s.player; if (["slib_vazala", "dedic_nemoc", "rytir", "loupeznik"].includes(e.id)) return !!s.chars[e.cid] && s.chars[e.cid].st !== "dead"; return true; });
 }

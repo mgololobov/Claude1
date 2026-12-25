@@ -1,0 +1,22 @@
+// Události lapků, žoldnéřských rot a úrody.
+const provList = (s, ids) => ids.slice(0, 5).map(id => s.provs[id].n).join(", ") + (ids.length > 5 ? ` a další (celkem ${ids.length})` : "");
+const ownOf = (s, e) => e.ps.map(id => s.provs[id]).filter(p => p.owner === s.player);
+const compOf = (s, e) => (P(s).comps || []).find(c => c.id === e.k);
+Object.assign(SPECIAL, {
+  _lapci: { t: "Lapkové se osmělili", txt: (s, e) => `Tlupa v kraji ${s.provs[e.pid].n} přepadla kupecký vůz přímo pod hradem. Kupci žádají ochranu, sedláci se bojí na trh.`,
+    ch: [{ t: "Vyslat trestnou výpravu (−50 zl)", ok: (s, e) => { const p = s.provs[e.pid]; return P(s).gold >= 50 && p.owner === s.player && !!p.band && men(p.troops) >= 300 && !p.occ && !p.siege && p.bandT !== s.turn; }, e: (s, e) => { doBandits(s, e.pid, "vyhnat"); return ""; } },
+      { t: "Zaplatit kupcům škodu (−120 zl, měšťané +5 na rok)", ok: s => P(s).gold >= 120, e: s => { P(s).gold -= 120; mod(s, "mestane", 5, 12, "Náhrada za přepadení"); return ""; } },
+      { t: "Ať si pomohou sami (měšťané −6 na rok, kraj −4 spokojenosti)", e: (s, e) => { mod(s, "mestane", -6, 12, "Nechránění kupci"); const p = s.provs[e.pid]; p.loy = Math.max(0, p.loy - 4); return ""; } }] },
+  _rota: { t: "Smlouva s rotou vypršela", txt: (s, e) => { const c = compOf(s, e); return c ? `${c.n} (${c.men} mužů) odsloužili rok. Hejtman se ptá, co bude dál. Propuštění žoldnéři bez odměny se rádi mění v lapky.` : "Rota mezitím odtáhla."; },
+    ch: (s, e) => { const c = compOf(s, e); if (!c) return [{ t: "Dobrá", e: () => "" }]; const a = compSign(c), b = Math.round(c.men * 0.06);
+      return [{ t: `Prodloužit o rok (−${a} zl)`, ok: s2 => P(s2).gold >= a, e: s2 => { P(s2).gold -= a; c.left = 12; return "Rota zůstává."; } }, { t: `Propustit s odměnou (−${b} zl)`, ok: s2 => P(s2).gold >= b, e: s2 => endCompany(s2, c.id, true) }, { t: "Propustit bez odměny (hrozí lapkové)", e: s2 => endCompany(s2, c.id, false) }]; } },
+  _preplaceni: { t: "Nepřítel přeplácí tvé žoldnéře", txt: (s, e) => { const c = compOf(s, e); return c ? `Posel rodu ${s.clans[e.by] ? s.clans[e.by].house : "nepřítele"} nabídl rotě ${c.n} dvojnásobný žold. Hejtman ti to přišel říct a čeká.` : "Rota mezitím odtáhla."; },
+    ch: (s, e) => { const c = compOf(s, e); if (!c) return [{ t: "Dobrá", e: () => "" }]; const a = c.wage * 5; return [{ t: `Dorovnat nabídku (−${a} zl)`, ok: s2 => P(s2).gold >= a, e: s2 => { P(s2).gold -= a; return "Rota zůstala věrná. Zatím."; } }, { t: "Nechat je jít", e: s2 => endCompany(s2, c.id, true, true) }]; } },
+  _vzpouraroty: { t: "Nezaplacení žoldnéři se vzbouřili", txt: (s, e) => `${e.n} nedostali žold. Vyplenili kraj ${s.provs[e.pid].n} (spokojenost −15, obchod −5) a zůstali v něm jako lapkové.`, ch: [{ t: "Příště zaplatím včas", e: () => "" }] },
+  _neuroda: { t: "Neúroda", txt: (s, e) => `Obilí je letos řídké a prázdné. Nejhůř jsou na tom kraje: ${provList(s, e.ps)}. Ceny obilí rostou a lid čeká, co uděláš.`,
+    ch: [{ t: (s, e) => `Otevřít panské sýpky (−${reliefGrain(s, e)} obilí, spokojenost v krajích +8)`, ok: (s, e) => P(s).grain >= reliefGrain(s, e), e: (s, e) => { P(s).grain -= reliefGrain(s, e); for (const p of ownOf(s, e)) p.loy = Math.min(100, p.loy + 8); mod(s, "sedlaci", 6, 12, "Pomoc v neúrodě"); return "Lid ti žehná."; } },
+      { t: (s, e) => `Nakoupit obilí v cizině (−${e.ps.length * 70} zl, spokojenost +5)`, ok: (s, e) => P(s).gold >= e.ps.length * 70, e: (s, e) => { P(s).gold -= e.ps.length * 70; for (const p of ownOf(s, e)) p.loy = Math.min(100, p.loy + 5); return "Vozy s obilím dorazily."; } },
+      { t: "Nedělat nic (spokojenost −6, lidé odcházejí, přibude lapků)", e: (s, e) => { for (const p of ownOf(s, e)) { p.loy = Math.max(0, p.loy - 6); p.pop = Math.max(2, r1(p.pop - 0.5)); if (chance(s, 0.3)) addBand(s, p, 25); } mod(s, "sedlaci", -6, 12, "Hlad bez pomoci"); return ""; } }] },
+  _hojnost: { t: "Hojná úroda", txt: (s, e) => `Stodoly praskají ve švech. Nejlépe se urodilo v krajích: ${provList(s, e.ps)}. Obilí zlevnilo.`,
+    ch: [{ t: "Uložit přebytek do sýpek (obilí navíc)", e: (s, e) => { const g = e.ps.length * 30; P(s).grain += g; return `Do sýpek přibylo ${g} obilí.`; } }, { t: "Prodat kupcům (zlato navíc)", e: (s, e) => { const g = e.ps.length * 25; P(s).gold += g; return `Kupci zaplatili ${g} zl.`; } }, { t: "Uspořádat dožínky (spokojenost v krajích +5)", e: (s, e) => { for (const p of ownOf(s, e)) p.loy = Math.min(100, p.loy + 5); return "Tančilo se do rána."; } }] },
+});

@@ -87,7 +87,7 @@ function sidePower(s, side, round) {
   const L = chr(s, side.cmds[0]), ved = L ? st(L, "ved") : 30, uda = Math.max(30, ...side.cmds.map(id => st(chr(s, id), "uda")));
   let p = troopPower(s, side.cl, side.t, { def: side.def, ter: side.ter, train: side.train });
   if (round === 0) p += (side.t.strelci || 0) / 100 * 0.8 * (hasTech(s, side.cl, "kuse") ? 1.3 : 1); // první salva
-  p *= (1 + ved / 220 + uda / 400) * (side.morale / 100) * (hasTech(s, side.cl, "taktika") ? 1.1 : 1) * techBattleMult(s, side);
+  p *= (1 + ved / 220 + uda / 400) * (side.morale / 100) * (hasTech(s, side.cl, "taktika") ? 1.1 : 1) * techBattleMult(s, side) * vetMult(L);
   if (side.def) p *= TERRAIN[side.ter].def * (side.castle ? 1 + side.castle * 0.15 + side.dur / 400 : 1);
   return p;
 }
@@ -109,7 +109,7 @@ function battleStart(s, A, B, place, kind) {
     ["Sestava", TACTICS[A.tac].n, TACTICS[B.tac].n]];
   return { A, B, place, kind, start: { a: men(A.t), b: men(B.t) }, rounds: [], r: 0, done: false, resA: false, resB: false, retreat: null, why };
 }
-function cmdBonus(s, side) { const L = chr(s, side.cmds[0]), ved = L ? st(L, "ved") : 30, uda = Math.max(30, ...side.cmds.map(id => st(chr(s, id), "uda"))); return ved / 220 + uda / 400; }
+function cmdBonus(s, side) { const L = chr(s, side.cmds[0]), ved = L ? st(L, "ved") : 30, uda = Math.max(30, ...side.cmds.map(id => st(chr(s, id), "uda"))); return ved / 220 + uda / 400 + vetMult(L) - 1; }
 function battleRound(s, b, oa, ob) {
   const A = b.A, B = b.B, r = b.r;
   if (oa === "zaloha") { if (b.resA || r < 2) oa = "utok"; else b.resA = true; }
@@ -137,6 +137,7 @@ function battleFinish(s, b) {
     else if (x < 0.25 - st(c, "uda") / 600 && loser.capturable !== false) { capture(s, c, aWins ? A.cl : B.cl); rep.fate.push(`${c.n} zajat`); }
     else if (x < 0.35) { c.hp -= rint(s, 10, 30); rep.fate.push(`${c.n} zraněn`); } }
   for (const id of (aWins ? A : B).cmds) { const c = chr(s, id); if (c) c.merit += 15; }
+  gainXp(s, b, aWins);
   s.clans[A.cl].warLoss = (s.clans[A.cl].warLoss || 0) + start.a - men(A.t); s.clans[B.cl].warLoss = (s.clans[B.cl].warLoss || 0) + start.b - men(B.t);
   s.clans[aWins ? A.cl : B.cl].prestige += Math.round(Math.min(30, (start.a + start.b) / 400));
   s.battles.unshift(rep); if (s.battles.length > 80) s.battles.length = 80;

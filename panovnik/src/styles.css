@@ -518,3 +518,16 @@ svg.scene, .provart, .nomescene { border-radius: 2px; }
 .diet .mt { display: block; height: 7px; flex: none; background: var(--line); border-radius: 2px; overflow: hidden; } .diet .mt i { display: block; height: 100%; }
 .diet .yes { border-color: var(--good); } .diet .yes span { color: var(--good); font-weight: bold; }
 .diet .no { border-color: var(--bad); } .diet .no span { color: var(--bad); font-weight: bold; }
+.specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.specs .lopt { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.trip { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+
+/* dvůr, sbírky, kronika, průvodce */
+.deed.ret .row{justify-content:space-between;margin:4px 0}.party{margin:8px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.colls{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.coll{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px;border:1px dashed var(--line);border-radius:4px;opacity:.55;font-size:13px}.coll.on{opacity:1;border-style:solid;background:rgba(176,138,46,.14)}
+.saga{max-width:70ch;line-height:1.55}.saga p{margin:.45em 0}.saga .portrait,.saga>svg{float:left;margin:0 14px 6px 0}
+#guide{position:fixed;right:14px;bottom:14px;width:302px;z-index:40;background:#17202c;color:#f3e6c8;border:1px solid #b08a2e;border-radius:6px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px}#guide.hidden{display:none}#guide.min{width:auto;padding:4px}#guide p{margin:6px 0 10px;line-height:1.45}#guide .gh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#guide .gh b{font-size:16px;color:#e8c46a}
+#xfer{width:100%;box-sizing:border-box;font:12px monospace;margin:8px 0}
+@media (max-width:760px){#guide{left:8px;right:8px;bottom:64px;width:auto}#guide.min{left:auto}}
+.kv select,.kv input[type=range]{min-width:0;max-width:100%;width:100%}.kv{min-width:0}.kv>*{min-width:0}
+.row select{max-width:100%;min-width:0}
