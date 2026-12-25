@@ -20,6 +20,7 @@ function endTurn(s) {
   if (P(s).alive) pilgrimTick(s);
   healthTick(s);
   houseTick(s);
+  rulersTick(s); moleTick(s);
   for (const C of aliveClans(s)) economy(s, C);
   provincesTurn(s);
   officersTurn(s);
@@ -226,11 +227,11 @@ function estatesTurn(s) {
 }
 
 function scripted(s) {
-  if (s.turn === 0) news(s, "Ludvík II. Bavorský dal v Donauwörthu popravit svou manželku Marii Brabantskou pro domnělou nevěru. Pověst „Přísného“ ho bude provázet.", "svet");
+  if (s.turn === 0 && s.year === 1256) news(s, "Ludvík II. Bavorský dal v Donauwörthu popravit svou manželku Marii Brabantskou pro domnělou nevěru. Pověst „Přísného“ ho bude provázet.", "svet");
   if (s.year === 1259 && s.month === 11) { mongolRaid(s, ["sandomer", "krakov", "lublin"]); news(s, "Vpád vedl Burundaj; Sandoměř lehl popelem.", "svet"); }
   else if (s.year === 1285 && s.month === 11) { mongolRaid(s, ["sedmihradsko", "varadin", "segedin", "eger", "kosice"]); news(s, "Nogaj a Tula-Buga táhnou na Uhry.", "svet"); }
   else if (s.year === 1287 && s.month === 11) { mongolRaid(s, ["sandomer", "krakov", "lublin"]); news(s, "Druhý velký vpád do Malopolska.", "svet"); }
-  else if (s.year > 1257 && chance(s, 0.004)) mongolRaid(s);
+  else if (s.year > 1257 && chance(s, s.year < 1300 ? 0.004 : 0.0012)) mongolRaid(s);
 }
 function checkVictory(s) {
   const total = Object.keys(s.provs).length, mine = realmProvs(s, s.player);

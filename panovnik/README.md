@@ -47,7 +47,13 @@ Je to samostatný projekt, s Herní dílnou (`herni-dilna/`) nesdílí žádný 
 
 ## Rozšíření
 
-- **Tři scénáře:** leden 1256 (interregnum), leden 1260 (boj o Štýrsko, válka Čech s Uhry), leden 1273 (Zlatý král na vrcholu moci, volba římského krále v říjnu). Vládci, rodiny a hranice odpovídají době.
+- **Pozdní scénáře:** leden 1311 (Jan Lucemburský krátce po převzetí Prahy) a leden 1347 (Karel IV. proti Ludvíku Bavorovi). Mají vlastní rody, hranice, panovníky i výchozí objevy.
+- **Měsíční přehled a pomocníci** (okno Plán měsíce): co čeká na rozhodnutí a šest úředníků, kteří zařídí rutinu a neutratí zlato pod nastavenou rezervou.
+- **Povahy soupeřů:** šest povah, paměť na tvé činy a dopisy s volbou odpovědi (okno Diplomacie).
+- **Obléhání:** podkop, dohoda o vydání, podplacený strážný, pustošení; obránce má výpad, zásoby, opravy a vydání za volný odchod.
+- **Cizí zvěd u dvora:** podezřelí, stopy, falešná zpráva a obvinění (okno Intriky a sok).
+- **Závěr hry:** přízvisko, body a srovnání se skutečnou historií, kdykoli v okně Kronika.
+- **Původní scénáře:** leden 1256 (interregnum), leden 1260 (boj o Štýrsko, válka Čech s Uhry), leden 1273 (Zlatý král na vrcholu moci, volba římského krále v říjnu). Vládci, rodiny a hranice odpovídají době.
 - **Historické události:** babenberské dědictví, rozvod s Markétou a sňatek s Kunhutou, uherské tažení roku 1260, Konradinova výprava, stříbro v Kutné Hoře, tatarské vpády (1259, 1285, 1287 a náhodné).
 - **Taktická bitva:** sestavy vojsk (klín jízdy, střelci vpředu, obranný šik, záloha, opatrný postup) a osobní velení – rozkaz pro každé kolo bitvy (útok, držet, úder jízdy, salva, záloha, ústup) na bojové obrazovce.
 - **Obchod:** osm obchodních cest (Podunají, Jantarová stezka, Via Regia, Zlatá stezka, Hanza…), jejich průchodnost přerušují války, vstup měst do Hanzy, měšťané jako vazalové, kupecké výpravy.
@@ -142,6 +148,9 @@ src/js/08-ai.js        umělá inteligence rodů
 src/js/07h-treasury.js, 07i-perils.js, 07j-towns.js, 07k-progress.js  pokladna, nebezpečí, města, objezd
 src/js/07l-health.js, 07m-pastimes.js, 07n-retinue.js  nemoci, kratochvíle, družina a sbírky
 src/js/07o-bonds.js, 07p-house.js, 07q-reign.js  vzpomínky a výchova, dědictví a strany, manželka a cíle
+src/js/02c-late-scenarios.js  scénáře 1311 a 1347
+src/js/07s až 07w, 30-council-ui.js  pomocníci a přehled, soupeři, obléhání, zvěd, závěr hry
+src/js/14h-kids.js  dětské portréty
 src/js/07r-chronicle.js, 29-chronicle-ui.js  rodová kronika jako kniha
 src/js/09f až 09k         události těchto částí
 src/js/21 až 28           jejich okna, průvodce a zvuk

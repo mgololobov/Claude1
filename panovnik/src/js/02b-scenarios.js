@@ -43,15 +43,16 @@ const SCENARIOS = {
 
 function applyScenario(s, id) {
   const Sc = SCENARIOS[id]; if (!Sc || id == 1256) return;
+  if (Sc.fresh) freshWorld(s, Sc);
   const byName = n => Object.values(s.chars).find(c => c.n === n);
   for (const n of Sc.dead || []) { const c = byName(n); if (c) { c.st = "dead"; c.died = "před r. " + Sc.year; for (const p of Object.values(s.provs)) if (p.lord === c.id) p.lord = null; if (c.spouse && s.chars[c.spouse]) s.chars[c.spouse].spouse = null; } }
   for (const [cid, to] of Object.entries(Sc.owners || {})) s.provs[cid].owner = to;
-  for (const g of Sc.gone || []) { const C = s.clans[g]; C.alive = false; for (const c of Object.values(s.chars)) if (c.cl === g && c.st === "off") { const to = Sc.owners && Object.values(Sc.owners)[0]; if (to) { c.cl = to; c.loc = s.clans[to].capital; } else c.st = "wand"; } }
+  for (const g of Sc.gone || []) { const C = s.clans[g]; C.alive = false; for (const c of Object.values(s.chars)) if (c.cl === g && c.st === "off") { const to = Sc.fresh ? s.provs[c.loc].owner : Sc.owners && Object.values(Sc.owners)[0]; if (to) { c.cl = to; c.loc = s.clans[to].capital; } else c.st = "wand"; } }
   for (const h of Sc.add || []) {
     const C = s.clans[h.cl], st_ = h.r === "leader" || h.r === "off" ? "off" : h.r;
-    const c = makeChar(s, { n: h.n, sex: h.sex || "m", by: h.by, cl: h.cl, st: st_, loc: C.capital, c: h.c || 0, dyn: h.r !== "off" || h.dyn ? 1 : 0, rank: h.rank != null ? h.rank : h.r === "leader" ? 4 : 0, traits: (h.t || []).slice(), loy: 90, hist: 1 });
+    const c = makeChar(s, { n: h.n, sex: h.sex || "m", by: h.by, cl: h.cl, st: st_, loc: h.loc || C.capital, c: h.c || 0, dyn: h.r !== "off" || h.dyn ? 1 : 0, rank: h.rank != null ? h.rank : h.r === "leader" ? 4 : 0, traits: (h.t || []).slice(), loy: 90, hist: 1 });
     if (h.s) [c.ved, c.uda, c.roz, c.spr] = h.s; else for (const k of STAT_IDS) c[k] = rint(s, 20, 55);
-    c.merit = RANKS[c.rank].merit + 30;
+    c.merit = RANKS[c.rank].merit + 30; if (Sc.fresh && h.r === "leader") C.leader = c.id;
     if (h.sp) { const x = byName(h.sp); if (x) { c.spouse = x.id; x.spouse = c.id; } }
     if (h.father) { const x = byName(h.father); if (x) { c.father = x.id; x.kids.push(c.id); } }
   }
@@ -69,9 +70,10 @@ function applyScenario(s, id) {
   if (Sc.pope) s.pope.n = Sc.pope;
   // tituly, kraje a síla odpovídající době
   if (id == 1273) { s.clans.premysl.prestige += 250; s.clans.premysl.gold += 1500; for (const pid of ["stajhradec", "leoben", "ptuj", "korutany", "kransko"]) { const p = s.provs[pid]; p.deleg = true; p.loy = 55; } s.clans.premysl.titles = ["Čechy"]; }
+  if (Sc.fresh) finishLate(s, Sc);
   s.log = []; s.flags.scen = id;
 }
 function scenarioClans(id) {
   const s = newGame({ seed: 1, scen: id, clan: "premysl", quiet: true });
-  return CLANS.filter(c => s.clans[c.id].alive && s.clans[c.id].type === "dyn").map(c => ({ id: c.id, n: c.n, house: c.house, provs: clanProvs(s, c.id).length, leader: leaderOf(s, c.id) ? leaderOf(s, c.id).n : "" }));
+  return CLANS.filter(c => s.clans[c.id].alive && s.clans[c.id].type === "dyn").map(c => s.clans[c.id]).map(c => ({ id: c.id, n: c.n, house: c.house, provs: clanProvs(s, c.id).length, leader: leaderOf(s, c.id) ? leaderOf(s, c.id).n : "" }));
 }

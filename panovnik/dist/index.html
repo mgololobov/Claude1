@@ -562,6 +562,15 @@ svg.scene, .provart, .nomescene { border-radius: 2px; }
 .bk-end{text-align:center;margin-top:18px}.bk-end p{text-align:center}.bk-end span{font-size:30px;color:#b08a2e}.bk-page.blank{display:flex;align-items:center;justify-content:center}.bk-fol{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:13px;color:#8c2f1f}.bk-nav{align-items:center;margin-top:10px}
 @media (max-width:900px){.bk-spread{grid-template-columns:1fr;padding:8px}.bk-page{padding:28px 26px 40px;min-height:0;font-size:17px}.bk-page.l{box-shadow:none;border-radius:4px 4px 0 0}.bk-page.r{box-shadow:none;border-radius:0 0 4px 4px}.bk-page.blank{display:none}.bk-tabs{padding:0 8px}}
 .bk-por *,.bk-por{filter:none!important}.bk-nav .sp{flex:1}header#top button.main{position:sticky;right:0;z-index:2}
+
+/* měsíční přehled, pomocníci, obléhání, zvěd, závěr */
+.dgstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}.dgs{display:flex;flex-direction:column;padding:6px 10px;border:1px solid var(--line);border-radius:6px}.dgs span{font-size:12px;opacity:.75}.dgs b{font-size:19px}.dgs i{font-style:normal;font-size:12px}
+.dgt{display:flex;align-items:center;gap:10px;justify-content:space-between}.dgt .b{flex:none}.dgcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.digest .evbody,.epi .evbody{max-height:none}
+#modal .box.digest,#modal .box.epi{max-height:92vh;overflow:auto}#modal .box .row .b.ch{width:auto;margin:0}
+.helps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.help1{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}.help1.on{border-color:#b08a2e;box-shadow:inset 0 0 0 1px #b08a2e}
+.sgbox{margin-top:10px;padding-top:4px;border-top:1px solid var(--line)}.sgact{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}.sgact .b{flex:none;max-width:45%;white-space:normal}
+.sus{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:10px 0}.sus1{display:grid;grid-template-columns:62px 1fr;gap:6px 10px;padding:8px;border:1px solid var(--line);border-radius:6px}.sus1 .row{grid-column:1/-1;margin:0}.sus1.out{opacity:.5}.sus1.proof{border-color:var(--bad);opacity:1}
+.epihead{display:flex;gap:14px;align-items:center}.epihead>div{flex:1}.epihead h2{margin:2px 0}
 </style>
 </head>
 <body>
@@ -1006,15 +1015,16 @@ const SCENARIOS = {
 
 function applyScenario(s, id) {
   const Sc = SCENARIOS[id]; if (!Sc || id == 1256) return;
+  if (Sc.fresh) freshWorld(s, Sc);
   const byName = n => Object.values(s.chars).find(c => c.n === n);
   for (const n of Sc.dead || []) { const c = byName(n); if (c) { c.st = "dead"; c.died = "před r. " + Sc.year; for (const p of Object.values(s.provs)) if (p.lord === c.id) p.lord = null; if (c.spouse && s.chars[c.spouse]) s.chars[c.spouse].spouse = null; } }
   for (const [cid, to] of Object.entries(Sc.owners || {})) s.provs[cid].owner = to;
-  for (const g of Sc.gone || []) { const C = s.clans[g]; C.alive = false; for (const c of Object.values(s.chars)) if (c.cl === g && c.st === "off") { const to = Sc.owners && Object.values(Sc.owners)[0]; if (to) { c.cl = to; c.loc = s.clans[to].capital; } else c.st = "wand"; } }
+  for (const g of Sc.gone || []) { const C = s.clans[g]; C.alive = false; for (const c of Object.values(s.chars)) if (c.cl === g && c.st === "off") { const to = Sc.fresh ? s.provs[c.loc].owner : Sc.owners && Object.values(Sc.owners)[0]; if (to) { c.cl = to; c.loc = s.clans[to].capital; } else c.st = "wand"; } }
   for (const h of Sc.add || []) {
     const C = s.clans[h.cl], st_ = h.r === "leader" || h.r === "off" ? "off" : h.r;
-    const c = makeChar(s, { n: h.n, sex: h.sex || "m", by: h.by, cl: h.cl, st: st_, loc: C.capital, c: h.c || 0, dyn: h.r !== "off" || h.dyn ? 1 : 0, rank: h.rank != null ? h.rank : h.r === "leader" ? 4 : 0, traits: (h.t || []).slice(), loy: 90, hist: 1 });
+    const c = makeChar(s, { n: h.n, sex: h.sex || "m", by: h.by, cl: h.cl, st: st_, loc: h.loc || C.capital, c: h.c || 0, dyn: h.r !== "off" || h.dyn ? 1 : 0, rank: h.rank != null ? h.rank : h.r === "leader" ? 4 : 0, traits: (h.t || []).slice(), loy: 90, hist: 1 });
     if (h.s) [c.ved, c.uda, c.roz, c.spr] = h.s; else for (const k of STAT_IDS) c[k] = rint(s, 20, 55);
-    c.merit = RANKS[c.rank].merit + 30;
+    c.merit = RANKS[c.rank].merit + 30; if (Sc.fresh && h.r === "leader") C.leader = c.id;
     if (h.sp) { const x = byName(h.sp); if (x) { c.spouse = x.id; x.spouse = c.id; } }
     if (h.father) { const x = byName(h.father); if (x) { c.father = x.id; x.kids.push(c.id); } }
   }
@@ -1032,11 +1042,81 @@ function applyScenario(s, id) {
   if (Sc.pope) s.pope.n = Sc.pope;
   // tituly, kraje a síla odpovídající době
   if (id == 1273) { s.clans.premysl.prestige += 250; s.clans.premysl.gold += 1500; for (const pid of ["stajhradec", "leoben", "ptuj", "korutany", "kransko"]) { const p = s.provs[pid]; p.deleg = true; p.loy = 55; } s.clans.premysl.titles = ["Čechy"]; }
+  if (Sc.fresh) finishLate(s, Sc);
   s.log = []; s.flags.scen = id;
 }
 function scenarioClans(id) {
   const s = newGame({ seed: 1, scen: id, clan: "premysl", quiet: true });
-  return CLANS.filter(c => s.clans[c.id].alive && s.clans[c.id].type === "dyn").map(c => ({ id: c.id, n: c.n, house: c.house, provs: clanProvs(s, c.id).length, leader: leaderOf(s, c.id) ? leaderOf(s, c.id).n : "" }));
+  return CLANS.filter(c => s.clans[c.id].alive && s.clans[c.id].type === "dyn").map(c => s.clans[c.id]).map(c => ({ id: c.id, n: c.n, house: c.house, provs: clanProvs(s, c.id).length, leader: leaderOf(s, c.id) ? leaderOf(s, c.id).n : "" }));
+}
+
+// Pozdní scénáře: 1311 (Lucemburkové v Čechách) a 1347 (Karel IV.). Svět roku 1256 se pro ně obsadí znovu:
+// historické osoby 13. století zmizí, kraje a rody dostanou tehdejší držitele. Schopnosti a některé roky narození jsou odhad.
+const LUX = "Lucemburkové", ANJOU = "Anjouovci (uherští)";
+Object.assign(SCENARIOS, {
+  1311: { n: "Leden 1311 – Lucemburkové", year: 1311, fresh: 1, d: "Přemyslovci i Arpádovci vymřeli po meči. V Praze vládne několik týdnů patnáctiletý Jan Lucemburský s Eliškou Přemyslovnou, v Uhrách bojuje o trůn Karel Robert z Anjou. Římským králem je Janův otec Jindřich VII.",
+    techs: ["trojpole", "vodni_kolo", "hornictvi", "cechy", "ucetnictvi", "kuse"],
+    house: { premysl: { house: LUX }, arpad: { house: ANJOU }, habsburg: { n: "Rakouské vévodství", t: "vévoda" }, wittH: { n: "Horní Bavorsko a Falc" }, gorice: { n: "Korutany a Tyrolsko" }, krakov: { n: "Malopolsko a Kujavsko", house: "Piastovci (Lokýtkova větev)" }, hlohov: { n: "Hlohovsko a Velkopolsko" } },
+    owners: { viden: "habsburg", linec: "habsburg", kremze: "habsburg", pitten: "habsburg", stajhradec: "habsburg", leoben: "habsburg", ptuj: "habsburg", korutany: "gorice", kransko: "gorice", dluzice: "brandenburg", gdansk: "rad", slupsk: "brandenburg", poznan: "hlohov", hnezdno: "hlohov", kalis: "hlohov", lencice: "krakov", sieradz: "krakov" },
+    gone: ["sponheim", "pomori", "velkopolsko"], capitals: { habsburg: "viden", gorice: "tyrolsko" },
+    add: [
+      { n: "Jan Lucemburský", cl: "premysl", by: 1296, r: "leader", s: [70, 82, 62, 44], t: ["stateny"] }, { n: "Eliška Přemyslovna", cl: "premysl", by: 1292, r: "fam", sex: "f", sp: "Jan Lucemburský" },
+      { n: "Jindřich z Lipé", cl: "premysl", by: 1275, r: "off", s: [66, 62, 72, 66], t: ["ctizadostivy"], rank: 4 }, { n: "Vilém Zajíc z Valdeka", cl: "premysl", by: 1289, r: "off", s: [68, 74, 48, 46], t: ["stateny"], rank: 3 }, { n: "Jan z Dražic", cl: "premysl", by: 1250, r: "off", s: [30, 24, 76, 74], t: ["zbozny"], rank: 3, c: 1 },
+      { n: "Karel Robert z Anjou", cl: "arpad", by: 1288, r: "leader", s: [68, 64, 70, 82], t: ["hospodar"] }, { n: "Fridrich Sličný", cl: "habsburg", by: 1289, r: "leader", s: [58, 74, 56, 58], t: ["stateny"] }, { n: "Leopold Habsburský", cl: "habsburg", by: 1290, r: "off", dyn: 1, s: [72, 76, 54, 56], t: ["prchlivy"], rank: 4 },
+      { n: "Albrecht Habsburský", cl: "habsburg", by: 1298, r: "kid" }, { n: "Ota Habsburský", cl: "habsburg", by: 1301, r: "kid" },
+      { n: "Ota III. Dolnobavorský", cl: "wittL", by: 1261, r: "leader", s: [54, 60, 50, 46], t: ["ctizadostivy"] }, { n: "Rudolf I. Falcký", cl: "wittH", by: 1274, r: "leader", s: [58, 60, 54, 54], t: [] }, { n: "Ludvík Bavor", cl: "wittH", by: 1282, r: "off", dyn: 1, s: [74, 68, 72, 66], t: ["ctizadostivy"], rank: 4 },
+      { n: "Eberhard I. Jasný", cl: "wurttemberg", by: 1265, r: "leader", s: [70, 68, 56, 66], t: ["prchlivy"] }, { n: "Fridrich IV. Norimberský", cl: "norimberk", by: 1287, r: "leader", s: [66, 64, 66, 66], t: ["verny"] },
+      { n: "Jindřich Korutanský", cl: "gorice", by: 1265, r: "leader", s: [40, 44, 48, 40], t: ["stedry"] }, { n: "Fridrich I. Pokousaný", cl: "wettin", by: 1257, r: "leader", s: [74, 80, 58, 60], t: ["stateny"] }, { n: "Alžběta z Arnshaugku", cl: "wettin", by: 1286, r: "fam", sex: "f", sp: "Fridrich I. Pokousaný" }, { n: "Fridrich Míšeňský", cl: "wettin", by: 1310, r: "kid", father: "Fridrich I. Pokousaný" },
+      { n: "Valdemar Braniborský", cl: "brandenburg", by: 1280, r: "leader", s: [78, 78, 60, 56], t: ["ctizadostivy", "stateny"] }, { n: "Anežka Braniborská", cl: "brandenburg", by: 1297, r: "fam", sex: "f", sp: "Valdemar Braniborský" }, { n: "Rudolf I. Saský", cl: "sasko", by: 1284, r: "leader", s: [56, 54, 60, 60], t: [] },
+      { n: "Albrecht II. Tlustý", cl: "welf", by: 1268, r: "leader", s: [52, 54, 52, 58], t: [] }, { n: "Vartislav IV. Pomořanský", cl: "pomorany", by: 1290, r: "leader", s: [60, 60, 60, 56], t: [] }, { n: "Siegfried z Feuchtwangenu", cl: "rad", by: 1245, r: "leader", s: [60, 52, 62, 66], t: ["zbozny"], c: 1 },
+      { n: "Přemysl Inowrocławský", cl: "kujavsko", by: 1278, r: "leader", s: [50, 50, 54, 54], t: [] }, { n: "Boleslav II. Mazovský", cl: "mazovsko", by: 1253, r: "leader", s: [58, 60, 50, 52], t: [] }, { n: "Vladislav Lokýtek", cl: "krakov", by: 1260, r: "leader", s: [74, 78, 66, 64], t: ["ctizadostivy", "stateny"] }, { n: "Hedvika Kališská", cl: "krakov", by: 1266, r: "fam", sex: "f", sp: "Vladislav Lokýtek" },
+      { n: "Alžběta Lokýtkovna", cl: "krakov", by: 1305, r: "kid", sex: "f", father: "Vladislav Lokýtek" }, { n: "Kazimír", cl: "krakov", by: 1310, r: "kid", father: "Vladislav Lokýtek" }, { n: "Jindřich VI. Dobrý", cl: "vratislav", by: 1294, r: "leader", s: [46, 44, 58, 62], t: ["laskavy"] }, { n: "Boleslav III. Marnotratný", cl: "lehnice", by: 1291, r: "leader", s: [50, 58, 46, 26], t: ["stedry"] },
+      { n: "Jindřich IV. Věrný", cl: "hlohov", by: 1292, r: "leader", s: [54, 56, 54, 54], t: [] }, { n: "Boleslav I. Opolský", cl: "opoli", by: 1254, r: "leader", s: [58, 58, 60, 64], t: [] }, { n: "Andrej Jurjevič", cl: "halic", by: 1280, r: "leader", s: [58, 60, 56, 54], t: [] }, { n: "Lev Jurjevič", cl: "halic", by: 1282, r: "off", dyn: 1, s: [60, 64, 50, 50], t: [], rank: 4 },
+    ],
+    electChurch: ["wurzburg", "salcburk", "pasov", "magdeburg"], hre: { king: "ext:Jindřich VII. Lucemburský", dies: 31 }, pope: "Kliment V.", ally: [["arpad", "krakov"]],
+    rel: [["premysl", "gorice", -55], ["premysl", "habsburg", 5], ["premysl", "krakov", -30], ["premysl", "arpad", 15], ["arpad", "krakov", 55], ["rad", "krakov", -55], ["habsburg", "wittH", -15], ["wettin", "brandenburg", -40], ["hlohov", "krakov", -45]] },
+  1347: { n: "Leden 1347 – Karel IV.", year: 1347, fresh: 1, d: "Karel IV. je půl roku římským králem proti císaři Ludvíku Bavorovi a několik měsíců králem českým. V Uhrách vládne Ludvík Veliký, v Polsku Kazimír Veliký. Od Černého moře se blíží velký mor.",
+    techs: ["trojpole", "pluh", "vodni_kolo", "kolonizace", "hornictvi", "cechy", "gotika", "ucetnictvi", "mince", "zakonik", "kuse", "trebuchet"],
+    house: { premysl: { house: LUX, t: "král" }, arpad: { house: ANJOU }, wittL: { n: "Bavorské vévodství", house: "Wittelsbachové (bavorští)", aggr: 0.6 }, wittH: { n: "Rýnská Falc", house: "Wittelsbachové (falčtí)", aggr: 0.35 }, brandenburg: { house: "Wittelsbachové (braniborští)", aggr: 0.45 }, krakov: { n: "Polské království", house: "Piastovci (polští)", t: "král", titles: ["Polsko"], aggr: 0.6 }, vratislav: { n: "Knížectví svídnicko-javorské", house: "Piastovci (svídničtí)" }, halic: { n: "Volyň a Halič", house: "Gediminovci", t: "kníže" }, hlohov: { n: "Knížectví zaháňsko-hlohovské" }, habsburg: { n: "Rakouské vévodství", t: "vévoda" } },
+    owners: { viden: "habsburg", linec: "habsburg", kremze: "habsburg", pitten: "habsburg", stajhradec: "habsburg", leoben: "habsburg", ptuj: "habsburg", korutany: "habsburg", kransko: "habsburg", mnichov: "wittL", ingolstadt: "wittL", tyrolsko: "brandenburg", budysin: "premysl", vratislav: "premysl", dluzice: "wettin", gdansk: "rad", slupsk: "pomorany", poznan: "krakov", hnezdno: "krakov", kalis: "krakov", inowroclaw: "krakov", lencice: "krakov", sieradz: "krakov", premysl_r: "krakov" },
+    gone: ["sponheim", "pomori", "velkopolsko", "kujavsko"], capitals: { habsburg: "viden", wittL: "mnichov", wittH: "heidelberg", vratislav: "svidnice", gorice: "gorice" },
+    add: [
+      { n: "Karel IV.", cl: "premysl", by: 1316, r: "leader", s: [62, 60, 92, 90], t: ["zbozny", "moudry"] }, { n: "Blanka z Valois", cl: "premysl", by: 1317, r: "fam", sex: "f", sp: "Karel IV." }, { n: "Kateřina Lucemburská", cl: "premysl", by: 1342, r: "kid", sex: "f", father: "Karel IV." },
+      { n: "Jan Jindřich", cl: "premysl", by: 1322, r: "off", dyn: 1, s: [52, 52, 60, 64], t: ["verny"], rank: 4, loc: "brno" }, { n: "Václav Lucemburský", cl: "premysl", by: 1337, r: "kid" }, { n: "Arnošt z Pardubic", cl: "premysl", by: 1297, r: "off", s: [30, 26, 88, 84], t: ["moudry"], rank: 4, c: 1 }, { n: "Vilém z Landštejna", cl: "premysl", by: 1305, r: "off", s: [62, 60, 64, 64], t: [], rank: 3 },
+      { n: "Ludvík Veliký", cl: "arpad", by: 1326, r: "leader", s: [78, 82, 66, 66], t: ["ctizadostivy", "stateny"] }, { n: "Markéta Lucemburská", cl: "arpad", by: 1335, r: "fam", sex: "f", sp: "Ludvík Veliký" }, { n: "Alžběta Polská", cl: "arpad", by: 1305, r: "fam", sex: "f" }, { n: "Štěpán z Anjou", cl: "arpad", by: 1332, r: "kid" },
+      { n: "Albrecht II. Moudrý", cl: "habsburg", by: 1298, r: "leader", s: [50, 34, 82, 82], t: ["moudry"] }, { n: "Johana z Pfirtu", cl: "habsburg", by: 1300, r: "fam", sex: "f", sp: "Albrecht II. Moudrý" }, { n: "Rudolf Habsburský", cl: "habsburg", by: 1339, r: "kid", father: "Albrecht II. Moudrý" },
+      { n: "Ludvík IV. Bavor", cl: "wittL", by: 1282, r: "leader", s: [70, 64, 70, 64], t: ["ctizadostivy"] }, { n: "Markéta Holandská", cl: "wittL", by: 1311, r: "fam", sex: "f", sp: "Ludvík IV. Bavor" }, { n: "Štěpán II. Bavorský", cl: "wittL", by: 1319, r: "off", dyn: 1, s: [60, 62, 56, 56], t: [], rank: 4, father: "Ludvík IV. Bavor" }, { n: "Vilém Bavorský", cl: "wittL", by: 1330, r: "kid", father: "Ludvík IV. Bavor" },
+      { n: "Ruprecht I. Falcký", cl: "wittH", by: 1309, r: "leader", s: [58, 60, 66, 70], t: ["hospodar"] }, { n: "Ruprecht II. Falcký", cl: "wittH", by: 1325, r: "off", dyn: 1, s: [54, 56, 54, 52], t: [], rank: 3 }, { n: "Ludvík Braniborský", cl: "brandenburg", by: 1315, r: "leader", s: [62, 64, 54, 54], t: [] }, { n: "Markéta Pyskatá", cl: "brandenburg", by: 1318, r: "fam", sex: "f", sp: "Ludvík Braniborský" },
+      { n: "Eberhard II. Württemberský", cl: "wurttemberg", by: 1315, r: "leader", s: [66, 72, 50, 58], t: ["prchlivy"] }, { n: "Jan II. Norimberský", cl: "norimberk", by: 1309, r: "leader", s: [56, 54, 66, 68], t: [] }, { n: "Menhard VI. Gorický", cl: "gorice", by: 1306, r: "leader", s: [48, 50, 52, 50], t: [] },
+      { n: "Fridrich II. Vážný", cl: "wettin", by: 1310, r: "leader", s: [66, 66, 58, 62], t: ["skromny"] }, { n: "Matylda Bavorská", cl: "wettin", by: 1313, r: "fam", sex: "f", sp: "Fridrich II. Vážný" }, { n: "Fridrich Přísný", cl: "wettin", by: 1332, r: "kid", father: "Fridrich II. Vážný" }, { n: "Baltazar Míšeňský", cl: "wettin", by: 1336, r: "kid", father: "Fridrich II. Vážný" },
+      { n: "Rudolf I. Saský", cl: "sasko", by: 1284, r: "leader", s: [52, 48, 64, 62], t: [] }, { n: "Rudolf II. Saský", cl: "sasko", by: 1307, r: "off", dyn: 1, s: [54, 54, 54, 54], t: [], rank: 3, father: "Rudolf I. Saský" }, { n: "Magnus I. Brunšvický", cl: "welf", by: 1304, r: "leader", s: [54, 58, 48, 50], t: ["zbozny"] },
+      { n: "Barnim III. Pomořanský", cl: "pomorany", by: 1300, r: "leader", s: [62, 60, 62, 64], t: [] }, { n: "Jindřich Dusemer", cl: "rad", by: 1280, r: "leader", s: [70, 68, 56, 62], t: ["vojevudce"], c: 1 }, { n: "Kazimír III. Veliký", cl: "krakov", by: 1310, r: "leader", s: [62, 56, 84, 92], t: ["hospodar", "diplomat"] }, { n: "Adéla Hesenská", cl: "krakov", by: 1324, r: "fam", sex: "f", sp: "Kazimír III. Veliký" },
+      { n: "Boleslav III. Płocký", cl: "mazovsko", by: 1325, r: "leader", s: [54, 58, 50, 50], t: [] }, { n: "Bolek II. Malý", cl: "vratislav", by: 1311, r: "leader", s: [70, 68, 74, 72], t: ["lstivy"] }, { n: "Anna Svídnická", cl: "vratislav", by: 1339, r: "kid", sex: "f" }, { n: "Boleslav III. Marnotratný", cl: "lehnice", by: 1291, r: "leader", s: [46, 48, 46, 26], t: ["stedry"] },
+      { n: "Jindřich V. Železný", cl: "hlohov", by: 1319, r: "leader", s: [62, 68, 50, 54], t: ["prchlivy"] }, { n: "Boleslav II. Opolský", cl: "opoli", by: 1300, r: "leader", s: [52, 52, 56, 58], t: [] }, { n: "Liubart", cl: "halic", by: 1312, r: "leader", s: [66, 70, 60, 56], t: [] },
+    ],
+    electChurch: ["wurzburg", "salcburk", "pasov", "magdeburg"], hre: { king: "clan:premysl" }, pope: "Kliment VI.", vassals: [["lehnice", "premysl"], ["hlohov", "premysl"], ["opoli", "premysl"]], ally: [["arpad", "krakov"], ["wittL", "brandenburg"]], marry: [["premysl", "arpad"], ["wittL", "wettin"]],
+    rel: [["premysl", "wittL", -60], ["premysl", "brandenburg", -50], ["premysl", "habsburg", 15], ["premysl", "arpad", 35], ["premysl", "krakov", 0], ["premysl", "vratislav", -15], ["arpad", "krakov", 60], ["krakov", "halic", -50], ["wittL", "brandenburg", 70], ["wittL", "wittH", 5], ["wettin", "wittL", 25], ["premysl", "sasko", 40]] },
+});
+
+// Vyčistí svět roku 1256 a rozdá kraje podle pozdější doby; osoby, hlavy rodů a vztahy pak doplní applyScenario.
+function freshWorld(s, Sc) {
+  for (const [id, c] of Object.entries(s.chars)) if (c.hist) delete s.chars[id];
+  s.marriages = {}; s.alliances = {}; s.truces = {}; s.wars = [];
+  for (const [k, v] of Object.entries(Sc.house || {})) Object.assign(s.clans[k], v);
+  for (const [pid, to] of Object.entries(Sc.owners)) s.provs[pid].owner = to;
+  for (const c of Object.values(s.chars)) { c.spouse = null; c.father = null; c.kids = []; if (!c.cl) continue; const p = s.provs[c.loc]; if (p && p.owner !== c.cl && (s.clans[c.cl].type === "dyn" || !clanProvs(s, c.cl).length)) c.cl = p.owner; }
+  for (const C of Object.values(s.clans)) {
+    const ps = clanProvs(s, C.id); if (!ps.length) continue; if (Sc.capitals && Sc.capitals[C.id]) C.capital = Sc.capitals[C.id]; if (!C.capital || s.provs[C.capital].owner !== C.id) C.capital = ps.slice().sort((a, b) => b.v - a.v)[0].id;
+    C.leader = null; C.gold = 150 + ps.length * 90; C.grain = 200 + ps.length * 110; C.prestige = (C.t === "král" ? 250 : ["vévoda", "markrabě", "arcibiskup"].includes(C.t) ? 120 : 70) + ps.length * 6;
+    for (const t of Sc.techs || []) C.techs[t] = true;
+    for (const p of ps) { p.lord = null; p.deleg = !isPlayer(s, C.id) || p.id !== C.capital; }
+    while (officers(s, C.id).length < Math.min(ps.length, 22) || !officers(s, C.id).length) genOfficer(s, C.id, C.cul, pick(s, ps).id, C.type === "order" ? { c: 1 } : {});
+  }
+}
+function finishLate(s, Sc) {
+  for (const [v, l] of Sc.vassals || []) { s.clans[v].vassalOf = l; s.clans[v].vassalSince = 0; s.clans[v].rel[l] = s.clans[l].rel[v] = 45; }
+  for (const [a, b] of Sc.ally || []) s.alliances[pairKey(a, b)] = true;
+  if (s.hre.king === "clan:premysl") { s.hre.king = s.clans.premysl.leader; s.hre.kingClan = "premysl"; if (!s.clans.premysl.titles.includes("Římský král")) s.clans.premysl.titles.push("Římský král"); }
 }
 
 // Jádro: náhoda, postavy, založení světa, pomocné výpočty.
@@ -1177,7 +1257,7 @@ function newGame(opts = {}) {
   pc.laws = { robota: 1, nastupnictvi: 0, mesta: 1, cirkev: 1, vojsko: 1, mince: 0 }; pc.lawCd = {}; pc.mods = []; pc.debts = [];
   pc.res.cur = "trojpole";
   log(s, `Rok ${s.year}. Ujímáš se vlády: ${leaderOf(s, s.player).n}, ${pc.t} – ${pc.n}.`, "rod", [s.player]);
-  log(s, (SCENARIOS[s.opts.scen] || SCENARIOS[1256]).d + " Papežem je " + s.pope.n + ".", "svet");
+  log(s, (SCENARIOS[s.opts.scen] || SCENARIOS[1256]).d + " Papežem je " + s.pope.n.replace(/\.$/, "") + ".", "svet");
   snapshot(s);
   return s;
 }
@@ -2033,6 +2113,7 @@ function endTurn(s) {
   if (P(s).alive) pilgrimTick(s);
   healthTick(s);
   houseTick(s);
+  rulersTick(s); moleTick(s);
   for (const C of aliveClans(s)) economy(s, C);
   provincesTurn(s);
   officersTurn(s);
@@ -2239,11 +2320,11 @@ function estatesTurn(s) {
 }
 
 function scripted(s) {
-  if (s.turn === 0) news(s, "Ludvík II. Bavorský dal v Donauwörthu popravit svou manželku Marii Brabantskou pro domnělou nevěru. Pověst „Přísného“ ho bude provázet.", "svet");
+  if (s.turn === 0 && s.year === 1256) news(s, "Ludvík II. Bavorský dal v Donauwörthu popravit svou manželku Marii Brabantskou pro domnělou nevěru. Pověst „Přísného“ ho bude provázet.", "svet");
   if (s.year === 1259 && s.month === 11) { mongolRaid(s, ["sandomer", "krakov", "lublin"]); news(s, "Vpád vedl Burundaj; Sandoměř lehl popelem.", "svet"); }
   else if (s.year === 1285 && s.month === 11) { mongolRaid(s, ["sedmihradsko", "varadin", "segedin", "eger", "kosice"]); news(s, "Nogaj a Tula-Buga táhnou na Uhry.", "svet"); }
   else if (s.year === 1287 && s.month === 11) { mongolRaid(s, ["sandomer", "krakov", "lublin"]); news(s, "Druhý velký vpád do Malopolska.", "svet"); }
-  else if (s.year > 1257 && chance(s, 0.004)) mongolRaid(s);
+  else if (s.year > 1257 && chance(s, s.year < 1300 ? 0.004 : 0.0012)) mongolRaid(s);
 }
 function checkVictory(s) {
   const total = Object.keys(s.provs).length, mine = realmProvs(s, s.player);
@@ -4021,6 +4102,347 @@ function sagaBook(s) {
   });
 }
 
+// Pomocníci (úředníci pro rutinu) a měsíční přehled.
+
+const HELPERS = {
+  stavby: { n: "Stavební písař", pay: 8, d: "Každý měsíc začne nejlevnější užitečnou stavbu, dokud v pokladně zůstává rezerva." },
+  lapkove: { n: "Purkmistr cest", pay: 6, d: "Vysílá posádky na lapky, jakmile je naděje na úspěch aspoň poloviční." },
+  leceni: { n: "Špitálník", pay: 6, d: "Posílá lékaře k nemocným z rodu a do krajů s nákazou." },
+  objevy: { n: "Písař učenců", pay: 4, d: "Když učenci nemají úkol, zadá jim nejlevnější dostupný objev." },
+  urady: { n: "Maršálek dvora", pay: 5, d: "Obsazuje prázdné dvorské úřady a kraje bez purkrabího." },
+  obchod: { n: "Kupecký zástupce", pay: 7, d: "Uzavírá obchodní smlouvy a při dostatku zlata posílá hlídané karavany." },
+};
+const HELP_BUILD = ["dul", "mlyny", "trznice", "mesto", "kostel", "vinice", "veze", "klaster", "predmesti", "spital", "hrebcin", "pristav"];
+const helpOn = (s, k) => !!(P(s).help || {})[k];
+const helpPay = s => sum(Object.keys(HELPERS).filter(k => helpOn(s, k)).map(k => HELPERS[k].pay));
+const helpReserve = s => (P(s).helpRes != null ? P(s).helpRes : 300);
+function setHelper(s, k, on) { if (!HELPERS[k]) return "Takový pomocník není."; const C = P(s); C.help = C.help || {}; if (on) C.help[k] = 1; else delete C.help[k]; return null; }
+function setHelpReserve(s, v) { P(s).helpRes = clamp(Math.round(+v) || 0, 0, 5000); return null; }
+const clanBudgetH0_ = clanBudget;
+clanBudget = function (s, cid) { const b = clanBudgetH0_(s, cid); if (isPlayer(s, cid)) { const h = helpPay(s); if (h) { b.ex.pomocnici = h; b.net = r1(b.net - h); } } return b; };
+
+// Vrátí seznam vět o tom, co pomocníci zařídili.
+function helperTick(s) {
+  const C = P(s), out = [], me_ = s.player; if (!C.alive || !C.help) return out;
+  const free = clanProvs(s, me_).filter(p => !p.siege && !p.occ), rich = () => C.gold - helpReserve(s);
+  if (helpOn(s, "leceni")) {
+    for (const c of sickPool(s, me_)) if (c.ill && (c.dyn || c.id === C.leader) && c.ill.t !== s.turn) { const k = rich() >= CURES.lekar.cost ? "lekar" : "modlitby"; if (!cure(s, c.id, k)) out.push(c.ill ? `${CURES[k].n}: ${c.n} se zatím neuzdravuje.` : `${c.n} se uzdravuje.`); }
+    for (const p of free) if (p.epi && rich() >= 80 && !healEpi(s, p.id)) out.push(`Lékaři odjeli do kraje ${p.n}.`);
+  }
+  if (helpOn(s, "lapkove")) for (const p of free) if (p.band && p.bandT !== s.turn && men(p.troops) >= 300 && bandChance(s, p) >= 0.5 && rich() >= 50) { const b = p.band; if (!doBandits(s, p.id, "vyhnat")) out.push(p.band < b * 0.5 ? `Kraj ${p.n} je vyčištěn od lapků.` : `Výprava proti lapkům v kraji ${p.n} se nezdařila.`); }
+  if (helpOn(s, "urady")) {
+    for (const k of Object.keys(OFFICES)) if (!officeHolder(s, me_, k)) { const used = new Set(Object.values(C.offices || {})), c = officers(s, me_).filter(x => x.id !== C.leader && !x.army && !used.has(x.id) && x.loy >= 40).sort((a, b) => st(b, OFFICES[k].stat) - st(a, OFFICES[k].stat))[0]; if (c && !setOffice(s, me_, k, c.id)) out.push(`${OFFICES[k].n}: úřad převzal ${c.n}.`); }
+    for (const p of free) if (!p.lord || !chr(s, p.lord)) { const c = officersIn(s, p.id).filter(x => !x.army && x.id !== C.leader).sort((a, b) => st(b, "spr") - st(a, "spr"))[0]; if (c) { if (!makeLord(s, me_, p.id, c.id)) out.push(`Purkrabím v kraji ${p.n} je ${c.n}.`); continue; }
+      const x = officers(s, me_).find(o => !o.army && o.id !== C.leader && o.acted !== s.turn && s.provs[o.loc] && s.provs[o.loc].owner === me_ && s.provs[o.loc].lord !== o.id && officersIn(s, o.loc).length > 1); if (x && !doCmd(s, me_, x.id, "presun", p.id)) out.push(`${x.n} odjel spravovat kraj ${p.n}.`); }
+  }
+  if (helpOn(s, "objevy") && !C.res.cur) { const t = Object.keys(TECHS).filter(x => techAvail(s, me_, x)).sort((a, b) => techCost(s, me_, a) - techCost(s, me_, b))[0]; if (t && !setResearch(s, me_, t)) out.push(`Učenci začali bádat: ${TECHS[t].n}.`); }
+  if (helpOn(s, "obchod")) {
+    if (rich() >= 80) { const o = aliveClans(s).filter(x => !canTreaty(s, x.id)).sort((a, b) => treatyGold(s, b.id) - treatyGold(s, a.id))[0]; if (o && !signTreaty(s, o.id)) out.push(`Obchodní smlouva: ${o.house}.`); }
+    if (rich() >= 500 && !(C.karav || []).length) { const k = Object.keys(CARAVANS).sort((a, b) => caravanGain(s, b) * (1 - caravanRisk(s, b, true)) - caravanGain(s, a) * (1 - caravanRisk(s, a, true)))[0]; if (!sendCaravan(s, k, 300, true)) out.push(`Vyrazila hlídaná karavana, cíl: ${CARAVANS[k].n}.`); }
+  }
+  if (helpOn(s, "stavby")) {
+    const o = []; for (const p of free) if (!p.build) for (const b of HELP_BUILD) if (BUILD[b] && !canBuild(s, me_, p, b)) { const c = buildCost(s, me_, b, p); if (c <= rich()) o.push({ p, b, c: c * (1 + HELP_BUILD.indexOf(b) * 0.05) / (0.6 + p.v * 0.2) }); }
+    o.sort((a, b) => a.c - b.c); if (o[0] && !buildDirect(s, me_, o[0].p.id, o[0].b)) out.push(`Začala stavba: ${BUILD[o[0].b].n}, kraj ${o[0].p.n}.`);
+  }
+  return out;
+}
+
+// ---------- co čeká na rozhodnutí ----------
+// { k: klíč, sev: bad | warn | info, t: text, go: [záložka, kraj nebo rod] }
+function todoList(s) {
+  const out = [], C = P(s), me_ = s.player, add = (k, sev, t, tab, x) => out.push({ k, sev, t, go: [tab, x || null] }); if (!C.alive) return out;
+  const ps = clanProvs(s, me_), near = p => p.owner === me_ || p.nb.some(n => s.provs[n].owner === me_);
+  for (const p of ps) if (p.siege) add("obl" + p.id, "bad", `${p.n}: nepřítel obléhá hrad (${p.siege.months}. měsíc, zásoby na ${Math.max(0, p.siege.supply - p.siege.months)} měs.).`, "mapa", p.id);
+  const en = s.armies.filter(a => atWar(s, a.cl, me_) && near(s.provs[a.loc]) && !(s.provs[a.loc].siege && s.provs[a.loc].owner === me_));
+  if (en.length) add("voj" + en.map(a => a.id).join(), "bad", `Nepřátelská vojska u hranic: ${en.slice(0, 3).map(a => s.provs[a.loc].n).join(", ")}${en.length > 3 ? " a další" : ""}.`, "mapa", en[0].loc);
+  for (const p of Object.values(s.provs)) if (p.siege && p.siege.by === me_) add("ob" + p.id + (p.dur <= 0 ? "z" : ""), "info", `Obléháš hrad v kraji ${p.n}${p.dur <= 0 ? " – hradby jsou pobořené, zteč je možná" : ""}.`, "mapa", p.id);
+  const use = clanGrainUse(s, me_); if (C.grain < use * 3) add("obili", "bad", `Obilí vystačí na ${Math.floor(C.grain / Math.max(1, use))} měs.`, "hosp");
+  const b = clanBudget(s, me_); if (b.net < 0 && C.gold + b.net * 6 < 0) add("zlato", "bad", `Pokladna se do půl roku vyprázdní (${Math.round(b.net)} zl měsíčně).`, "hosp");
+  if (C.excom > s.turn) add("klatba", "bad", "Jsi v papežské klatbě.", "rise");
+  if (!heirsOf(s, me_).length) add("dedic", "bad", "Rod nemá mužského dědice.", "rod");
+  const L = leaderOf(s, me_); if (L && L.ill) add("nemoc" + L.ill.k, "bad", `${L.n}: ${ILL[L.ill.k].n.toLowerCase()}. Povolej lékaře.`, "rod"); else if (L && !L.spouse && !L.c && age(s, L) >= 16 && age(s, L) < 60) add("chot", "warn", "Panovník nemá choť. Dohodni sňatek poselstvem.", "diplo");
+  const unr = ps.filter(p => p.loy < 25); if (unr.length) add("nep" + unr.map(p => p.id).join(), "warn", `Hrozí povstání: ${unr.slice(0, 4).map(p => p.n).join(", ")}.`, "kraj", unr[0].id);
+  const bn = ps.filter(p => p.band > 40); if (bn.length) add("lap" + bn.map(p => p.id).join(), "warn", `Silní lapkové: ${bn.slice(0, 4).map(p => p.n).join(", ")}.`, "mapa", bn[0].id);
+  const nl = ps.filter(p => !p.lord && !p.occ); if (nl.length) add("purk" + nl.map(p => p.id).join(), "warn", `Bez purkrabího: ${nl.slice(0, 4).map(p => p.n).join(", ")}.`, "kraj", nl[0].id);
+  const dis = officers(s, me_).filter(c => c.loy < 30 && !c.dyn); if (dis.length) add("vaz" + dis.map(c => c.id).join(), "warn", `Nespolehliví vazalové: ${dis.slice(0, 3).map(c => c.n).join(", ")}${dis.length > 3 ? ` a ${dis.length - 3} dalších` : ""}.`, "vazalove");
+  if (s.mole && s.mole.known) add("zved" + (s.mole.clues || []).length, "warn", "U dvora je cizí zvěd. Pátrej po něm.", "intriky");
+  if (!C.res.cur) add("objev", "warn", "Učenci nemají úkol.", "objevy");
+  if (s.hre.election && C.hre) add("volba", "info", `Volba římského krále bude za ${Math.max(0, s.hre.election - s.turn)} měs.`, "rise");
+  const cap_ = Object.values(s.chars).filter(c => c.st === "cap" && c.capBy === me_); if (cap_.length) add("zaj" + cap_.length, "info", `V žaláři čekají zajatci: ${cap_.length}.`, "vojsko");
+  if (!(C.goals || []).some(g => !g.done)) add("cil", "info", "Nemáš zvolený žádný cíl vlády.", "vlada");
+  const R = { bad: 0, warn: 1, info: 2 }; return out.sort((x, y) => R[x.sev] - R[y.sev]);
+}
+
+// ---------- měsíční přehled ----------
+const digestStat = s => ({ gold: Math.round(P(s).gold), grain: Math.round(P(s).grain), men: clanMen(s, s.player), provs: clanProvs(s, s.player).length, prestige: Math.round(P(s).prestige) });
+const endTurnD0_ = endTurn;
+endTurn = function (s) {
+  if ((s.over && !s.over.cont) || s.events.length) return endTurnD0_(s);
+  const a = digestStat(s), mark = s.log[0], y = s.year, m = s.month, old = new Set(todoList(s).map(t => t.k)), help = helperTick(s);
+  const e = endTurnD0_(s); if (e) return e;
+  const mine = [], world = []; let orders = 0; for (const l of s.log) { if (l === mark) break; if (l.cat === "rozkazy") { if (l.cl && l.cl.includes(s.player)) orders++; continue; } if (l.cl && l.cl.includes(s.player)) { if (mine.length < 14) mine.push({ t: l.txt, c: l.cat }); } else if (["valka", "rise", "rod", "cirkev"].includes(l.cat) && world.length < 5) world.push({ t: l.txt, c: l.cat }); }
+  const todo = todoList(s); s.digest = { y, m, a, b: digestStat(s), orders, mine, world, help, nw: todo.filter(t => !old.has(t.k)).map(t => t.k), hot: todo.some(t => t.sev !== "info" && !old.has(t.k)) || mine.some(l => ["valka", "povstani"].includes(l.c)) };
+  return null;
+};
+
+// Povahy cizích panovníků, jejich paměť na tvé činy a dopisy.
+
+// war = chuť do válek, dip = ochota jednat s hráčem podle druhu poselstva
+const PERS = {
+  dobyvatel: { n: "Dobyvatel", war: 1.35, d: "Hledá záminky k válce a váží si jen síly.", dip: { spojenectvi: -4, vazalstvi: -10, mir: -6 }, hi: "Píšu krátce, meč mi leží líp v ruce než brk.", bye: "Rozmysli si to, dokud máš čas." },
+  kupec: { n: "Kupec na trůně", war: 0.8, d: "Počítá zisk a ztrátu. Dá se s ním dohodnout, když se to vyplatí.", dip: { spojenectvi: 2, snatek_veno: 6, mir_zlato: 12, pomoc: -6 }, hi: "Dovol, abych ti předložil účet i nabídku.", bye: "Dobrá smlouva živí obě strany." },
+  lstivec: { n: "Pletichář", war: 0.95, d: "Usmívá se a plete sítě. Jeho sliby mívají druhé dno.", dip: { spojenectvi: 4, pomoc: -10 }, hi: "Věřím, že tento list čteš o samotě.", bye: "List prosím spal." },
+  zboznik: { n: "Zbožný panovník", war: 0.75, d: "Ctí přísahy a církev. Zradu a násilí na duchovních neodpouští.", dip: { mir: 6, snatek: 4 }, hi: "Pokoj tobě i tvému domu.", bye: "Modlím se za tebe." },
+  rytir: { n: "Rytíř", war: 1.05, d: "Drží slovo, ctí odvahu a pomáhá přátelům. Lest pokládá za hanbu.", dip: { pomoc: 10, spojenectvi: 4, vazalstvi: -6 }, hi: "Zdravím tě jako rytíř rytíře.", bye: "Na mé slovo je spoleh." },
+  opatrnik: { n: "Opatrník", war: 0.65, d: "Nejraději by měl klid. Bojí se silných sousedů a hledá ochranu.", dip: { spojenectvi: 8, mir: 8, poddat: 8, pomoc: -4 }, hi: "Dlouho jsem váhal, zda ti psát.", bye: "Prosím, ať to zůstane mezi námi." },
+};
+const PERS_TR = { ctizadostivy: ["dobyvatel", 3], vojevudce: ["dobyvatel", 3], prchlivy: ["dobyvatel", 2], kruty: ["dobyvatel", 2], hospodar: ["kupec", 3], lakomy: ["kupec", 3], lstivy: ["lstivec", 4], zbozny: ["zboznik", 4], skromny: ["zboznik", 1], laskavy: ["zboznik", 1], stateny: ["rytir", 3], verny: ["rytir", 2], stedry: ["rytir", 2], moudry: ["opatrnik", 2], diplomat: ["opatrnik", 2] };
+// Povaha plyne z vlastností a schopností hlavy rodu; novým vládcem se mění.
+function persOf(s, cid) {
+  const C = s.clans[cid], L = C && leaderOf(s, cid); if (!L) return "opatrnik"; const sc = { dobyvatel: 0, kupec: 0, lstivec: 0, zboznik: C.type === "dyn" ? 0 : 3, rytir: 0, opatrnik: 0.5 };
+  for (const t of L.traits || []) if (PERS_TR[t]) sc[PERS_TR[t][0]] += PERS_TR[t][1];
+  sc.dobyvatel += (st(L, "ved") - 60) / 20; sc.rytir += (st(L, "uda") - 60) / 18; sc.kupec += (st(L, "spr") - 60) / 18; sc.lstivec += (st(L, "roz") - 65) / 20; if (st(L, "ved") < 45) sc.opatrnik += 1.5;
+  return Object.keys(sc).sort((a, b) => sc[b] - sc[a])[0];
+}
+
+// ---------- paměť rodů na hráče ----------
+// C.pam = [{ k, v, y, t }], v se znaménkem; postupně bledne a s novým vládcem slábne.
+function deed(s, cid, k, v, t) {
+  const C = s.clans[cid]; if (!C || !C.alive || cid === s.player) return; C.pam = C.pam || []; if (persOf(s, cid) === "zboznik" && k === "zrada") v = Math.round(v * 1.4); if (persOf(s, cid) === "rytir" && k === "cest") v = Math.round(v * 1.4);
+  const o = C.pam.find(m => m.k === k && m.t === t); if (o) { o.v = clamp(o.v + v / 2, -60, 40); o.y = s.year; } else C.pam.push({ k, v, y: s.year, t }); if (C.pam.length > 8) C.pam = C.pam.sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 8);
+}
+const pamSum = (s, cid) => clamp(Math.round(sum(((s.clans[cid] || {}).pam || []).map(m => m.v))), -60, 40);
+function pamTick(s) {
+  for (const C of aliveClans(s)) {
+    if (C.id === s.player || !C.pam || !C.pam.length) continue;
+    if (C.pamL && C.pamL !== C.leader) for (const m of C.pam) m.v = r1(m.v * 0.6); C.pamL = C.leader;
+    if (s.month === 0) { for (const m of C.pam) m.v = r1(m.v * (m.v < 0 ? 0.88 : 0.85)); C.pam = C.pam.filter(m => Math.abs(m.v) >= 2); }
+    const v = pamSum(s, C.id), r = rel(s, C.id, s.player); if (v < -8 && r > v) addRel(s, C.id, s.player, v / 100); else if (v > 8 && r < v * 1.5) addRel(s, C.id, s.player, v / 60);
+  }
+}
+const declareWarR0_ = declareWar;
+declareWar = function (s, a, b, why) {
+  const me_ = isPlayer(s, a), al = me_ && allied(s, a, b), tr = me_ && truceUntil(s, a, b) > s.turn && !((s.clans[b].ban || 0) > s.turn), foes = me_ ? enemiesOf(s, b).slice() : [], cb = me_ && !why ? cbAgainst(s, a, b) : "x";
+  const e = declareWarR0_(s, a, b, why); if (e || !me_) return e;
+  deed(s, b, "valka", -7, "vyhlásil jsi jim válku"); if (cb === "zadna") deed(s, b, "zrada", -12, "napadl jsi je bez záminky");
+  for (const f of foes) deed(s, f, "cest", 8, "postavil ses jejich nepříteli");
+  if (al || tr) { deed(s, b, "zrada", al ? -35 : -22, al ? "zradil jsi spojenectví" : "porušil jsi příměří"); for (const c of aliveClans(s)) if (c.id !== b) deed(s, c.id, "zrada", al ? -9 : -5, al ? "zradil jsi vlastního spojence" : "nedodržel jsi příměří"); }
+  return e;
+};
+const captiveActionR0_ = captiveAction;
+captiveAction = function (s, cid, id, act) { const c = chr(s, id), h = c && c.cl, n = c && c.n, e = captiveActionR0_(s, cid, id, act); if (!e && h && isPlayer(s, cid)) { if (act === "propustit") deed(s, h, "cest", 12, `propustil jsi bez výkupného: ${n}`); if (act === "popravit") deed(s, h, "krev", -28, `dal jsi popravit: ${n}`); } return e; };
+const applyPeaceR0_ = applyPeace;
+applyPeace = function (s, w, l, items) { const n = items.filter(i => i.t === "kraj").length; applyPeaceR0_(s, w, l, items); if (isPlayer(s, w) && s.clans[l].alive) { if (n) deed(s, l, "zem", -5 - 3 * n, n === 1 ? "vzal jsi jim kraj" : "vzal jsi jim kraje"); else if (!items.length) deed(s, l, "cest", 6, "uzavřel jsi s nimi čestný mír"); } };
+const exposedR0_ = exposed;
+exposed = function (s, from, to, k) { const r = exposedR0_(s, from, to, k); if (isPlayer(s, from)) deed(s, to, "zrada", k === "vrah" ? -30 : -14, k === "vrah" ? "najal jsi na ně vraha" : "strojil jsi jim úklady"); return r; };
+const willingR0_ = willing;
+willing = function (s, from, to, typ, envoy) { const v = willingR0_(s, from, to, typ, envoy); return isPlayer(s, from) && v > -900 ? v + pamSum(s, to) * 0.5 + (PERS[persOf(s, to)].dip[typ] || 0) : v; };
+const aiWarDecisionR0_ = aiWarDecision;
+aiWarDecision = function (s, cid) { const C = s.clans[cid], o = C.aggr; C.aggr = o * PERS[persOf(s, cid)].war; try { return aiWarDecisionR0_(s, cid); } finally { if (s.clans[cid]) s.clans[cid].aggr = o; } };
+
+// ---------- dopisy ----------
+const powerful = (s, cid) => powerRatio(s, cid, s.player);
+const LETTERS = {
+  vyhruzka: { w: 4, c: (s, C) => rel(s, C.id, s.player) < -25 && !atWar(s, C.id, s.player) && powerful(s, C.id) > 0.8 && !allied(s, C.id, s.player), t: "Výhrůžný list", tx: () => "Tvoji lidé mi ničí hranice a tvá pýcha mi leží v žaludku. Pošli sto zlatých za škody, nebo si je přijdu vybrat." },
+  vycitka: { w: 6, c: (s, C) => pamSum(s, C.id) <= -12, t: "List plný výčitek", tx: (s, C) => `Nezapomněl jsem, že ${toUs(worstPam(C).t)} (roku ${worstPam(C).y}). Takové věci nezahojí čas, jen činy.` },
+  vdek: { w: 5, c: (s, C) => pamSum(s, C.id) >= 10, t: "List od přítele", tx: (s, C) => `Pamatuji si, že ${toUs(bestPam(C).t)}. Přijmi ode mne na důkaz přátelství malý dar.` },
+  pujcka: { w: 3, c: (s, C) => rel(s, C.id, s.player) > -10 && C.gold < 500 && P(s).gold > 350 && !(P(s).loans || []).some(l => l.cl === C.id) && !atWar(s, C.id, s.player), t: "Prosba o půjčku", tx: () => "Má pokladna zeje prázdnotou. Půjč mi 150 zlatých a do roka vrátím 185." },
+  spolek: { w: 4, c: (s, C) => rel(s, C.id, s.player) > 0 && !!commonFoe(s, C.id), t: "Nabídka společného tažení", init: (s, C) => ({ foe: commonFoe(s, C.id) }), tx: (s, C, e) => `Vedu válku s rodem ${s.clans[e.foe].house}. Ani tobě nejsou přáteli. Udeřme společně, každý ze své strany.` },
+  varovani: { w: 3, c: (s, C) => rel(s, C.id, s.player) > 20 && !!threatTo(s), t: "Varování", init: s => ({ foe: threatTo(s) }), tx: (s, C, e) => `Moji kupci vidí v zemích rodu ${s.clans[e.foe].house} víc zbrojířů než obvykle. Mají asi ${fmtK(clanMen(s, e.foe))} mužů a o tobě nemluví hezky.` },
+  hon: { w: 3, c: (s, C) => rel(s, C.id, s.player) > -5 && !atWar(s, C.id, s.player) && C.type === "dyn", t: "Pozvání na hon", tx: () => "Jeleni jsou letos silní a víno se povedlo. Přijeď na týden, promluvíme si bez písařů." },
+  klaster: { w: 1.5, c: (s, C) => persOf(s, C.id) === "zboznik" && !atWar(s, C.id, s.player), t: "Prosba o zbožný dar", tx: () => "Stavíme klášter u společné hranice. Přispěješ osmdesáti zlatými a budou se tam modlit i za tvůj rod?" },
+  uklad: { w: 5, c: (s, C) => persOf(s, C.id) === "lstivec" && !atWar(s, C.id, s.player) && !!richNb(s, C.id), t: "Tajný návrh", init: (s, C) => ({ foe: richNb(s, C.id) }), tx: (s, C, e) => `Po cestě kolem nás pojede berně rodu ${s.clans[e.foe].house}. Kdyby ji přepadli lupiči, o kořist bychom se rozdělili.` },
+  chlouba: { w: 3, c: (s, C) => persOf(s, C.id) === "dobyvatel" && clanProvs(s, C.id).length > (C.startProvs || 0) && !atWar(s, C.id, s.player), t: "Chlubný list", tx: (s, C) => `Mám už ${clanProvs(s, C.id).length} krajů a nehodlám přestat. Radím ti, abys mi nestál v cestě.` },
+};
+// Stejná vzpomínka řečená ústy pisatele („jim“ → „nám“).
+const toUs = t => t.replace("vyhlásil jsi jim válku", "jsi nám vyhlásil válku").replace("napadl jsi je", "jsi nás napadl").replace("postavil ses jejich nepříteli", "ses postavil našemu nepříteli").replace("strojil jsi jim", "jsi nám strojil").replace("najal jsi na ně", "jsi na nás najal").replace("vzal jsi jim", "jsi nám vzal").replace("uzavřel jsi s nimi", "jsi s námi uzavřel").replace("přišel jsi jim", "jsi nám přišel").replace("nechal jsi je", "jsi nás nechal").replace("dal jsi přepadnout jejich", "jsi dal přepadnout naši").replace("varoval jsi je", "jsi nás varoval").replace("vysmál ses jejich listu", "ses vysmál našemu listu").replace(/^(zradil|porušil|nedodržel|propustil|dal|oplatil|přispěl) jsi/, "jsi $1");
+const worstPam = C => (C.pam || []).slice().sort((a, b) => a.v - b.v)[0] || { t: "mezi námi byla křivda", y: "?" }, bestPam = C => (C.pam || []).slice().sort((a, b) => b.v - a.v)[0] || { t: "jsi nám pomohl", y: "?" };
+const fmtK = n => { const k = Math.max(1, Math.round(n / 1000)); return `${k} ${k < 5 ? "tisíce" : "tisíc"}`.replace(/^1 tisíce/, "tisíc"); };
+function commonFoe(s, cid) { return enemiesOf(s, cid).find(f => f !== s.player && s.clans[f].alive && !atWar(s, s.player, f) && rel(s, s.player, f) < 5 && !allied(s, s.player, f) && s.clans[f].vassalOf !== s.player && P(s).vassalOf !== f && truceUntil(s, s.player, f) <= s.turn) || null; }
+function threatTo(s) { const nb = new Set(clanProvs(s, s.player).flatMap(p => p.nb.map(n => s.provs[n].owner))); return [...nb].filter(o => o !== s.player && s.clans[o].alive && rel(s, s.player, o) < -20 && !atWar(s, s.player, o)).sort((a, b) => clanMen(s, b) - clanMen(s, a))[0] || null; }
+function richNb(s, cid) { return aliveClans(s).filter(o => o.id !== cid && o.id !== s.player && !allied(s, s.player, o.id) && o.gold > 200).sort((a, b) => rel(s, s.player, a.id) - rel(s, s.player, b.id))[0]?.id || null; }
+function letterTick(s) {
+  const P_1 = P(s); if (!P_1.alive) return;
+  // splátky půjček
+  for (const l of (P_1.loans || []).slice()) if (s.turn >= l.due) {
+    P_1.loans = P_1.loans.filter(x => x !== l); const C = s.clans[l.cl]; if (!C || !C.alive) { log(s, "Dlužník už nevládne, půjčka je ztracena.", "hospodarstvi", [s.player]); continue; }
+    const pays = C.gold >= l.back && !atWar(s, l.cl, s.player) && !chance(s, persOf(s, l.cl) === "lstivec" ? 0.45 : 0.06);
+    if (pays) { C.gold -= l.back; P_1.gold += l.back; log(s, `${C.house} vrátili půjčku i s úrokem: ${l.back} zl.`, "hospodarstvi", [s.player, l.cl]); } else { addRel(s, s.player, l.cl, -8); log(s, `${C.house} odmítli vrátit půjčku ${l.back} zl.`, "hospodarstvi", [s.player, l.cl]); }
+  }
+  if (s.turn < 3 || (s.flags.dopis || 0) > s.turn || !chance(s, 0.16 * evK(s))) return;
+  const near = new Set(clanProvs(s, s.player).flatMap(p => p.nb.map(n => s.provs[n].owner))), o = [];
+  for (const C of aliveClans(s)) { if (C.id === s.player || !leaderOf(s, C.id)) continue; const kw = (near.has(C.id) ? 3 : 0.6) + Math.abs(pamSum(s, C.id)) / 10 + (s.rival && s.rival.id === C.id ? 3 : 0); for (const [k, L] of Object.entries(LETTERS)) if (s.flags["dop_" + k] !== C.id && !(s.flags["dopk_" + k] > s.turn) && L.c(s, C)) o.push({ C, k, w: kw * L.w }); }
+  if (!o.length) return; let x = rnd(s) * sum(o.map(q => q.w)), q = o[0]; for (const y of o) { x -= y.w; if (x <= 0) { q = y; break; } }
+  s.flags.dopis = s.turn + 4; s.flags["dop_" + q.k] = q.C.id; s.flags["dopk_" + q.k] = s.turn + 14; s.events.push(Object.assign({ id: "_dopis", k: q.k, from: q.C.id, cid: q.C.leader }, LETTERS[q.k].init ? LETTERS[q.k].init(s, q.C) : {}));
+}
+function rulersTick(s) { pamTick(s); letterTick(s); }
+
+// Obléhání jako hra: podkopy, vyjednávání, zrada u brány, pustošení a na druhé straně výpady a pašování zásob.
+
+const SIEGE_ACT = {
+  podkop: { n: "Podkop pod hradby", cost: 80, d: "Havíři kopou tři měsíce (s horním právem dva). Pak se zřítí kus hradeb a zteč je mnohem snazší. Obránci ho mohou objevit." },
+  vyjednat: { n: "Vyjednávat o vydání", cost: 0, d: "Posádka slíbí hrad vydat, nepřijde-li pomoc do dvou měsíců. Odejde se zbraněmi a kraj neutrpí." },
+  zrada: { n: "Podplatit strážného", cost: 120, d: "Někdo v noci otevře branku. Pomáhá síť zvědů a nevěrný purkrabí. Zlato je pryč, i když to nevyjde." },
+  pustosit: { n: "Pustošit okolí", cost: 0, d: "Zásoby hradu klesnou o měsíc a vojsko získá 40 obilí. Kraj zchudne, lid i papež to ponesou těžce." },
+};
+const SIEGE_DEF = {
+  vypad: { n: "Noční výpad", d: "Posádka zničí podkop a zapálí tábor. Když neuspěje, přijde o muže." },
+  zasoby: { n: "Propašovat zásoby (60 zl, 60 obilí)", d: "Hrad vydrží o dva měsíce déle, pokud vozy projdou." },
+  opravit: { n: "Zazdít trhliny (40 zl)", d: "Hradby získají 25 bodů, nejvýš do původní síly." },
+  vydat: { n: "Vydat hrad za volný odchod", d: "Kraj padne, ale posádka i vazalové odejdou do sídla." },
+};
+const siegeLeft = p => Math.max(0, p.siege.supply - p.siege.months);
+const garRatio = (s, a, p) => men(a.t) / Math.max(1, men(p.troops));
+function siegeChance(s, a, p, k) {
+  const L = chr(s, p.lord), S_ = p.siege, best = Math.max(0, ...a.cmds.map(id => st(chr(s, id), "roz")));
+  if (k === "vyjednat") return clamp(0.05 + S_.months * 0.06 + Math.min(0.25, garRatio(s, a, p) * 0.04) + (S_.breach ? 0.25 : 0) + (siegeLeft(p) <= 1 ? 0.2 : 0) + (best - 50) / 250 - (L ? (L.loy - 60) / 200 : -0.1), 0.03, 0.9);
+  if (k === "zrada") return clamp(0.12 + spyLvl(s, a.cl) * 0.08 + (L ? (60 - L.loy) / 120 : 0.12) + S_.months * 0.015, 0.03, 0.7);
+  if (k === "vypad") return clamp(0.35 + (0.35 - men(a.t) / Math.max(1, men(p.troops)) / 20) + (p.train - 50) / 200 + (L ? (st(L, "uda") - 50) / 200 : 0), 0.08, 0.8);
+  return 1;
+}
+function garrisonLeaves(s, p) { const C = s.clans[p.owner], to = s.provs[C.capital] && C.capital !== p.id ? s.provs[C.capital] : clanProvs(s, p.owner).find(q => q.id !== p.id && !q.occ && !q.siege); if (to && !to.occ && !to.siege) { for (const k of TROOP_IDS) { to.troops[k] = (to.troops[k] || 0) + (p.troops[k] || 0); p.troops[k] = 0; } for (const c of officersIn(s, p.id)) if (!c.army) c.loc = to.id; } }
+function siegeOf(s, aid) { const a = s.armies.find(x => x.id === aid), p = a && s.provs[a.loc]; return p && p.siege && p.siege.army === a.id ? { a, p } : null; }
+function siegeAct(s, aid, k) {
+  const o = siegeOf(s, aid), X = SIEGE_ACT[k]; if (!o || !X) return "Toto vojsko nic neobléhá."; const { a, p } = o, S_ = p.siege, cid = a.cl; if (!isPlayer(s, cid)) return "Není to tvé vojsko.";
+  if (S_.actT === s.turn) return "Tento měsíc už se u hradu jednalo."; if (S_.pact) return "Platí dohoda o vydání hradu."; if (k === "podkop" && (S_.mine != null || S_.breach)) return S_.breach ? "Hradby už jsou proražené." : "Podkop už se kope.";
+  if (k === "podkop" && p.ter === "p") return "V podmáčené půdě u moře nelze kopat."; if (X.cost && !pay(s, cid, X.cost)) return `Potřebuješ ${X.cost} zl.`; S_.actT = s.turn; const T = s.clans[p.owner];
+  if (k === "podkop") { S_.mine = 0; log(s, `Havíři začali podkop pod hradem v kraji ${p.n}.`, "valka", [cid, p.owner]); return null; }
+  if (k === "pustosit") { S_.supply = Math.max(0, S_.supply - 1); a.grain = (a.grain || 0) + 40; p.pop = r1(p.pop * 0.96); p.agri = Math.max(0, p.agri - 4); p.loy = Math.max(0, p.loy - 8); s.clans[cid].prestige = Math.max(0, s.clans[cid].prestige - 3); s.pope.op[cid] = (s.pope.op[cid] || 0) - 2; log(s, `Vojsko pustoší kraj ${p.n}, aby hrad vyhladovělo.`, "valka", [cid, p.owner]); return null; }
+  const ok = chance(s, siegeChance(s, a, p, k));
+  if (k === "vyjednat") { if (ok) { S_.pact = 2; log(s, `Posádka v kraji ${p.n} vydá hrad do dvou měsíců, nepřijde-li jí pomoc.`, "valka", [cid, p.owner]); } else log(s, `Posádka v kraji ${p.n} vyjednávání odmítla.`, "valka", [cid, p.owner]); return null; }
+  if (ok) { log(s, `Zrádce otevřel v noci branku hradu v kraji ${p.n}!`, "valka", [cid, p.owner]); loseMen(p.troops, Math.round(men(p.troops) * 0.5)); conquer(s, a, p); } else { log(s, `Podplacený strážný v kraji ${p.n} zlato vzal a bránu neotevřel.`, "valka", [cid, p.owner]); if (T && p.lord && chr(s, p.lord)) chr(s, p.lord).loy = Math.min(100, chr(s, p.lord).loy + 3); }
+  return null;
+}
+function siegeDef(s, pid, k) {
+  const p = s.provs[pid]; if (!p || !p.siege || !isPlayer(s, p.owner) || p.occ) return "Tvůj hrad tu nikdo neobléhá."; const S_ = p.siege, a = s.armies.find(x => x.id === S_.army); if (!a) return "Obléhatelé odtáhli."; if (S_.defT === s.turn && k !== "vydat") return "Tento měsíc už posádka jednala.";
+  if (k === "vypad") {
+    if (men(p.troops) < 150) return "Na výpad je třeba aspoň 150 mužů."; const ok = chance(s, siegeChance(s, a, p, "vypad")); S_.defT = s.turn;
+    if (ok) { loseMen(a.t, Math.round(men(a.t) * (0.06 + rnd(s) * 0.07))); a.morale = Math.max(5, a.morale - 14); if (S_.mine != null) S_.mine = null; loseMen(p.troops, Math.round(men(p.troops) * 0.04)); P(s).prestige += 3; log(s, `Noční výpad z hradu v kraji ${p.n} se vydařil, tábor nepřítele hoří.`, "valka", [s.player, a.cl]); if (men(a.t) < 100 || a.morale < 15) { p.siege = null; armyHome(s, a); } }
+    else { loseMen(p.troops, Math.round(men(p.troops) * 0.16)); log(s, `Výpad v kraji ${p.n} byl odražen.`, "valka", [s.player, a.cl]); } return null;
+  }
+  if (k === "zasoby") { if (P(s).grain < 60) return "Chybí 60 obilí."; if (!pay(s, s.player, 60)) return "Potřebuješ 60 zl."; S_.defT = s.turn; P(s).grain -= 60; const ok = chance(s, 0.62); if (ok) S_.supply += 2; log(s, ok ? `Vozy s obilím se dostaly do hradu v kraji ${p.n}.` : `Vozy pro hrad v kraji ${p.n} padly do rukou nepřítele.`, "valka", [s.player, a.cl]); return null; }
+  if (k === "opravit") { if (p.dur >= durMax(s, p)) return "Hradby jsou celé."; if (!pay(s, s.player, 40)) return "Potřebuješ 40 zl."; S_.defT = s.turn; p.dur = Math.min(durMax(s, p), p.dur + 25); if (S_.breach && p.dur > durMax(s, p) * 0.5) S_.breach = 0; return null; }
+  if (k === "vydat") { garrisonLeaves(s, p); log(s, `Posádka vydala hrad v kraji ${p.n} a odešla se zbraněmi.`, "valka", [s.player, a.cl]); conquer(s, a, p); return null; }
+  return "Neznámý rozkaz.";
+}
+// Průběh podkopu a dohody; volá se před běžným měsícem obléhání.
+const siegeTurn0_ = siegeTurn;
+siegeTurn = function (s, a, p) {
+  const S_ = p.siege && p.siege.army === a.id ? p.siege : null, mine_ = isPlayer(s, a.cl), me_ = isPlayer(s, p.owner);
+  if (S_) {
+    if (!mine_ && me_ && S_.mine == null && !S_.breach && p.ter !== "p" && S_.months >= 1 && chance(s, 0.09)) S_.mine = 0;
+    if (S_.mine != null) {
+      if (chance(s, me_ ? 0.1 : 0.12)) { S_.mine = null; loseMen(a.t, 40); if (mine_ || me_) log(s, `Obránci hradu v kraji ${p.n} objevili podkop a zasypali ho.`, "valka", [a.cl, p.owner]); }
+      else if (++S_.mine >= (hasTech(s, a.cl, "hornictvi") ? 2 : 3)) { S_.mine = null; S_.breach = 1; p.dur = Math.round(p.dur * 0.3); if (mine_ || me_) log(s, `Podkop se zřítil a s ním kus hradeb v kraji ${p.n}.`, "valka", [a.cl, p.owner]); }
+      else if (me_ && S_.mine === 1) log(s, `Stráže v kraji ${p.n} slyší pod hradbami kopání.`, "valka", [p.owner]);
+    }
+    if (S_.pact) {
+      const help = s.armies.some(x => x.loc === p.id && x.id !== a.id && atWar(s, x.cl, a.cl));
+      if (help) { S_.pact = 0; log(s, `Hradu v kraji ${p.n} přišla pomoc, dohoda o vydání padla.`, "valka", [a.cl, p.owner]); }
+      else if (--S_.pact <= 0) { garrisonLeaves(s, p); log(s, `Posádka v kraji ${p.n} dodržela slovo a hrad vydala.`, "valka", [a.cl, p.owner]); conquer(s, a, p); if (p.owner !== a.cl) p.loy = Math.min(100, p.loy + 8); return; }
+      else { S_.months++; return; }
+    }
+    if (me_ && !mine_ && !S_.asked && S_.months >= 2 && siegeLeft(p) <= 1 && !s.events.some(e => e.id === "_vydat")) { S_.asked = 1; s.events.push({ id: "_vydat", pid: p.id, by: a.cl }); }
+    if (mine_ && men(p.troops) > men(a.t) * 0.2 && men(p.troops) > 150 && chance(s, 0.07)) { loseMen(a.t, Math.round(men(a.t) * 0.05)); a.morale = Math.max(10, a.morale - 8); if (S_.mine != null) S_.mine = null; log(s, `Posádka v kraji ${p.n} podnikla noční výpad na tvůj tábor.`, "valka", [a.cl, p.owner]); }
+  }
+  siegeTurn0_(s, a, p);
+};
+const garrisonSide0_ = garrisonSide;
+garrisonSide = function (s, p, castle) { const g = garrisonSide0_(s, p, castle); if (castle && p.siege && p.siege.breach) g.castle = Math.max(0, g.castle - 2); return g; };
+
+// Cizí zvěd u dvora: podezřelí, stopy, falešná zpráva a obvinění.
+// s.mole = { cl: kdo ho platí, cid: kdo to je, sus: podezřelí, out: vyloučení, clues: [{ t, ok: [id] }], since, known, test }
+
+// Každý znak dělí podezřelé na dvě skupiny; stopa vždy platí pro skutečného zvěda.
+const MOLE_SIGNS = [
+  { k: "vek", f: (s, c) => age(s, c) >= 40, a: "Svědek viděl muže s prošedivělými vousy: je mu čtyřicet nebo víc.", b: "Svědek popsal mladého muže: ještě mu nebylo čtyřicet." },
+  { k: "roz", f: (s, c) => st(c, "roz") >= 50, a: "Zachycený list psala zběhlá ruka: rozum aspoň 50.", b: "Zachycený list je plný chyb: rozum pod 50." },
+  { k: "uda", f: (s, c) => st(c, "uda") >= 50, a: "Posel unikl díky muži, který dobře vládne mečem: udatnost aspoň 50.", b: "Neznámý při potyčce utekl a upustil dýku: udatnost pod 50." },
+  { k: "spr", f: (s, c) => st(c, "spr") >= 50, a: "Kdosi upravil účty tak, že to poznal až komoří: správa aspoň 50.", b: "Podvržené účty byly neumělé: správa pod 50." },
+  { k: "sidlo", f: (s, c) => c.loc === P(s).capital, a: "Zprávy odcházejí přímo ze sídla.", b: "Zprávy odcházejí z některého kraje mimo sídlo." },
+  { k: "hod", f: (s, c) => c.rank >= 2, a: "Zvěd zná jednání užší rady: má vyšší hodnost.", b: "Zvěd zná jen to, co se říká v předsíni: má nízkou hodnost." },
+  { k: "loy", f: (s, c) => c.loy >= 60, a: "Nikdo by to do něj neřekl: navenek patří k věrným (věrnost aspoň 60).", b: "Už dřív na tebe žehral (věrnost pod 60)." },
+];
+const moleLeft = s => (s.mole ? s.mole.sus.filter(id => !s.mole.out.includes(id) && s.mole.clues.every(c => c.ok.includes(id))) : []);
+function plantMole(s, cl) {
+  const C = P(s), pool = officers(s, s.player).filter(c => c.id !== C.leader && !c.dyn && !c.army && !Object.values(C.offices || {}).includes(c.id)); if (pool.length < 6) return false;
+  const sus = []; while (sus.length < 6) { const c = pick(s, pool); if (!sus.includes(c.id)) sus.push(c.id); }
+  s.mole = { cl, cid: pick(s, sus), sus, out: [], clues: [], since: s.turn, known: 0, test: null }; return true;
+}
+function endMole(s) { s.mole = null; s.flags.moleCd = s.turn + 30; }
+function moleTick(s) {
+  if (!P(s).alive) return; const M = s.mole;
+  if (s.dvoj && (s.dvoj.to <= s.turn || !s.clans[s.dvoj.cl].alive)) s.dvoj = null;
+  if (!M) { if (s.turn < 10 || (s.flags.moleCd || 0) > s.turn || !chance(s, 0.03 * evK(s))) return; const f = aliveClans(s).filter(o => o.id !== s.player && rel(s, s.player, o.id) < -10).sort((a, b) => rel(s, s.player, a.id) - rel(s, s.player, b.id)); const c = s.rival && s.clans[s.rival.id].alive && chance(s, 0.6) ? s.clans[s.rival.id] : f[0]; if (c) plantMole(s, c.id); return; }
+  const m = chr(s, M.cid), T = s.clans[M.cl]; if (!m || m.cl !== s.player || m.st !== "off" || !T || !T.alive) { if (M.known) log(s, "Zprávy ze dvora přestaly unikat. Zvěd zmizel nebo ztratil pána.", "politika", [s.player]); endMole(s); return; }
+  M.sus = M.sus.filter(id => { const c = chr(s, id); return c && c.st === "off" && c.cl === s.player; });
+  if (M.test) { const c = chr(s, M.test); if (c) { if (M.test === M.cid) { M.proof = M.cid; s.events.push({ id: "_zvedproof", cid: c.id }); } else { if (!M.out.includes(c.id)) M.out.push(c.id); log(s, `Falešná zpráva neunikla: ${c.n} je čistý.`, "politika", [s.player]); } } M.test = null; }
+  if (!M.known && s.turn - M.since >= 2) { M.known = 1; s.events.push({ id: "_zvedstopa" }); return; }
+  if (M.known && chance(s, 0.4)) {
+    const h = pick(s, ["zlato", "obili", "povest", "uceni"]);
+    if (h === "zlato") { const g = Math.min(60, Math.round(Math.max(0, P(s).gold) * 0.05)); P(s).gold -= g; T.gold += g; if (g) log(s, `V pokladně chybí ${g} zl a zámek je neporušený.`, "politika", [s.player]); }
+    if (h === "obili") { const g = Math.min(80, Math.round(P(s).grain * 0.05)); P(s).grain -= g; log(s, `Kdosi v noci otevřel sýpku, ztratilo se ${g} obilí.`, "politika", [s.player]); }
+    if (h === "povest") { const o = pick(s, aliveClans(s).filter(x => x.id !== s.player && x.id !== M.cl)); if (o) { addRel(s, s.player, o.id, -5); log(s, `Tvůj důvěrný list se dostal k rodu ${o.house}. Vztah ochladl.`, "politika", [s.player, o.id]); } }
+    if (h === "uceni") { P(s).res.pts = Math.max(0, P(s).res.pts - 6); T.res.pts = (T.res.pts || 0) + 6; log(s, "Zápisky učenců někdo opsal pro cizí dvůr.", "politika", [s.player]); }
+  }
+  if (s.turn - M.since > 30) { const g = Math.min(200, Math.round(Math.max(0, P(s).gold) * 0.15)); P(s).gold -= g; T.gold += g; m.cl = M.cl; m.loc = T.capital; m.loy = 70; log(s, `${m.n} v noci zmizel i s ${g} zl. Byl to zvěd rodu ${T.house}.`, "politika", [s.player, M.cl]); assignLords(s, s.player); endMole(s); }
+}
+const searchChance = s => clamp(0.5 + spyLvl(s, s.player) * 0.1 + officeVal(s, s.player, "sudi") / 350, 0.3, 0.95);
+function moleSearch(s) {
+  const M = s.mole; if (!M || !M.known) return "Není po čem pátrat."; if (M.actT === s.turn) return "Tento měsíc už se pátralo."; if (!pay(s, s.player, 40)) return "Výslechy stojí 40 zl."; M.actT = s.turn;
+  const left = moleLeft(s), o = MOLE_SIGNS.filter(g => !M.clues.some(c => c.k === g.k)).map(g => { const v = g.f(s, chr(s, M.cid)); return { g, v, ok: M.sus.filter(id => g.f(s, chr(s, id)) === v) }; }).filter(x => left.some(id => !x.ok.includes(id)));
+  if (!chance(s, searchChance(s)) || !o.length) { log(s, o.length ? "Služebnictvo mlčí, výslechy nic nepřinesly." : "Další stopy už se nenašly. Pomůže jen falešná zpráva.", "politika", [s.player]); return null; }
+  const x = pick(s, o); M.clues.push({ k: x.g.k, t: x.v ? x.g.a : x.g.b, ok: x.ok }); log(s, `Nová stopa po zvědovi. ${x.v ? x.g.a : x.g.b}`, "politika", [s.player]); return null;
+}
+function moleTest(s, id) { const M = s.mole; if (!M || !M.known || !M.sus.includes(id)) return "Vyber podezřelého."; if (M.test) return "Jedna falešná zpráva už čeká na odpověď."; if (M.actT === s.turn) return "Tento měsíc už se pátralo."; if (!pay(s, s.player, 60)) return "Lest stojí 60 zl."; M.actT = s.turn; M.test = id; return null; }
+function moleAccuse(s, id) {
+  const M = s.mole, c = chr(s, id); if (!M || !M.known || !c || !M.sus.includes(id)) return "Vyber podezřelého.";
+  if (id === M.cid) { s.events.push({ id: "_zveddopaden", cid: id, by: M.cl }); return null; }
+  M.out.push(id); c.loy = Math.max(0, c.loy - 28); remember(s, c, P(s).leader, "krivda", -16, "křivé obvinění ze zrady"); for (const o of officers(s, s.player)) if (o.id !== id) o.loy = Math.max(0, o.loy - 3); P(s).prestige = Math.max(0, P(s).prestige - 6);
+  log(s, `${c.n} byl křivě obviněn a před celým dvorem se očistil přísahou. Zvěd se směje v koutě.`, "politika", [s.player]); return null;
+}
+const intrigueChanceM0_ = intrigueChance;
+intrigueChance = function (s, from, to, k, agent) { const v = intrigueChanceM0_(s, from, to, k, agent); return isPlayer(s, from) ? clamp(v + (s.dvoj && s.dvoj.cl === to ? 0.2 : 0) - (s.mole && s.mole.cl === to ? 0.12 : 0), 0.03, 0.92) : v; };
+
+// Závěr hry: zhodnocení vlády rodu, přízvisko a srovnání se skutečnou historií.
+
+// Co se s rody opravdu stalo. Klíč „pozdě“ platí pro scénáře 1311 a 1347.
+const FATE = {
+  premysl: "Přemysl Otakar II. padl roku 1278 na Moravském poli. Přemyslovci vymřeli po meči roku 1306, kdy byl v Olomouci zavražděn Václav III.", arpad: "Arpádovci vymřeli po meči roku 1301 smrtí Ondřeje III. O uherský trůn se pak přeli Přemyslovci, Wittelsbachové a Anjouovci.",
+  wittL: "Dolnobavorská větev vymřela roku 1340 a její země zdědil Ludvík Bavor.", wittH: "Ludvík Bavor se roku 1314 stal římským králem a roku 1328 císařem.", habsburg: "Rudolf byl roku 1273 zvolen římským králem. Roku 1282 dal svým synům v léno Rakousy a Štýrsko a rod tam vládl až do roku 1918.",
+  wurttemberg: "Württemberkové drželi hrabství dál a roku 1495 z něj bylo vévodství.", norimberk: "Hohenzollernové získali roku 1415 Braniborsko. Z jejich rodu vzešli pruští králové.", sponheim: "Sponheimové přišli o Korutany roku 1269 smrtí Oldřicha III. Zemi převzal Přemysl Otakar II.",
+  gorice: "Menhard II. získal roku 1286 Korutany. Tyrolsko připadlo roku 1363 Habsburkům a Goricové vymřeli roku 1500.", wettin: "Wettinové získali roku 1423 saské kurfiřtství a vládli v Sasku až do roku 1918.", brandenburg: "Braniborští Askánci vymřeli roku 1320, rok po smrti markraběte Valdemara.",
+  sasko: "Wittenberská větev Askánců vymřela roku 1422 a kurfiřtství převzali Wettinové.", welf: "Welfové si Brunšvicko udrželi. Roku 1714 dosedla jejich hannoverská větev na britský trůn.", pomorany: "Gryfité vládli v Pomořansku až do roku 1637.", pomori: "Rod vymřel roku 1294 smrtí Mestvina II. a Pomoří zdědil Přemysl II. Velkopolský.",
+  velkopolsko: "Přemysl II. se roku 1295 dal korunovat polským králem a o rok později byl zavražděn.", kujavsko: "Vladislav Lokýtek sjednotil velkou část Polska a roku 1320 byl v Krakově korunován králem.", mazovsko: "Mazovští Piastovci vymřeli roku 1526 a země připadla polské koruně.", krakov: "Boleslav Stydlivý zemřel roku 1279 bez dětí a Krakov získal Lešek Černý.",
+  vratislav: "Jindřich IV. Probus získal i Krakov, ale roku 1290 zemřel bez dědice.", lehnice: "Lehničtí Piastovci přežili všechny ostatní, poslední z nich zemřel roku 1675.", hlohov: "Hlohovská větev vymřela roku 1504 smrtí Jana II. Zaháňského.", opoli: "Opolští Piastovci vymřeli roku 1532.", halic: "Poslední Romanovci zemřeli kolem roku 1323 a o zemi se pak přely Polsko a Litva.",
+};
+const FATE_LATE = {
+  premysl: "Karel IV. se roku 1355 stal císařem a z Prahy udělal hlavní město říše. Lucemburkové vymřeli po meči roku 1437 smrtí císaře Zikmunda.", arpad: "Ludvík Veliký získal roku 1370 i polskou korunu. Zemřel roku 1382 bez syna a uherští Anjouovci vymřeli po meči.",
+  krakov: "Vladislav Lokýtek byl roku 1320 korunován polským králem. Jeho syn Kazimír Veliký zemřel roku 1370 bez dědice a korunu převzal Ludvík Uherský.", habsburg: "Habsburkové získali roku 1335 Korutany a Kraňsko a roku 1363 Tyrolsko. V Rakousích vládli až do roku 1918.",
+  gorice: "Jindřich Korutanský zemřel roku 1335 bez syna. Tyrolsko připadlo roku 1363 Habsburkům a Goricové vymřeli roku 1500.",
+};
+const FATE_1347 = { wittL: "Ludvík Bavor zemřel v říjnu 1347 na lovu. Synové si země rozdělili a Bavorsko drželi Wittelsbachové až do roku 1918.", wittH: "Ruprecht III. Falcký byl roku 1400 zvolen římským králem po sesazení Václava IV.", brandenburg: "Wittelsbachové postoupili Braniborsko roku 1373 Karlu IV.", vratislav: "Bolek II. zemřel roku 1368 bez dětí. Jeho neteř Anna se roku 1353 provdala za Karla IV. a země připadla české koruně.", halic: "Liubart uhájil Volyň, Halič získalo Polsko.", gorice: "Goricové vymřeli roku 1500 a jejich země připadly Habsburkům." };
+const FATE_1311 = { vratislav: "Jindřich VI. uznal roku 1327 za dědice Jana Lucemburského. Po jeho smrti roku 1335 připadla Vratislav české koruně." };
+function fateOf(s, cid) { const y = s.opts.scen; return (y === 1347 && FATE_1347[cid]) || (y === 1311 && FATE_1311[cid]) || (y >= 1311 && FATE_LATE[cid]) || FATE[cid] || null; }
+
+const RANKS_END = [[0, "Zapomenutý rod", "Kronikáři o vás napsali jednu větu a tu někdo později vyškrábal."], [300, "Hraběcí rod", "Vaše jméno znali sousedé a pár klášterů."], [700, "Knížecí rod", "V zemi po vás zůstaly hrady, listiny a několik písní."], [1200, "Mocný rod", "Bez vašeho slova se ve střední Evropě nerozhodlo nic velkého."], [1900, "Královský rod", "Cizí dvory napodobovaly vaše mravy i mince."], [2800, "Rod císařů", "O vaší vládě se budou učit děti i za sedm set let."]];
+// Souhrn celé hry; funguje kdykoli, i uprostřed vlády.
+function epilogue(s) {
+  const C = P(s), me_ = s.player, alive = C.alive, H = s.history || [], provs = alive ? clanProvs(s, me_).length : 0, peak = Math.max(provs, 0, ...H.map(h => h.provs)), saga = s.saga || [], bt = (s.battles || []).filter(b => b.a === me_ || b.b === me_);
+  const start = (SCENARIOS[s.opts.scen] || SCENARIOS[1256]).year, years = s.year - start, won = bt.filter(b => b.win === me_).length;
+  const works = Object.values(C.works || {}).filter(Boolean).length, coll = ["trof", "svate", "umeni"].reduce((n, k) => n + Object.keys(setOf(s, k) || {}).length, 0), techs = Object.keys(C.techs || {}).length, goals = (C.goals || []).filter(g => g.done).length, crowns = (C.titles || []).length, towns = alive ? sum(clanProvs(s, me_).map(p => sum(Object.values(p.b || {})))) : 0;
+  const parts = [["Kraje pod vládou", provs * 22], ["Největší rozsah země", peak * 8], ["Koruny a tituly", alive ? crowns * 90 : crowns * 30], ["Prestiž rodu", Math.round(Math.min(400, Math.max(0, C.prestige) / 3))], ["Objevy", techs * 9], ["Stavby a velká díla", Math.min(260, towns * 3) + works * 45], ["Sbírky", coll * 8], ["Splněné cíle", goals * 35], ["Léta na trůně", years * 4]];
+  const score = sum(parts.map(p => p[1])), rk = RANKS_END.filter(r => score >= r[0]).pop();
+  const area = { "Dobyvatelé": (peak - (C.startProvs || 1)) * 12 + won * 6, "Stavitelé": towns * 1.6 + works * 25, "Učenci": techs * 5, "Zbožní dárci": (C.piety || 0) / 3 + (s.pope.op[me_] || 0) / 2, "Milovníci umění": coll * 9, "Kupci na trůně": (C.treaties || []).length * 22 + (C.gold > 3000 ? 30 : 0), "Nositelé korun": crowns * 40 }, epi = Object.keys(area).sort((a, b) => area[b] - area[a])[0];
+  const best = saga.map(R => { const to = R.to || { p: provs, pr: Math.round(C.prestige) }; return { n: R.n, id: R.id, y: `${R.y}–${R.end || s.year}`, v: (to.p - R.from.p) * 20 + (to.pr - R.from.pr) / 4 + ((R.end || s.year) - R.y) }; }).sort((a, b) => b.v - a.v)[0] || null;
+  const now = aliveClans(s).map(c => ({ id: c.id, n: clanProvs(s, c.id).length })).sort((a, b) => b.n - a.n), pos = now.findIndex(x => x.id === me_) + 1, gone = Object.values(s.clans).filter(c => !c.alive && c.type === "dyn" && FATE[c.id] && !((SCENARIOS[s.opts.scen] || {}).gone || []).includes(c.id));
+  const w = (n, a, b, c) => `${n} ${n === 1 ? a : n > 1 && n < 5 ? b : c}`, txt = [];
+  txt.push(alive ? `Od roku ${start} uplynulo ${w(years, "rok", "roky", "let")}. Rod drží ${w(provs, "kraj", "kraje", "krajů")} a je ${pos}. nejmocnější ve střední Evropě.` : `Rod vládl ${w(years, "rok", "roky", "let")} a pak o svou zemi přišel. V době největší slávy držel ${w(peak, "kraj", "kraje", "krajů")}.`);
+  if (saga.length === 1) txt.push(`Po celou dobu vládl ${saga[0].n}`.replace(/\.$/, "") + "."); else if (saga.length) txt.push(`Na stolci se vystřídali vládci v počtu ${saga.length}.${best ? ` Za nejlepšího kronikáři pokládají toho, kdo vládl v letech ${best.y}: ${best.n}`.replace(/\.$/, "") + "." : ""}`);
+  if (bt.length) txt.push(`Z posledních bitev (${bt.length}) rod vyhrál ${won}.`); if (gone.length) txt.push(`Z mapy mezitím zmizely rody: ${gone.slice(0, 6).map(c => c.house).join(", ")}${gone.length > 6 ? " a další" : ""}.`);
+  return { house: C.house, title: `${C.house}: ${epi.toLowerCase()}`, epi, score, rank: rk[1], rankTxt: rk[2], next: RANKS_END.find(r => r[0] > score) || null, parts, txt, best, now: now.slice(0, 6), fate: fateOf(s, me_), alive, provs, peak, years };
+}
+
 // Umělá inteligence rodů (a správa svěřených krajů hráče).
 
 function borderEnemies(s, cid, p) { return p.nb.filter(n => atWar(s, cid, ctrl(s.provs[n]))); }
@@ -4727,6 +5149,83 @@ Object.assign(SPECIAL, {
   _kralrada: { t: "Rada v soukromí", txt: (s, e) => `${cn(s, e.cid)} zná dvůr lépe, než si páni myslí. Naklání se k tobě a mluví tiše.`, ch: s => [{ t: "„Který vazal mi lže?“", e: s2 => { const pl_ = (s2.plots || []).find(p => !p.known); if (pl_) { pl_.known = true; return "„Scházejí se po nocích. Tohle je spiknutí.“ Spiknutí je odhaleno v okně Vláda."; } const w = officers(s2, s2.player).filter(c => !c.dyn && c.id !== P(s2).leader).sort((a, b) => a.loy - b.loy)[0]; return w ? `„Dej si pozor na jméno ${w.n}.“ (věrnost ${Math.round(w.loy)})` : "„Teď nikdo.“"; } }, { t: "„Usmiř mi strany u dvora.“ (všechny strany +5)", e: s2 => { for (const k of Object.keys(PARTIES)) partyMove(s2, k, 5); return ""; } }, { t: "„Nech vládu na mně.“ (vliv −15, nálada −6)", e: s2 => { const Q = P(s2).queen; if (Q) Q.inf = Math.max(10, Q.inf - 15); qMood(s2, -6); return ""; } }] },
   _kralhadka: { t: "Roztržka v ložnici", txt: (s, e) => `${cn(s, e.cid)} nechala vynést své truhly na nádvoří. Dvůr se dívá z oken.`, ch: [{ t: "Odprosit ji (prestiž −5, nálada +30)", e: s => { P(s).prestige = Math.max(0, P(s).prestige - 5); qMood(s, 30); return "Truhly se vrátily zpátky."; } }, { t: "Darovat jí vlastní dvůr (−200 zl, nálada +25)", ok: gp(200), e: s => { spend(s, 200); qMood(s, 25); return ""; } }, { t: "Nechat ji odjet k příbuzným", e: s => { const h = queenHome(s); if (h) addRel(s, s.player, h, -20); s.pope.op[s.player] = (s.pope.op[s.player] || 0) - 6; changeStab(s, s.player, -1, "rozkol v panovnické rodině"); qMood(s, 12); return "Odjela na několik týdnů a vrátila se s chladným pohledem. Stabilita −1, papež −6."; } }] },
   _cil: { t: (s, e) => e.ok ? "Cíl vlády splněn" : "Nesplněný cíl", txt: (s, e) => e.ok ? `${GOALS[e.k].n}: podařilo se. Prestiž +${GOALS[e.k].pr}, stabilita +1. V okně Vláda si můžeš zvolit další cíl.` : `${GOALS[e.k].n}: lhůta vypršela. Lidé si toho všimli (prestiž −15).`, ch: [{ t: "Dál", e: () => "" }] },
+});
+
+// Dopisy cizích panovníků: volby odpovědí. Text se skládá z povahy pisatele a druhu dopisu (07t-rivals.js).
+const L_ = (t, e, ok, d) => ({ t, e, ok, d });
+const canPay = g => s => P(s).gold >= g;
+const paid = (s, e, g) => { P(s).gold -= g; if (s.clans[e.from].alive) s.clans[e.from].gold += g; };
+const LETTER_CH = {
+  vyhruzka: [
+    L_("Zaplatit sto zlatých", (s, e) => { paid(s, e, 100); addRel(s, s.player, e.from, 14); P(s).prestige = Math.max(0, P(s).prestige - 5); return "Spokojeně si zlato přepočítali. Na dvoře se šeptá o slabosti."; }, canPay(100)),
+    L_("Odepsat stejně ostře", (s, e) => { P(s).prestige += 6; addRel(s, s.player, e.from, -10); if (["dobyvatel", "rytir"].includes(persOf(s, e.from)) && powerRatio(s, e.from, s.player) > 1 && truceUntil(s, e.from, s.player) <= s.turn && chance(s, 0.3)) { declareWar(s, e.from, s.player, null); return "Odpovědí bylo vyhlášení války."; } return "Dvůr se směje tvým slovům. Soused zuří, ale zůstal doma."; }),
+    L_("Nabídnout hraniční soud", (s, e) => { const ok = chance(s, 0.3 + officeVal(s, s.player, "kancler") / 160 + (["zboznik", "kupec", "opatrnik"].includes(persOf(s, e.from)) ? 0.2 : 0)); addRel(s, s.player, e.from, ok ? 10 : -4); return ok ? "Smírčí soud spor urovnal." : "Na soud ani nepřijeli."; }),
+  ],
+  vycitka: [
+    L_("Omluvit se a poslat dar (120 zl)", (s, e) => { paid(s, e, 120); for (const m of s.clans[e.from].pam || []) if (m.v < 0) m.v = r1(m.v * 0.45); addRel(s, s.player, e.from, 10); return "Dar přijali. Křivda pobledla."; }, canPay(120)),
+    L_("Vysvětlit své důvody", (s, e) => { const ok = chance(s, 0.25 + st(myLeader(s), "roz") / 170); if (ok) for (const m of s.clans[e.from].pam || []) if (m.v < 0) m.v = r1(m.v * 0.75); addRel(s, s.player, e.from, ok ? 5 : -3); return ok ? "Zčásti ti dali za pravdu." : "Tvá slova je jen rozlítila."; }),
+    L_("Vysmát se mu", (s, e) => { deed(s, e.from, "krivda", -8, "vysmál ses jejich listu"); addRel(s, s.player, e.from, -8); P(s).prestige += 4; return "List se četl nahlas u stolu. Oni se to dozvěděli."; }),
+  ],
+  vdek: [
+    L_("Přijmout dar s díky", (s, e) => { const g = Math.min(90, Math.max(0, Math.round(s.clans[e.from].gold * 0.3))); s.clans[e.from].gold -= g; P(s).gold += g; P(s).kone += 5; return `Přivedli pět koní a přivezli ${g} zl.`; }),
+    L_("Poprosit místo daru o radu učenců", (s, e) => { P(s).res.pts += 12; addRel(s, s.player, e.from, 3); return "Jejich mistr pobyl u dvora měsíc a učenci si rozšířili obzor."; }),
+    L_("Oplatit dar darem (60 zl)", (s, e) => { paid(s, e, 60); deed(s, e.from, "cest", 6, "oplatil jsi dar darem"); addRel(s, s.player, e.from, 12); return "Přátelství obou dvorů se upevnilo."; }, canPay(60)),
+  ],
+  pujcka: [
+    L_("Půjčit 150 zlatých na rok", (s, e) => { paid(s, e, 150); P(s).loans = (P(s).loans || []).concat({ cl: e.from, due: s.turn + 12, back: 185 }); addRel(s, s.player, e.from, 12); return "Dlužní list je zapečetěn."; }, canPay(150)),
+    L_("Darovat jen čtyřicet", (s, e) => { paid(s, e, 40); addRel(s, s.player, e.from, 6); return "Poděkovali, i když čekali víc."; }, canPay(40)),
+    L_("Odmítnout", (s, e) => { addRel(s, s.player, e.from, -5); return "Budou hledat jinde."; }),
+  ],
+  spolek: [
+    L_((s, e) => `Vyhlásit válku rodu ${s.clans[e.foe].house}`, (s, e) => { const x = declareWar(s, s.player, e.foe, "pomoc"); if (x) return x; deed(s, e.from, "cest", 14, "přišel jsi jim na pomoc"); addRel(s, s.player, e.from, 15); return "Vojska se sbírají na dvou stranách."; }, (s, e) => s.clans[e.foe].alive && !atWar(s, s.player, e.foe)),
+    L_("Poslat jen zlato (80 zl)", (s, e) => { paid(s, e, 80); addRel(s, s.player, e.from, 9); return "Zlato najme kopiníky."; }, canPay(80)),
+    L_("Zůstat stranou", (s, e) => { addRel(s, s.player, e.from, -4); return "Chápou to, ale nezapomenou."; }),
+  ],
+  varovani: [
+    L_("Poděkovat a posílit hranici (60 zl)", (s, e) => { P(s).gold -= 60; for (const p of clanProvs(s, s.player)) if (p.nb.some(n => s.provs[n].owner === e.foe)) { p.dur = Math.min(durMax(s, p), p.dur + 25); p.train = Math.min(100, p.train + 5); } addRel(s, s.player, e.from, 4); return "Pohraniční hrady opravují hradby a cvičí posádky."; }, canPay(60)),
+    L_("Poslat tam poselstvo se smírem", (s, e) => { const ok = chance(s, 0.45); addRel(s, s.player, e.foe, ok ? 12 : -2); return ok ? "Napětí na hranici povolilo." : "Poselstvo čekalo tři dny před branou."; }),
+    L_("Neplašit se", () => "Uvidí se."),
+  ],
+  hon: [
+    L_("Přijet (40 zl)", (s, e) => { P(s).gold -= 40; const L = myLeader(s), hurt = chance(s, 0.07); addRel(s, s.player, e.from, 12); P(s).prestige += 4; if (hurt) { L.hp = Math.max(10, L.hp - 12); return "Hon se vydařil, jen pád z koně bude bolet do Vánoc."; } return "Týden v lesích udělal pro sousedství víc než rok poselstev."; }, canPay(40)),
+    L_("Poslat za sebe syna nebo pána z rady", (s, e) => { addRel(s, s.player, e.from, 5); return "Zástupce se choval dvorně."; }), L_("Omluvit se", (s, e) => { addRel(s, s.player, e.from, -2); return "Škoda, víno se prý opravdu povedlo."; }),
+  ],
+  klaster: [
+    L_("Přispět osmdesáti zlatými", (s, e) => { paid(s, e, 80); P(s).piety += 6; s.pope.op[s.player] = Math.min(100, (s.pope.op[s.player] || 0) + 5); addRel(s, s.player, e.from, 10); deed(s, e.from, "cest", 5, "přispěl jsi na klášter"); return "Na portálu bude i tvůj znak."; }, canPay(80)),
+    L_("Přislíbit modlitby", (s, e) => { addRel(s, s.player, e.from, 1); return "Modlitby přijali, zlato by potěšilo víc."; }),
+  ],
+  uklad: [
+    L_("Přistoupit na to", (s, e) => { const F = s.clans[e.foe], g = Math.min(140, Math.round(F.gold * 0.3)); F.gold -= g; P(s).gold += g; if (chance(s, 0.4)) { deed(s, e.foe, "zrada", -20, "dal jsi přepadnout jejich berni"); addRel(s, s.player, e.foe, -25); return `Tvůj díl je ${g} zl. Jeden z lupičů však na mučidlech vyzradil tvé jméno.`; } return `Tvůj díl je ${g} zl. Lupiče nikdy nenašli.`; }),
+    L_("Varovat oběť", (s, e) => { deed(s, e.foe, "cest", 12, "varoval jsi je před přepadením"); addRel(s, s.player, e.foe, 14); addRel(s, s.player, e.from, -10); return "Berně jela jinou cestou a poslové přivezli dík."; }),
+    L_("List spálit", () => "O ničem nevíš."),
+  ],
+  chlouba: [
+    L_("Vyzvat ho k turnaji", (s, e) => { const ok = chance(s, 0.25 + st(myLeader(s), "uda") / 160); P(s).prestige += ok ? 12 : -4; addRel(s, s.player, e.from, ok ? 6 : -2); return ok ? "Tvůj oštěp ho vysadil ze sedla. Podal ti ruku." : "V kolbišti jsi skončil v prachu."; }),
+    L_("Pochválit jeho štěstí", (s, e) => { addRel(s, s.player, e.from, 5); return "Lichotka zabrala."; }), L_("Připomenout mu osud pyšných", (s, e) => { addRel(s, s.player, e.from, -6); P(s).prestige += 4; return "Kněží u tvého dvora přikyvovali."; }),
+  ],
+};
+Object.assign(SPECIAL, {
+  _dopis: {
+    t: (s, e) => `${LETTERS[e.k].t}: ${s.clans[e.from].house}`,
+    txt: (s, e) => { const C = s.clans[e.from], X = PERS[persOf(s, e.from)], L = leaderOf(s, e.from); return `„${X.hi} ${LETTERS[e.k].tx(s, C, e)} ${X.bye}“ Pod listem je pečeť: ${L ? L.n : C.house}`.replace(/\.$/, "") + "."; },
+    ch: (s, e) => (s.clans[e.from].alive && (!e.foe || s.clans[e.foe].alive) ? LETTER_CH[e.k].map(c => c.t && typeof c.t === "function" ? Object.assign({}, c, { t: c.t(s, e) }) : c) : [L_("Odložit do truhly", () => "Pisatel už nevládne.")]),
+  },
+});
+// Vzpomínka na pomoc i odmítnutí spojence
+{ const c = SPECIAL._callToArms.ch, a = c[0].e, b = c[1].e; c[0].e = (s, e) => { deed(s, e.ally, "cest", 20, "přišel jsi jim na pomoc"); return a(s, e); }; c[1].e = (s, e) => { const r = b(s, e); deed(s, e.ally, "zrada", -20, "nechal jsi je ve válce bez pomoci"); return r; }; }
+
+// Události obléhání a cizího zvěda.
+Object.assign(SPECIAL, {
+  _vydat: { t: "Nabídka obléhatelů", txt: (s, e) => { const p = s.provs[e.pid]; return `Pod hradby v kraji ${p.n} přijel herold: ${s.clans[e.by].house} nabízejí posádce volný odchod se zbraněmi, když hrad vydá. Zásoby docházejí.`; },
+    ch: (s, e) => (s.provs[e.pid].siege && s.provs[e.pid].owner === s.player ? [{ t: "Vydat hrad, posádka odejde do sídla", e: (s, e) => siegeDef(s, e.pid, "vydat") || "Praporec byl stažen, muži jsou zachráněni." }, { t: "Držet hrad do posledního muže", e: (s, e) => { const p = s.provs[e.pid]; p.train = Math.min(100, p.train + 6); P(s).prestige += 4; return "Posádka odpověděla kamením z hradeb."; } }] : [{ t: "Obléhání už skončilo", e: () => "" }]) },
+  _zvedstopa: { t: "Někdo vynáší tajemství", txt: s => `Cizí kupec zná obsah listu, který četla jen tvá rada. U dvora je zvěd. Podezřelých je ${s.mole ? s.mole.sus.length : "několik"}. Pátrat po něm můžeš v okně Intriky a sok.`,
+    ch: [{ t: "Zahájit pátrání (40 zl)", ok: s => P(s).gold >= 40 && !!s.mole, e: s => moleSearch(s) || "Výslechy začaly." }, { t: "Zatím jen dávat pozor", e: () => "Dvůr o ničem neví." }] },
+  _zvedproof: { t: "Past sklapla", txt: (s, e) => `Falešná zpráva, kterou znal jen ${chr(s, e.cid).n}, se objevila u cizího dvora. Máš svého muže.`, ch: [{ t: "Zatknout ho", ok: s => !!s.mole, e: (s, e) => { s.events.push({ id: "_zveddopaden", cid: e.cid, by: s.mole.cl }); return "Stráž čeká za dveřmi."; } }, { t: "Nechat ho zatím být", e: () => "Víš, komu nevěřit." }] },
+  _zveddopaden: { t: "Zvěd dopaden", txt: (s, e) => `${chr(s, e.cid).n} se přiznal. Zlato mu platil rod ${s.clans[e.by].house}. Co s ním?`,
+    ch: (s, e) => [
+      { t: "Popravit pro výstrahu", e: (s, e) => { const c = chr(s, e.cid); c.st = "dead"; c.died = dateStr(s); P(s).prestige += 8; addRel(s, s.player, e.by, -15); for (const o of officers(s, s.player)) if (o.loy < 50) o.loy += 4; assignLords(s, s.player); endMole(s); return "Hlava na bráně mluví za všechno."; } },
+      { t: "Vydat ho jeho pánům za 200 zl", ok: (s, e) => s.clans[e.by].alive && s.clans[e.by].gold >= 200, e: (s, e) => { const c = chr(s, e.cid); s.clans[e.by].gold -= 200; P(s).gold += 200; c.cl = e.by; c.loc = s.clans[e.by].capital; assignLords(s, s.player); endMole(s); return "Zaplatili mlčky a rychle."; } },
+      { t: "Obrátit ho: ať píše, co chceš ty", e: (s, e) => { s.dvoj = { cl: e.by, to: s.turn + 24 }; chr(s, e.cid).loy = 45; endMole(s); return "Dva roky budou číst jen to, co jim nadiktuješ. Intriky proti nim jsou o 20 % snazší."; } }] },
 });
 
 // Rozhraní: záložky s tabulkami, mapa, rozkazy, události, ukládání.
@@ -6085,6 +6584,44 @@ Object.assign(GLYPH, {
   freska: `<path d="M4 36 V16 C4 2 36 2 36 16 V36Z" fill="#d8c08a"/><path d="M4 28 C12 20 20 30 36 22 V36 H4Z" fill="#5f7f3a"/><path d="M12 28 v-9 M12 19 l-3-3 M12 19 l3-3" fill="none"/><circle cx="27" cy="13" r="3" fill="#a3332b"/>`,
 });
 
+// Dětské portréty: vlastní kresba s dětskými proporcemi (velké čelo, nízko posazené oči, úzká ramena), ne zmenšený dospělý.
+function kidPortrait(c, size, year, col) {
+  const R = prng(hashStr(c.id + c.n)), rp = a => a[Math.floor(R() * a.length)], a = Math.max(0, year - c.by), fem = c.sex === "f", id = "kd" + (ART_N++);
+  const skin = rp(SKIN), hair0 = rp(HAIR), eye = rp(EYES), hair = a < 6 ? shade(hair0, 0.18) : hair0, hd = shade(hair, -0.35), sk2 = shade(skin, -0.14), ink = "#2a1c12", G = "#e3bd5a", W = "#f1e9d6", look = R() < 0.5 ? -1 : 1, freck = R() < 0.35, toy = Math.floor(R() * 3), crown = S && S.clans[c.cl] && S.clans[c.cl].leader === c.id;
+  const fine = d => `<path d="${d}" fill="none" stroke-width=".55" opacity=".55"/>`;
+  let g = `<defs><radialGradient id="${id}b" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="${shade(col, 0.32)}"/><stop offset="1" stop-color="${shade(col, -0.4)}"/></radialGradient><pattern id="${id}d" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M7 3.4 C8.6 5 8.6 6.4 7 7.6 C5.4 6.4 5.4 5 7 3.4z M7 7.6 v3" fill="none" stroke="${G}" stroke-width=".7" opacity=".42"/></pattern></defs><rect width="100" height="120" fill="url(#${id}b)"/><rect width="100" height="120" fill="url(#${id}d)" stroke="none"/>`;
+  g += `<path d="M0 0 H100 V27 C100 9 78 3 66 11 C60 1 40 1 34 11 C22 3 0 9 0 27Z" fill="${shade(col, -0.62)}" stroke="none"/><path d="M0 27 C0 9 22 3 34 11 C40 1 60 1 66 11 C78 3 100 9 100 27" fill="none" stroke="${G}" stroke-width="2"/>`;
+  // obličej se kreslí kolem středu [50, cy]; k = zvětšení hlavy proti tělu, s věkem klesá
+  const face = (cy, k) => {
+    const e = x => `<g transform="translate(${50 + x + look * 1.1} ${cy + 5.6})"><path d="M-4.5 .7 C-3.4 -3.6 3.4 -3.6 4.5 .7 C2.8 3 -2.8 3 -4.5 .7Z" fill="#fbf5e8" stroke-width=".45"/><circle cx="${look * 0.7}" cy="-.3" r="2.5" fill="${eye}" stroke="none"/><circle cx="${look * 0.7}" cy="-.3" r="1.25" fill="#130d0a" stroke="none"/><circle cx="${look * 0.7 + 0.9}" cy="-1.2" r=".65" fill="#fff" stroke="none"/><path d="M-4.7 .6 C-3.5 -3.9 3.5 -3.9 4.7 .6" fill="none" stroke-width="1.05"/>${fem ? '<path d="M-4.7 .6 l-1.3 -1 M4.7 .6 l1.3 -1" stroke-width=".7"/>' : ""}<path d="M-3.8 -6.4 Q0 -8.2 3.8 -6.4" fill="none" stroke="${hd}" stroke-width="${fem ? 0.9 : 1.2}"/></g>`;
+    const h = `<path d="M${50 - 21} ${cy - 2} C${50 - 21.5} ${cy - 27} ${50 + 21.5} ${cy - 27} ${50 + 21} ${cy - 2} C${50 + 22.5} ${cy + 9} ${50 + 16} ${cy + 19} 50 ${cy + 21.5} C${50 - 16} ${cy + 19} ${50 - 22.5} ${cy + 9} ${50 - 21} ${cy - 2}Z" fill="${skin}"/>
+      <path d="M${50 - 21} ${cy} C${50 - 22} ${cy + 10} ${50 - 15} ${cy + 19} 50 ${cy + 21.5} C${50 - 11} ${cy + 17} ${50 - 17} ${cy + 9} ${50 - 21} ${cy}Z" fill="${sk2}" stroke="none" opacity=".55"/>
+      <ellipse cx="${50 - 12.5}" cy="${cy + 11}" rx="4.6" ry="3.1" fill="#dd7666" opacity=".34" stroke="none"/><ellipse cx="${50 + 12.5}" cy="${cy + 11}" rx="4.6" ry="3.1" fill="#dd7666" opacity=".34" stroke="none"/>${e(-9)}${e(9)}
+      <path d="M${50 + look * 1.4 - 1.8} ${cy + 11.4} Q${50 + look * 1.4} ${cy + 13} ${50 + look * 1.4 + 1.8} ${cy + 11.4}" fill="none" stroke-width=".85"/>
+      <path d="M${50 + look - 4} ${cy + 15.6} Q${50 + look} ${cy + 18.4} ${50 + look + 4} ${cy + 15.6}" fill="none" stroke="#a4483d" stroke-width="1.25"/><path d="M${50 + look - 1.6} ${cy + 18.2} Q${50 + look} ${cy + 18.9} ${50 + look + 1.6} ${cy + 18.2}" fill="none" stroke-width=".5" opacity=".5"/>${freck && a > 3 ? [[-11, 8.6], [-8, 9.6], [-13.4, 9.8], [8, 9.6], [11, 8.6], [13.4, 9.8]].map(([x, y]) => `<circle cx="${50 + x}" cy="${cy + y}" r=".55" fill="#a5673f" stroke="none"/>`).join("") : ""}`;
+    return `<g transform="translate(50 ${cy}) scale(${k}) translate(-50 ${-cy})">${h}`;
+  };
+  let f = "";
+  if (a < 2) { // nemluvně v povijanu
+    f += `<path d="M27 72 C20 92 24 116 34 124 H66 C76 116 80 92 73 72 C64 82 36 82 27 72Z" fill="${W}"/><path d="M26 86 L72 104 M25 98 L66 116 M74 86 L30 106 M76 98 L38 118" fill="none" stroke="${G}" stroke-width="2.4"/>${fine("M34 80 C32 94 34 108 38 120 M64 80 C68 94 66 108 62 120")}`;
+    f += `<path d="M24 58 C20 30 34 18 50 18 C66 18 80 30 76 58 C75 74 64 82 50 83 C36 82 25 74 24 58Z" fill="${shade(W, -0.06)}"/>` + face(55, 0.98) + `<path d="M45 34 q3 -5 6 0 q2 -4 4.6 .6" fill="none" stroke="${hd}" stroke-width="1.3"/></g><path d="M27.6 50 C27 32 38 25.6 50 25.6 C62 25.6 73 32 72.4 50" fill="none" stroke="${G}" stroke-width="1.5"/>`;
+  } else {
+    const k = a < 6 ? 1.06 : a < 10 ? 1 : 0.93, cy = a < 6 ? 55 : a < 10 ? 53 : 50, sh = a < 6 ? 20 : a < 10 ? 23 : 27, top = cy + 19 * k, robe = fem ? shade(col, 0.12) : col;
+    if (fem) f += `<path d="M${50 - 24 * k} ${cy - 4} C${50 - 30 * k} ${cy + 20} ${50 - 27 * k} ${cy + 40} ${50 - 21} ${cy + 50} L${50 + 21} ${cy + 50} C${50 + 27 * k} ${cy + 40} ${50 + 30 * k} ${cy + 20} ${50 + 24 * k} ${cy - 4}Z" fill="${hd}"/>`;
+    f += `<path d="M44 ${top - 5} V${top + 8} H56 V${top - 5}Z" fill="${sk2}"/><path d="M${50 - sh} 122 C${50 - sh - 1} ${top + 16} ${50 - sh + 5} ${top + 7} 42 ${top + 3} Q50 ${top + 9} 58 ${top + 3} C${50 + sh - 5} ${top + 7} ${50 + sh + 1} ${top + 16} ${50 + sh} 122Z" fill="${robe}"/><path d="M42 ${top + 3} Q50 ${top + 10} 58 ${top + 3} L60 ${top + 6.4} Q50 ${top + 15} 40 ${top + 6.4}Z" fill="${G}"/>${fine(`M${50 - sh + 8} ${top + 18} C${50 - sh + 10} 112 ${50 - sh + 9} 118 ${50 - sh + 9} 122 M${50 + sh - 8} ${top + 18} C${50 + sh - 10} 112 ${50 + sh - 9} 118 ${50 + sh - 9} 122`)}`;
+    f += face(cy, k);
+    if (fem) f += `<path d="M${50 - 21.6} ${cy + 1} C${50 - 25} ${cy - 30} ${50 + 25} ${cy - 30} ${50 + 21.6} ${cy + 1} C${50 + 19} ${cy - 11} ${50 + 11} ${cy - 16} 50 ${cy - 17} C${50 - 11} ${cy - 16} ${50 - 19} ${cy - 11} ${50 - 21.6} ${cy + 1}Z" fill="${hair}"/>${fine(`M50 ${cy - 23} V${cy - 17} M40 ${cy - 21} C36 ${cy - 17} 33 ${cy - 11} 31.4 ${cy - 6} M60 ${cy - 21} C64 ${cy - 17} 67 ${cy - 11} 68.6 ${cy - 6}`)}<path d="M${50 - 21.6} ${cy - 7} Q50 ${cy - 19} ${50 + 21.6} ${cy - 7}" fill="none" stroke="${G}" stroke-width="2"/><circle cx="50" cy="${cy - 13}" r="1.9" fill="#b3321f"/></g>` + [-1, 1].map(d => { const x = 50 + d * 23 * k; let b = ""; for (let i = 0; i < 4; i++) b += `<ellipse cx="${x + d * (i % 2 ? 0.8 : -0.8)}" cy="${cy + 12 + i * 7}" rx="4" ry="4.6" fill="${hair}"/>`; return b + `<path d="M${x - 3} ${cy + 38} h6 l1.4 6 h-8.8z" fill="#b3321f"/>`; }).join("");
+    else f += `<path d="M${50 - 22.6} ${cy + 6} C${50 - 28} ${cy - 32} ${50 + 28} ${cy - 32} ${50 + 22.6} ${cy + 6} L${50 + 19.6} ${cy + 4} C${50 + 19.4} ${cy - 3} ${50 + 18.6} ${cy - 7} ${50 + 17.4} ${cy - 9.4} Q50 ${cy - 5} ${50 - 17.4} ${cy - 9.4} C${50 - 18.6} ${cy - 7} ${50 - 19.4} ${cy - 3} ${50 - 19.6} ${cy + 4}Z" fill="${hair}"/>${fine(`M50 ${cy - 24} C49 ${cy - 18} 49 ${cy - 12} 49.6 ${cy - 7.6} M41 ${cy - 22} C38 ${cy - 17} 37 ${cy - 12} 37.4 ${cy - 8} M59 ${cy - 22} C62 ${cy - 17} 63 ${cy - 12} 62.6 ${cy - 8} M33 ${cy - 15} C30.4 ${cy - 9} 30 ${cy - 3} 30 ${cy + 3} M67 ${cy - 15} C69.6 ${cy - 9} 70 ${cy - 3} 70 ${cy + 3}`)}</g>`;
+    if (crown) f += `<path d="M36 ${cy - 21 * k} L35 ${cy - 31 * k} L41 ${cy - 26 * k} L45 ${cy - 34 * k} L50 ${cy - 27 * k} L55 ${cy - 34 * k} L59 ${cy - 26 * k} L65 ${cy - 31 * k} L64 ${cy - 21 * k} Q50 ${cy - 16 * k} 36 ${cy - 21 * k}Z" fill="${G}"/>`;
+    // v ruce něco dětského: dřevěný koník, ptáček nebo jablko
+    const hx = 50 + look * (sh - 7), hy = 112; if (a < 11) f += toy === 0 ? `<path d="M${hx} 121 V${hy - 12}" stroke="#7a5230" stroke-width="2.4"/><path d="M${hx - 5} ${hy - 10} C${hx - 5} ${hy - 19} ${hx + 2} ${hy - 22} ${hx + 4} ${hy - 25} L${hx + 6} ${hy - 20} L${hx + 11} ${hy - 14} L${hx + 8} ${hy - 11} L${hx + 4} ${hy - 13} L${hx + 4} ${hy - 8}Z" fill="#a9743f"/><circle cx="${hx + 5}" cy="${hy - 17}" r=".9" fill="${ink}"/>` : toy === 1 ? `<path d="M${hx - 7} ${hy - 7} C${hx - 3} ${hy - 13} ${hx + 3} ${hy - 13} ${hx + 6} ${hy - 9} l3 1.4 l-3 1.2 C${hx + 4} ${hy - 3} ${hx - 3} ${hy - 3} ${hx - 7} ${hy - 7} l-5 1Z" fill="#6f8fb0"/><circle cx="${hx + 3.6}" cy="${hy - 9}" r=".8" fill="${ink}"/>` : `<circle cx="${hx}" cy="${hy - 6}" r="5.4" fill="#b8382a"/><path d="M${hx} ${hy - 11} q1 -3 3 -3.6" fill="none"/>`;
+    if (a < 11) f += `<ellipse cx="${hx}" cy="${hy + 3}" rx="5" ry="4.4" fill="${skin}"/>`;
+  }
+  return `<svg class="portrait${c.st === "dead" ? " dead" : ""}${c.st === "cap" ? " cap" : ""}" width="${size}" height="${Math.round(size * 1.2)}" viewBox="0 0 100 120" role="img" aria-label="${esc(c.n)}"><title>${esc(c.n)}, ${a} let</title><clipPath id="${id}c"><rect width="100" height="120" rx="3"/></clipPath><g clip-path="url(#${id}c)" stroke="${ink}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">${g}${f}</g><rect x="1" y="1" width="98" height="118" rx="3" fill="none" stroke="${G}" stroke-width="2"/></svg>`;
+}
+const portraitK0_ = portrait;
+portrait = function (c, size = 64, o = {}) { const y = o.year || (S ? S.year : 1256); return c && y - c.by < 15 ? kidPortrait(c, size, y, o.col || (c.cl && S && S.clans[c.cl] ? S.clans[c.cl].col : "#7a6a58")) : portraitK0_(c, size, o); };
+
 // Karty s portréty místo tabulek, ilustrované události, bitevní scéna a úvodní obrazovka.
 
 const statMini = c => `<div class="smini">${STAT_IDS.map(k => `<span title="${STATS[k]} ${st(c, k)}"><em>${STATS[k][0]}</em><i style="width:${st(c, k)}%;background:${{ ved: "#a3332b", uda: "#b06a2e", roz: "#3f6fa8", spr: "#4f7f4f" }[k]}"></i></span>`).join("")}</div>`;
@@ -6676,6 +7213,91 @@ sagaCard = function () {
 };
 tKronika = function () { return `<div class="grid">${sagaCard()}<div class="wide row">${btn(SEL.logOpen ? "Skrýt úplný záznam zpráv" : "Zobrazit úplný záznam zpráv", "logOpen")}</div>${SEL.logOpen ? tKronika0_() : ""}</div>`; };
 Object.assign(ACT, { saga: i => { SEL.saga = i; SEL.sagaP = 0; }, sagaPg: n => { SEL.sagaP = n; }, logOpen: () => { SEL.logOpen = !SEL.logOpen; } });
+
+// Rozhraní: měsíční přehled, pomocníci, povahy soupeřů, obléhání, cizí zvěd a závěr hry.
+EXP_N.pomocnici = "Pomocníci";
+Object.assign(EVENT_ART, { _dopis: "dvur", _vydat: "valka", _zvedstopa: "spiknuti", _zvedproof: "spiknuti", _zveddopaden: "spiknuti" });
+
+// ---------- měsíční přehled ----------
+const DIG_MODES = { dulezite: "jen když je co řešit", vzdy: "každý měsíc", nikdy: "nikdy" };
+const digMode = () => (S.opts && S.opts.dig) || "dulezite";
+const digWanted = () => S.digest && !S.digest.seen && !SEL.play && (digMode() === "vzdy" || (digMode() === "dulezite" && (S.digest.hot || S.digest.help.length > 1)));
+function digestModal() {
+  const D = S.digest, todo = todoList(S), sv = { bad: "bad", warn: "warn", info: "info" };
+  const st_ = [["gold", "Zlato"], ["grain", "Obilí"], ["men", "Muži"], ["provs", "Kraje"], ["prestige", "Prestiž"]].map(([k, n]) => { const d = D.b[k] - D.a[k]; return `<div class="dgs"><span>${n}</span><b>${fmt(D.b[k])}</b><i class="${d < 0 ? "bad" : d > 0 ? "good" : "muted"}">${d ? sg(d) : "beze změny"}</i></div>`; }).join("");
+  return `<div class="box wide digest"><div class="evbody"><div class="muted small">${MONTHS[D.m]} ${D.y}</div><h2>Měsíční přehled</h2><div class="dgstat">${st_}</div>
+    <h4>Čeká na tvé rozhodnutí</h4>${todo.map(t => `<div class="alert ${sv[t.sev]} dgt"><span>${D.nw.includes(t.k) ? "<b>Nové: </b>" : ""}${esc(t.t)}</span>${btn("Řešit", "digGo", t.go)}</div>`).join("") || '<div class="alert good">Nic naléhavého.</div>'}
+    <div class="dgcols">${D.mine.length ? `<div><h4>Co se stalo u nás</h4>${D.mine.map(l => `<div class="lg c-${l.c}">${esc(l.t)}</div>`).join("")}</div>` : ""}<div>${D.help.length ? `<h4>Pomocníci zařídili</h4>${D.help.map(h => `<div class="lg">${esc(h)}</div>`).join("")}` : ""}${D.world.length ? `<h4>Zprávy ze světa</h4>${D.world.map(l => `<div class="lg c-${l.c}">${esc(l.t)}</div>`).join("")}` : ""}${D.orders ? `<p class="small muted">Splněné rozkazy: ${D.orders}. Podrobnosti jsou v kronice.</p>` : ""}</div></div>
+    <div class="row">${btn("Pokračovat", "digClose", [], null, "ch go")}<label class="small">Ukazovat ${sel("digmode", Object.entries(DIG_MODES), digMode(), `data-a="digMode" data-x='[]'`)}</label></div></div></div>`;
+}
+const digestCard = () => card("Měsíční přehled", `<div class="row">${btn("Otevřít poslední přehled", "digOpen", [], S.digest ? null : "Nejdřív ukonči měsíc", "go")}<label class="small">Ukazovat ${sel("digmode2", Object.entries(DIG_MODES), digMode(), `data-a="digMode" data-x='[]'`)}</label></div>`);
+function helperCard() {
+  return card("Pomocníci", `<p class="small muted">Zařídí rutinu na začátku každého měsíce. Nikdy neutratí zlato pod rezervou a vše vypíšou do měsíčního přehledu.</p><div class="helps">${Object.entries(HELPERS).map(([k, H]) => `<label class="help1${helpOn(S, k) ? " on" : ""}"><input type="checkbox" data-a="helper" data-x='["${k}"]' ${helpOn(S, k) ? "checked" : ""}><span><b>${H.n}</b> <span class="small muted">${H.pay} zl měsíčně</span><br><span class="small">${H.d}</span></span></label>`).join("")}</div>
+    <div class="row"><label class="small">Rezerva v pokladně <input type="number" min="0" max="5000" step="50" value="${helpReserve(S)}" data-a="helpRes" data-x="[]" style="width:90px"> zl</label><span class="small muted">Plat celkem ${helpPay(S)} zl měsíčně.</span></div>`, "wide");
+}
+const tPlanH0_ = tPlan; tPlan = function () { return tPlanH0_() + `<div class="grid">${digestCard()}${helperCard()}</div>`; };
+
+// ---------- povahy a paměť ----------
+function persCard(cid) {
+  const C = S.clans[cid]; if (!C || !C.alive || cid === me()) return ""; const X = PERS[persOf(S, cid)], L = leaderOf(S, cid), v = pamSum(S, cid), M = (C.pam || []).slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)), loan = (P(S).loans || []).find(l => l.cl === cid);
+  return card("Povaha a paměť", `<div class="crest">${portrait(L, 64)}<div><div class="big">${X.n}</div><div class="small">${X.d}</div></div></div>${meter("Jak na tebe vzpomínají", v + 60, 100, v < 0 ? "var(--bad)" : "var(--good)")}${M.length ? M.map(m => `<div class="lg"><b class="${m.v < 0 ? "bad" : "good"}">${sg(m.v)}</b> ${esc(m.t)} <span class="muted">(${m.y})</span></div>`).join("") : '<p class="small muted">Zatím si o tobě nic zvláštního nepamatují.</p>'}${loan ? `<p class="small">Dluží ti ${loan.back} zl, splatnost za ${Math.max(0, loan.due - S.turn)} měs.</p>` : ""}<p class="small muted">Vzpomínky mění vztah i ochotu jednat. S lety blednou a nový vládce si je bere k srdci méně.</p>`);
+}
+const tDiploP0_ = tDiplo; tDiplo = function () { const h = tDiploP0_(); return h + `<div class="grid">${persCard(SEL.dip)}</div>`; };
+
+// ---------- obléhání ----------
+function siegeBox(p) {
+  const S_ = p && p.siege; if (!S_) return ""; const a = S.armies.find(x => x.id === S_.army); if (!a) return ""; const mine = a.cl === me(), own = p.owner === me() && !p.occ; if (!mine && !own) return ""; const left = siegeLeft(p);
+  const info = `<div class="small">${S_.months}. měsíc obléhání · zásoby hradu ${left ? `ještě ${left} měs.` : "došly, posádka hladoví"}${S_.breach ? " · <b>hradby jsou proražené</b>" : ""}${mine && S_.mine != null ? ` · podkop se kope ${S_.mine + 1}. měsíc` : ""}${S_.pact ? ` · <b>hrad se vydá za ${S_.pact} měs.</b>` : ""}</div>`;
+  const row = (n, d, b) => `<div class="sgact"><div><b>${n}</b><div class="small muted">${d}</div></div>${b}</div>`, pc = x => Math.round(x * 100);
+  if (mine) { const w = S_.actT === S.turn ? "Tento měsíc už se jednalo" : S_.pact ? "Platí dohoda o vydání" : null; return `<div class="sgbox"><h4>Obléhání: ${esc(p.n)}</h4>${info}${Object.entries(SIEGE_ACT).map(([k, X]) => row(X.n, X.d, btn(k === "vyjednat" || k === "zrada" ? `Šance ${pc(siegeChance(S, a, p, k))} %${X.cost ? `, ${X.cost} zl` : ""}` : X.cost ? `${X.cost} zl` : "Rozkázat", "siegeAct", [a.id, k], w || (k === "podkop" && (S_.breach || S_.mine != null) ? "Už se stalo" : k === "podkop" && p.ter === "p" ? "Podmáčená půda" : P(S).gold < X.cost ? "Málo zlata" : null)))).join("")}</div>`; }
+  const w = S_.defT === S.turn ? "Tento měsíc už posádka jednala" : null; return `<div class="sgbox"><h4>Obrana hradu: ${esc(p.n)}</h4>${info}${Object.entries(SIEGE_DEF).map(([k, X]) => row(X.n, X.d, btn(k === "vypad" ? `Šance ${pc(siegeChance(S, a, p, k))} %` : k === "vydat" ? "Vydat" : "Rozkázat", "siegeDef", [p.id, k], k === "vydat" ? null : w, k === "vydat" ? "danger" : ""))).join("")}</div>`;
+}
+const provPanelS0_ = provPanel; provPanel = function (p) { return provPanelS0_(p) + siegeBox(p); };
+const armyPanelS0_ = armyPanel; armyPanel = function (a) { const p = S.provs[a.loc]; return armyPanelS0_(a) + (p.siege && p.siege.army === a.id ? siegeBox(p) : ""); };
+
+// ---------- cizí zvěd ----------
+function moleCard() {
+  const M = S.mole, dv = S.dvoj ? `<div class="alert good">Dvojitý zvěd píše rodu ${esc(S.clans[S.dvoj.cl].house)}, co chceš ty (ještě ${S.dvoj.to - S.turn} měs.).</div>` : "";
+  if (!M || !M.known) return card("Cizí zvěd u dvora", `${dv}<p class="small muted">Nic nenasvědčuje tomu, že by od dvora unikala tajemství. Zvěda sem nejspíš pošle sok nebo rod, který tě nemá rád.</p>`);
+  const left = moleLeft(S), w = M.actT === S.turn ? "Tento měsíc už se pátralo" : null;
+  return card("Cizí zvěd u dvora", `${dv}<div class="alert bad">Někdo z těchto mužů píše cizímu pánovi. Dokud ho neodhalíš, mizí zlato i tajemství. Zbývá podezřelých: ${left.length}.</div>
+    <div class="row">${btn("Vyslechnout služebnictvo (40 zl)", "moleSearch", [], w || (P(S).gold < 40 ? "Málo zlata" : null), "go")}<span class="small muted">Naděje na stopu ${Math.round(searchChance(S) * 100)} %. Pomáhá síť zvědů a zemský sudí.</span></div>
+    ${M.clues.length ? `<h4>Stopy</h4>${M.clues.map(c => `<div class="lg">${esc(c.t)}</div>`).join("")}` : ""}
+    <div class="sus">${M.sus.map(id => { const c = chr(S, id); if (!c) return ""; const ok = left.includes(id); return `<div class="sus1${ok ? "" : " out"}${M.proof === id ? " proof" : ""}">${portrait(c, 62)}<div class="small"><b>${esc(c.n)}</b><br>${age(S, c)} let · hodnost ${esc(RANKS[c.rank].n)}<br>rozum ${st(c, "roz")} · udatnost ${st(c, "uda")} · správa ${st(c, "spr")}<br>věrnost ${Math.round(c.loy)} · ${c.loc === P(S).capital ? "sídlo" : esc(S.provs[c.loc] ? S.provs[c.loc].n : "na cestě")}${M.test === id ? "<br><b>čeká se na falešnou zprávu</b>" : ""}${M.proof === id ? '<br><b class="bad">usvědčen</b>' : !ok ? "<br>vyloučen" : ""}</div>${ok || M.proof === id ? `<div class="row">${btn("Falešná zpráva (60 zl)", "moleTest", [id], w || (M.test ? "Jedna už běží" : P(S).gold < 60 ? "Málo zlata" : null))}${btn("Obvinit", "moleAccuse", [id], null, "danger")}</div>` : ""}</div>`; }).join("")}</div>
+    <p class="small muted">Stopy porovnej s vlastnostmi podezřelých. Falešná zpráva dá za měsíc jistotu o jednom muži. Křivé obvinění zlomí věrnost nevinného a pohorší celý dvůr.</p>`, "wide");
+}
+const tIntrikyM0_ = tIntriky; tIntriky = function () { return tIntrikyM0_().replace('<div class="grid">', `<div class="grid">${S.mole && S.mole.known ? moleCard() : ""}`) + (S.mole && S.mole.known ? "" : `<div class="grid">${moleCard()}</div>`); };
+
+// ---------- závěr hry ----------
+function epilogueModal(preview) {
+  const E_ = epilogue(S), mx = Math.max(...E_.parts.map(p => p[1]), 1), L = E_.best && chr(S, E_.best.id);
+  return `<div class="box wide epi">${scene(E_.alive ? "rod" : "pozar", 900, 190)}<div class="evbody"><div class="epihead">${shield(me(), 64)}<div><div class="muted small">${preview ? "Kdyby kronikář zavřel knihu dnes" : E_.alive ? "Závěr kroniky" : "Konec rodu"} · ${dateStr(S)}</div><h2>${esc(E_.title)}</h2><div class="big">${E_.rank}, ${fmt(E_.score)} bodů</div></div>${L ? portrait(L, 78) : ""}</div>
+    ${!preview && S.over ? `<p><b>${esc(S.over.txt)}</b></p>` : ""}<p>${E_.txt.map(esc).join(" ")} ${E_.rankTxt}</p>
+    <div class="dgcols"><div><h4>Za co jsou body</h4>${E_.parts.map(([n, v]) => meter(n, v, mx, "#b08a2e").replace(` / ${mx}`, "")).join("")}${E_.next ? `<p class="small muted">Další stupeň: ${E_.next[1]} od ${fmt(E_.next[0])} bodů.</p>` : ""}</div>
+    <div>${E_.fate ? `<h4>Jak to bylo doopravdy</h4><p>${esc(E_.fate)}</p>` : ""}<h4>Mocnosti na konci</h4>${E_.now.map(x => `<div class="lg">${chip(x.id)} <b>${x.n}</b> ${x.n === 1 ? "kraj" : x.n < 5 ? "kraje" : "krajů"}</div>`).join("")}</div></div>
+    <div class="row">${preview || (S.over && S.over.cont) ? btn(preview ? "Zavřít" : "Hrát dál", "epiClose", [], null, "ch go") : btn("Zavřít", "epiClose", [], null, "ch go")}</div></div></div>`;
+}
+const tKronikaE0_ = tKronika; tKronika = function () { return `<div class="row">${btn("Zhodnotit vládu rodu", "epiOpen", [], null, "go")}<span class="small muted">Přízvisko, body a srovnání se skutečnou historií.</span></div>` + tKronikaE0_(); };
+
+// ---------- pořadí oken ----------
+const renderModalD0_ = renderModal;
+renderModal = function () {
+  const m = $("#modal"), show = h => { m.innerHTML = h; m.classList.remove("hidden"); };
+  if (!S.events.length && S.over && !S.overSeen) return show(epilogueModal(false));
+  if (!S.events.length && SEL.epi) return show(epilogueModal(true));
+  if (!S.events.length && (SEL.dig || digWanted()) && S.digest && !(S.over && !S.over.cont)) return show(digestModal());
+  renderModalD0_();
+};
+const end0_ = ACT.end;
+Object.assign(ACT, {
+  end: () => { SEL.dig = false; SEL.epi = false; const e = end0_(); if (!e && SEL.play && S.digest && S.digest.hot && digMode() !== "nikdy") SEL.play = false; return e; },
+  digClose: () => { if (S.digest) S.digest.seen = 1; SEL.dig = false; }, digOpen: () => { SEL.dig = true; }, digMode: v => { S.opts.dig = v; },
+  digGo: (tab, x) => { if (S.digest) S.digest.seen = 1; SEL.dig = false; TAB = tab; if (x && S.provs[x]) { SEL.prov = x; SEL.armySel = null; } if (x && S.clans[x]) SEL.dip = x; },
+  helper: (k, on) => setHelper(S, k, on), helpRes: v => setHelpReserve(S, v),
+  siegeAct: (id, k) => siegeAct(S, id, k), siegeDef: (id, k) => siegeDef(S, id, k),
+  moleSearch: () => moleSearch(S), moleTest: id => moleTest(S, id), moleAccuse: id => { if (S.mole && S.mole.proof !== id && SEL.moleC !== id) { SEL.moleC = id; return "Opravdu ho obvinit? Klikni znovu."; } SEL.moleC = null; return moleAccuse(S, id); },
+  epiOpen: () => { SEL.epi = true; }, epiClose: () => { SEL.epi = false; if (S.over) S.overSeen = true; },
+});
 </script>
 </body>
 </html>

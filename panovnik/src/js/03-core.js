@@ -136,7 +136,7 @@ function newGame(opts = {}) {
   pc.laws = { robota: 1, nastupnictvi: 0, mesta: 1, cirkev: 1, vojsko: 1, mince: 0 }; pc.lawCd = {}; pc.mods = []; pc.debts = [];
   pc.res.cur = "trojpole";
   log(s, `Rok ${s.year}. Ujímáš se vlády: ${leaderOf(s, s.player).n}, ${pc.t} – ${pc.n}.`, "rod", [s.player]);
-  log(s, (SCENARIOS[s.opts.scen] || SCENARIOS[1256]).d + " Papežem je " + s.pope.n + ".", "svet");
+  log(s, (SCENARIOS[s.opts.scen] || SCENARIOS[1256]).d + " Papežem je " + s.pope.n.replace(/\.$/, "") + ".", "svet");
   snapshot(s);
   return s;
 }
